@@ -1,176 +1,158 @@
-# ML Orchestrator AI — MVP
+# ML Orchestrator AI 🚀
 
-> **Autonomous ML lifecycle in 9 stages.** Upload a CSV, describe your goal in plain English, and watch the system run data analysis → cleaning → feature engineering → model selection → training → evaluation → deployment → monitoring — automatically.
+> **Autonomous ML lifecycle in 9+ stages.** Upload a dataset (CSV, Excel, Parquet, JSON), describe your goal in plain English, and watch the system run data analysis → cleaning → feature engineering → model selection → training → evaluation → deployment → monitoring — automatically. 
+> 
+> *Now featuring Phase 2 production hardening: Auth, RBAC, Cloud Deployment, RAG Knowledge Base, Self-Healing Agents, and a complete 10-page React/Next.js interface.*
 
 ---
 
 ## 🏗️ Architecture
 
-```
+```text
 frontend/          Next.js 15 + Tailwind v4 (Port 3000)
-backend/           FastAPI + LangGraph + SQLite/PostgreSQL (Port 8000)
-├── app/agents/    9 autonomous agents (one per pipeline stage)
+backend/           FastAPI + LangGraph + SQLAlchemy (Port 8000)
+├── app/agents/    11 autonomous agents (including Reviewer & Self-Healer)
 ├── app/ml/        ML engine (preprocessing, features, training, evaluation)
-├── app/orchestrator/ Pipeline executor + LangGraph workflow
-└── app/api/       REST + SSE endpoints
+├── app/orchestrator/ Pipeline executor + LangGraph workflow + Celery Workers
+└── app/api/       REST + SSE endpoints + Auth + RBAC
 
-Infrastructure (Docker):
-  PostgreSQL  → persistence
-  Redis       → task queue (Celery-ready)
-  MLflow      → experiment tracking (Port 5000)
-  Qdrant      → vector store (Port 6333)
+Infrastructure (Docker Compose):
+  PostgreSQL  → Data persistence
+  Redis       → Task queue (Celery) & Rate Limiting
+  MLflow      → Experiment tracking (Port 5000)
+  Qdrant      → RAG Vector store / Knowledge Base (Port 6333)
 ```
 
 ---
 
-## 🚀 Quick Start (Local — No Docker)
+## ✨ Phase 2 Features
 
-### 1. Backend
+This repository has been upgraded from a simple MVP to a **Production-Ready ML Platform**:
 
-```powershell
-cd backend
-pip install -r requirements.txt
-uvicorn main:app --reload --port 8000
-```
-
-Open: http://localhost:8000/docs
-
-### 2. Frontend
-
-```powershell
-cd frontend
-npm install
-npm run dev
-```
-
-Open: http://localhost:3000
-
-### 3. Test with the sample dataset
-
-Upload `sample_churn.csv` (1,000 rows, 21 columns) with objective:
-> _"Predict customer churn — classify which customers are likely to cancel."_
+*   **🛡️ Security & Auth**: Full JWT Authentication, Role-Based Access Control (Admin, Team Lead, Developer), OAuth (Google/GitHub), API keys, Rate Limiting, and Audit Logging.
+*   **🩺 Self-Healing Pipeline**: A dedicated `SelfHealer` agent automatically detects pipeline failures, parses stack traces, and applies code-fixes (up to a configured retry limit).
+*   **✅ Reviewer Agent**: A strict `ReviewerAgent` enforces quality gates before and after model deployment. Team leads can override blocks in the UI.
+*   **☁️ Cloud Deployment**: Native integration with AWS (ECS, ECR). Automatically containerizes and pushes models to cloud infrastructure. 
+*   **📚 RAG Knowledge Base**: Historical pipeline runs are embedded into Qdrant to power a semantic "similar past runs" search during the planning phase.
+*   **🔔 Notifications & Alerts**: Real-time event notifications via WebSockets, Slack Webhooks, and AWS SES emails based on customizable Alert Rules (e.g., *alert if Data Drift > 0.2*).
+*   **📊 HTML Reporting**: Generates comprehensive, downloadable Jinja2 HTML reports summarizing model performance, SHAP feature importance, and drift metrics.
+*   **🌐 Comprehensive UI**: A stunning, dark-mode 10-page Next.js dashboard covering Projects, Datasets, Workflows, Experiments, Model Registry, Deployments, Monitoring, Reports, and Settings.
 
 ---
 
-## 🐳 Docker (Full Stack)
+## 🚀 Quick Start (Docker - Recommended)
 
-```powershell
-# Copy env file
-copy backend\.env.example backend\.env
+The easiest way to launch the entire stack (Frontend, Backend, DB, MLflow, Qdrant, Redis) is via Docker Compose.
 
-# Set your OpenAI key (optional — rule-based mode works without it)
-# Edit backend\.env → OPENAI_API_KEY=sk-...
+```bash
+# 1. Copy env file
+cp backend/.env.example backend/.env
+# Note: Configure GROQ_API_KEY or OPENAI_API_KEY in the .env file
 
-# Launch everything
+# 2. Launch everything
 docker-compose up --build
 ```
 
 | Service      | URL                        |
 |-------------|---------------------------|
-| Frontend     | http://localhost:3000      |
+| Frontend UI  | http://localhost:3000      |
 | Backend API  | http://localhost:8000/docs |
 | MLflow UI    | http://localhost:5000      |
 | Qdrant UI    | http://localhost:6333      |
 
 ---
 
-## 🤖 The 9 Pipeline Stages
+## 💻 Local Development (Without Docker)
 
-| # | Stage | Agent | What It Does |
-|---|-------|-------|-------------|
-| 1 | Project Setup | — | Create project, upload CSV |
-| 2 | Planning | PlannerAgent | Detect problem type (classification/regression), build execution plan |
-| 3 | Data Analysis | AnalystAgent | Schema inference, missing values, outliers, correlations |
-| 4 | Cleaning | CleaningAgent | Impute, deduplicate, encode, scale |
-| 5 | Feature Engineering | FeatureAgent | Datetime extraction, interaction features, selection |
-| 6 | Model Selection | ModelAgent | Choose candidate algorithms based on dataset size |
-| 7 | Training | TrainingAgent | RandomizedSearchCV for all candidates, MLflow tracking |
-| 8 | Evaluation | EvaluationAgent | Test-set metrics, SHAP feature importance, plain-English summary |
-| 9 | Deployment | DeploymentAgent | Generate FastAPI server + Dockerfile, build + run container |
-| 10 | Monitoring | MonitoringAgent | KS-test drift detection, performance comparison, retrain trigger |
+### 1. Backend
+
+```bash
+cd backend
+pip install -r requirements.txt
+
+# Start Redis and Postgres locally, or use SQLite (configured in .env)
+# Start Celery worker:
+celery -A app.celery_app worker --loglevel=info
+
+# Start FastAPI server:
+uvicorn main:app --reload --port 8000
+```
+
+### 2. Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
 ---
 
-## 🔧 Configuration
+## 🤖 The Autonomous Agents
 
-Edit `backend/.env`:
+| # | Agent | What It Does |
+|---|-------|-------------|
+| 1 | **PlannerAgent** | Detects problem type, queries Knowledge Base for similar past runs, builds execution plan. |
+| 2 | **AnalystAgent** | Schema inference, missing values detection, outlier analysis, correlation matrices. |
+| 3 | **CleaningAgent** | Imputes, deduplicates, encodes categorical variables, and scales features. |
+| 4 | **FeatureAgent** | Datetime extraction, interaction features, automated feature selection. |
+| 5 | **ModelAgent** | Chooses candidate algorithms based on dataset size and MLflow history. |
+| 6 | **TrainingAgent** | RandomizedSearchCV for all candidates, logs metrics and artifacts to MLflow. |
+| 7 | **EvaluationAgent** | Test-set metrics, SHAP feature importance, plain-English summary. |
+| 8 | **ReviewerAgent** | Strict quality gates. Validates model metrics before allowing deployment. |
+| 9 | **DeploymentAgent** | Generates FastAPI server + Dockerfile, pushes to AWS ECR/ECS or runs locally. |
+| 10 | **MonitoringAgent** | KS-test drift detection, performance comparison, triggers retraining. |
+| 11 | **SelfHealer** | *Background Agent:* Diagnoses pipeline crashes and dynamically rewrites state logic to recover. |
+
+---
+
+## 🔧 Key Environment Variables
+
+Edit `backend/.env` to configure external integrations:
 
 ```env
-OPENAI_API_KEY=sk-...           # Optional — enables LLM-enhanced planning
-LLM_MODEL=gpt-4o-mini          # Or: local Ollama model name
-LLM_BASE_URL=https://api.openai.com/v1  # Or: http://localhost:11434/v1
-DATABASE_URL=sqlite:///./ml_orchestrator.db  # PostgreSQL in Docker
-MLFLOW_TRACKING_URI=http://localhost:5000
-DRIFT_THRESHOLD=0.1
-PERFORMANCE_DROP_THRESHOLD=0.05
+# LLM Provider (Groq, OpenRouter, OpenAI, local Ollama)
+GROQ_API_KEY="your-api-key"
+LLM_MODEL="llama-3.3-70b-versatile"
+
+# Cloud Deployment (AWS)
+AWS_ACCESS_KEY_ID=
+AWS_SECRET_ACCESS_KEY=
+AWS_REGION="us-east-1"
+CLOUD_DEPLOY_ENABLED=false
+
+# Alerting
+SLACK_WEBHOOK_URL=
+SES_FROM_EMAIL=
 ```
 
 ---
 
-## 📡 Key API Endpoints
+## 📡 Core API Modules
 
-| Method | Path | Description |
-|--------|------|-------------|
-| POST | `/api/v1/projects` | Create project |
-| POST | `/api/v1/datasets/upload` | Upload CSV |
-| POST | `/api/v1/agents/start` | Start pipeline |
-| GET | `/api/v1/agents/status/{id}` | Poll status |
-| GET | `/api/v1/agents/stream/{id}` | SSE live stream |
-| GET | `/api/v1/models/{id}` | Model leaderboard |
-| GET | `/api/v1/models/{id}/best` | Best deployed model |
-| GET | `/api/v1/monitoring/drift/{id}` | Drift report |
-| POST | `/api/v1/monitoring/retrain/{id}` | Trigger retrain |
+The API has been heavily expanded in Phase 2:
+*   **`/auth`**: JWT Login, Registration, OAuth, API Key Generation
+*   **`/projects`**: Create & manage ML projects
+*   **`/datasets`**: Upload CSV/Excel/Parquet/JSON with versioning & hashing
+*   **`/agents`**: Trigger pipelines and stream SSE logs
+*   **`/models`**: Model Registry (Promote/Rollback between Dev/Staging/Prod)
+*   **`/deployments`**: View active prediction endpoints
+*   **`/monitoring`**: Drift reports, performance metrics, and retrain triggers
+*   **`/alerts`**: Manage metric thresholds and notification channels
+*   **`/reports`**: Generate and download HTML project summaries
 
 ---
 
-## 📁 Project Structure
+## 🧪 Testing
 
-```
-ML-Orchestrator/
-├── backend/
-│   ├── main.py                    # FastAPI entry point
-│   ├── config.py                  # Settings (pydantic-settings)
-│   ├── requirements.txt
-│   ├── Dockerfile
-│   ├── sample_churn.csv           # Sample dataset for testing
-│   └── app/
-│       ├── agents/                # 9 pipeline agents
-│       ├── api/                   # REST routes
-│       ├── database/              # ORM models + sessions
-│       ├── llm/                   # LLM client + prompts
-│       ├── ml/                    # ML engine
-│       │   ├── analysis/          # Profiler, schema detector, outlier detector
-│       │   ├── preprocessing/     # Imputer, encoder, scaler
-│       │   ├── features/          # Datetime, statistical, selector
-│       │   ├── training/          # Trainer, MLflow tracker
-│       │   └── evaluation/        # Metrics, SHAP explainer
-│       ├── orchestrator/          # Executor, state, LangGraph workflow
-│       └── services/              # Business logic layer
-├── frontend/
-│   ├── app/
-│   │   ├── page.tsx               # Project list home
-│   │   ├── projects/
-│   │   │   ├── new/page.tsx       # Upload + objective form
-│   │   │   └── [id]/
-│   │   │       ├── page.tsx       # Live pipeline dashboard
-│   │   │       ├── results/       # Leaderboard + endpoint
-│   │   │       └── monitoring/    # Drift + retrain UI
-│   └── lib/
-│       ├── api.ts                 # Typed API client
-│       └── utils.ts
-├── docker-compose.yml             # Full stack in one command
-└── sample_churn.csv               # 1,000-row test dataset
+A comprehensive Pytest suite is included for the backend API and Agents.
+
+```bash
+cd backend
+pytest tests/
 ```
 
 ---
 
-## 🔮 Production Roadmap
-
-- [ ] Celery + Redis for true async task queue
-- [ ] SMOTE oversampling for imbalanced datasets  
-- [ ] AWS SageMaker / GCP Vertex AI cloud deployment
-- [ ] LSTM / Prophet for proper time-series forecasting
-- [ ] Real prediction log ingestion for monitoring
-- [ ] Multi-user projects with auth (JWT)
-- [ ] Optuna deep hyperparameter optimization
-- [ ] Model versioning and rollback in the registry
+## 📄 License
+MIT
