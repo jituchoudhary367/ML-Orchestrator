@@ -20,7 +20,7 @@ def test_register_user(client: TestClient):
     assert "access_token" in data
     assert data["token_type"] == "bearer"
     assert data["user"]["email"] == "newuser@example.com"
-    assert data["user"]["role"] == "developer"
+    assert data["user"]["role"] == "admin"
 
 def test_login_user(client: TestClient):
     # Register first
