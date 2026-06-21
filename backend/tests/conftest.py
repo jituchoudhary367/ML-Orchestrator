@@ -8,7 +8,8 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from main import app
-from app.database.session import Base, get_db
+from app.database.session import get_db
+from app.database.base import Base
 from app.services.auth_service import AuthService
 from config import settings
 
