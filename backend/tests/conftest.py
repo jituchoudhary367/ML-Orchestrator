@@ -23,6 +23,7 @@ TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engin
 
 @pytest.fixture(scope="module")
 def setup_database():
+    from app.database.models import __all__  # noqa
     Base.metadata.create_all(bind=engine)
     yield
     Base.metadata.drop_all(bind=engine)
