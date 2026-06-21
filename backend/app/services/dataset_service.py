@@ -2,10 +2,11 @@
 import json
 import logging
 import shutil
+import hashlib
 from pathlib import Path
 from datetime import datetime
 
-from fastapi import UploadFile
+from fastapi import UploadFile, HTTPException
 from sqlalchemy.orm import Session
 
 from config import settings
@@ -31,24 +32,66 @@ class DatasetService:
 
         file_size = len(content)
 
+        # Calculate file hash for version tracking
+        content_hash = hashlib.sha256(content).hexdigest()
+
+        # Determine file type
+        ext = file.filename.split(".")[-1].lower() if "." in file.filename else "csv"
+        if ext not in ["csv", "xlsx", "parquet", "json"]:
+            ext = "csv"
+
+        # Check if identical dataset exists in project
+        existing = self.db.query(Dataset).filter(
+            Dataset.project_id == project_id,
+            Dataset.content_hash == content_hash
+        ).first()
+        if existing:
+            return existing
+
         # Quick row/col count
         row_count = None
         col_count = None
         columns = []
         try:
             import pandas as pd
-            df = pd.read_csv(dest_path, nrows=5)
-            row_count = sum(1 for _ in open(dest_path)) - 1
+            if ext == "csv":
+                df = pd.read_csv(dest_path, nrows=5)
+                row_count = sum(1 for _ in open(dest_path, errors="ignore")) - 1
+            elif ext == "xlsx":
+                df = pd.read_excel(dest_path, nrows=5)
+                row_count = pd.read_excel(dest_path, usecols=[0]).shape[0]
+            elif ext == "parquet":
+                df = pd.read_parquet(dest_path)
+                row_count = df.shape[0]
+                df = df.head(5)
+            elif ext == "json":
+                df = pd.read_json(dest_path)
+                row_count = df.shape[0]
+                df = df.head(5)
+
             col_count = len(df.columns)
             columns = list(df.columns)
         except Exception as e:
-            logger.warning(f"Could not quick-profile dataset: {e}")
+            logger.warning(f"Could not quick-profile dataset {file.filename}: {e}")
+
+        # Find previous version
+        last_version_ds = self.db.query(Dataset).filter(
+            Dataset.project_id == project_id,
+            Dataset.file_name == file.filename
+        ).order_by(Dataset.version.desc()).first()
+        
+        new_version = (last_version_ds.version + 1) if last_version_ds else 1
+        parent_id = last_version_ds.id if last_version_ds else None
 
         dataset = Dataset(
             project_id=project_id,
             file_name=file.filename,
             file_path=str(dest_path),
             file_size_bytes=file_size,
+            file_type=ext,
+            content_hash=content_hash,
+            version=new_version,
+            parent_id=parent_id,
             row_count=row_count,
             col_count=col_count,
             columns_json=json.dumps(columns),

@@ -11,6 +11,8 @@ from fastapi.responses import JSONResponse
 from config import settings
 from app.database.session import create_tables
 from app.api.router import api_router
+from app.middleware.rate_limit import RateLimitMiddleware
+from app.middleware.audit import AuditMiddleware
 
 # ── Logging setup ──────────────────────────────────────────────────────────
 logging.basicConfig(
@@ -50,7 +52,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# ── CORS ────────────────────────────────────────────────────────────────────
+# ── CORS & Middlewares ──────────────────────────────────────────────────────
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.CORS_ORIGINS,
@@ -58,6 +60,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+app.add_middleware(RateLimitMiddleware)
+app.add_middleware(AuditMiddleware)
 
 # ── Routers ─────────────────────────────────────────────────────────────────
 app.include_router(api_router, prefix="/api/v1")
