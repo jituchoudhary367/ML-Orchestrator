@@ -1,0 +1,224 @@
+"""
+Auth API routes — login, register, OAuth, profile, API key management.
+"""
+from datetime import datetime
+from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from pydantic import BaseModel, EmailStr
+from sqlalchemy.orm import Session
+
+from app.database.models.user import UserRole
+from app.database.session import get_db
+from app.services.auth_service import AuthService, create_access_token
+from app.api.rbac import get_current_user, require_admin, require_team_lead
+from app.database.models.user import User
+
+router = APIRouter()
+
+
+# ── Schemas ────────────────────────────────────────────────────────────────
+
+class RegisterRequest(BaseModel):
+    email: EmailStr
+    name: str
+    password: str
+
+
+class LoginRequest(BaseModel):
+    email: EmailStr
+    password: str
+
+
+class OAuthRequest(BaseModel):
+    code: str
+
+
+class UpdateProfileRequest(BaseModel):
+    name: Optional[str] = None
+    notification_prefs: Optional[dict] = None
+
+
+class UpdateRoleRequest(BaseModel):
+    role: UserRole
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: dict
+
+
+class UserResponse(BaseModel):
+    id: str
+    email: str
+    name: str
+    role: str
+    team_id: Optional[str] = None
+    avatar_url: Optional[str] = None
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
+def _user_to_dict(user: User) -> dict:
+    return {
+        "id": user.id,
+        "email": user.email,
+        "name": user.name,
+        "role": user.role,
+        "team_id": user.team_id,
+        "avatar_url": user.avatar_url,
+        "created_at": user.created_at.isoformat(),
+        "last_login": user.last_login.isoformat() if user.last_login else None,
+    }
+
+
+# ── Routes ─────────────────────────────────────────────────────────────────
+
+@router.post("/register", response_model=TokenResponse)
+def register(req: RegisterRequest, db: Session = Depends(get_db)):
+    svc = AuthService(db)
+    if svc.get_user_by_email(req.email):
+        raise HTTPException(status_code=400, detail="Email already registered")
+
+    # First user becomes admin
+    is_first = db.query(User).count() == 0
+    user = svc.create_user(
+        email=req.email,
+        name=req.name,
+        password=req.password,
+        role=UserRole.admin if is_first else UserRole.data_scientist,
+    )
+    token = create_access_token(user.id, user.role)
+    return TokenResponse(access_token=token, user=_user_to_dict(user))
+
+
+@router.post("/login", response_model=TokenResponse)
+def login(req: LoginRequest, db: Session = Depends(get_db)):
+    svc = AuthService(db)
+    user = svc.authenticate_email_password(req.email, req.password)
+    if not user:
+        raise HTTPException(status_code=401, detail="Invalid credentials")
+    token = create_access_token(user.id, user.role)
+    return TokenResponse(access_token=token, user=_user_to_dict(user))
+
+
+@router.post("/oauth/google", response_model=TokenResponse)
+async def oauth_google(req: OAuthRequest, db: Session = Depends(get_db)):
+    svc = AuthService(db)
+    user = await svc.google_login(req.code)
+    if not user:
+        raise HTTPException(status_code=400, detail="Google OAuth failed")
+    token = create_access_token(user.id, user.role)
+    return TokenResponse(access_token=token, user=_user_to_dict(user))
+
+
+@router.post("/oauth/github", response_model=TokenResponse)
+async def oauth_github(req: OAuthRequest, db: Session = Depends(get_db)):
+    svc = AuthService(db)
+    user = await svc.github_login(req.code)
+    if not user:
+        raise HTTPException(status_code=400, detail="GitHub OAuth failed")
+    token = create_access_token(user.id, user.role)
+    return TokenResponse(access_token=token, user=_user_to_dict(user))
+
+
+@router.get("/me")
+def get_me(current_user: User = Depends(get_current_user)):
+    return _user_to_dict(current_user)
+
+
+@router.put("/me")
+def update_me(
+    req: UpdateProfileRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    svc = AuthService(db)
+    updates = {k: v for k, v in req.model_dump().items() if v is not None}
+    import json
+    if "notification_prefs" in updates:
+        updates["notification_prefs"] = json.dumps(updates["notification_prefs"])
+    user = svc.update_user(current_user.id, **updates)
+    return _user_to_dict(user)
+
+
+@router.post("/api-keys")
+def generate_api_key(
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    svc = AuthService(db)
+    plain_key = svc.rotate_api_key(current_user.id)
+    return {
+        "api_key": plain_key,
+        "note": "Store this key securely — it will only be shown once.",
+    }
+
+
+# ── User management (admin only) ───────────────────────────────────────────
+
+@router.get("/users")
+def list_users(
+    skip: int = 0,
+    limit: int = 50,
+    _: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    svc = AuthService(db)
+    users = svc.list_users(skip=skip, limit=limit)
+    return [_user_to_dict(u) for u in users]
+
+
+@router.put("/users/{user_id}/role")
+def update_user_role(
+    user_id: str,
+    req: UpdateRoleRequest,
+    current_user: User = Depends(require_team_lead),
+    db: Session = Depends(get_db),
+):
+    # Only admins can promote to admin
+    if req.role == UserRole.admin and current_user.role != UserRole.admin:
+        raise HTTPException(status_code=403, detail="Only admins can grant admin role")
+    svc = AuthService(db)
+    user = svc.update_user(user_id, role=req.role)
+    if not user:
+        raise HTTPException(status_code=404, detail="User not found")
+    return _user_to_dict(user)
+
+
+@router.put("/users/{user_id}/team")
+def assign_team(
+    user_id: str,
+    team_id: str,
+    _: User = Depends(require_team_lead),
+    db: Session = Depends(get_db),
+):
+    svc = AuthService(db)
+    svc.assign_team(user_id, team_id)
+    return {"status": "ok"}
+
+
+# ── Team management ────────────────────────────────────────────────────────
+
+@router.get("/teams")
+def list_teams(
+    _: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    svc = AuthService(db)
+    teams = svc.get_teams()
+    return [{"id": t.id, "name": t.name, "description": t.description} for t in teams]
+
+
+@router.post("/teams")
+def create_team(
+    name: str,
+    description: str = "",
+    _: User = Depends(require_team_lead),
+    db: Session = Depends(get_db),
+):
+    svc = AuthService(db)
+    team = svc.create_team(name=name, description=description)
+    return {"id": team.id, "name": team.name}

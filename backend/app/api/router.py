@@ -6,11 +6,28 @@ from app.api.datasets import router as datasets_router
 from app.api.workflows import router as workflows_router
 from app.api.experiments import router as experiments_router
 from app.api.monitoring import router as monitoring_router
+from app.api.auth import router as auth_router
+from app.api.notifications import router as notifications_router
+from app.api.deployments import router as deployments_router
+from app.api.reports import router as reports_router
+from app.api.alerts import router as alerts_router
+from app.api.overrides import router as overrides_router
 
 api_router = APIRouter()
 
+# ── Auth & Users ───────────────────────────────────────────────────────────
+api_router.include_router(auth_router, prefix="/auth", tags=["Auth"])
+
+# ── Core Resources ─────────────────────────────────────────────────────────
 api_router.include_router(projects_router, prefix="/projects", tags=["Projects"])
 api_router.include_router(datasets_router, prefix="/datasets", tags=["Datasets"])
 api_router.include_router(workflows_router, prefix="/agents", tags=["Orchestrator"])
 api_router.include_router(experiments_router, prefix="/models", tags=["Models & Experiments"])
 api_router.include_router(monitoring_router, prefix="/monitoring", tags=["Monitoring"])
+
+# ── Phase 2 ────────────────────────────────────────────────────────────────
+api_router.include_router(notifications_router, prefix="/notifications", tags=["Notifications"])
+api_router.include_router(deployments_router, prefix="/deployments", tags=["Deployments"])
+api_router.include_router(reports_router, prefix="/reports", tags=["Reports"])
+api_router.include_router(alerts_router, prefix="/alerts", tags=["Alert Rules"])
+api_router.include_router(overrides_router, prefix="/overrides", tags=["Reviewer Overrides"])

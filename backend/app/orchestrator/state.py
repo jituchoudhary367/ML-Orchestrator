@@ -1,7 +1,5 @@
 """
-MLState — the shared state object that flows through every agent in the pipeline.
-Every agent reads from this state and writes its results back to it.
-The state is persisted to the database after every stage transition.
+MLState — extended with reviewer fields for Phase 2.
 """
 from typing import Any, Dict, List, Optional
 from pydantic import BaseModel, Field
@@ -17,12 +15,15 @@ class MLState(BaseModel):
     objective: str
 
     # ── Problem context ────────────────────────────────────────────────────
-    problem_type: Optional[str] = None          # classification | regression | timeseries
+    problem_type: Optional[str] = None
     target_column: Optional[str] = None
 
     # ── Execution plan ─────────────────────────────────────────────────────
     execution_plan: List[str] = Field(default_factory=list)
-    retrain_from_stage: Optional[str] = None    # for feedback loop
+    retrain_from_stage: Optional[str] = None
+
+    # ── Research suggestions (Phase 2) ─────────────────────────────────────
+    research_suggestions: List[Dict[str, Any]] = Field(default_factory=list)
 
     # ── Stage 3: Data Analysis ─────────────────────────────────────────────
     analysis_result: Dict[str, Any] = Field(default_factory=dict)
@@ -41,22 +42,28 @@ class MLState(BaseModel):
 
     # ── Stage 7: Training ─────────────────────────────────────────────────
     training_results: Dict[str, Any] = Field(default_factory=dict)
-    best_model_id: Optional[str] = None         # DB MLModel.id
+    best_model_id: Optional[str] = None
     best_model_name: Optional[str] = None
     best_model_path: Optional[str] = None
     best_model_score: Optional[float] = None
     mlflow_experiment_id: Optional[str] = None
-    preprocessor_path: Optional[str] = None     # Saved sklearn Pipeline / ColumnTransformer
+    preprocessor_path: Optional[str] = None
 
     # ── Stage 8: Evaluation ────────────────────────────────────────────────
     evaluation_report: Dict[str, Any] = Field(default_factory=dict)
     feature_importances: List[Dict[str, Any]] = Field(default_factory=list)
     plain_english_summary: Optional[str] = None
 
+    # ── Phase 2: Reviewer Agent ────────────────────────────────────────────
+    reviewer_pre_decision: Optional[str] = None   # approved | blocked | override
+    reviewer_pre_reason: Optional[str] = None
+    reviewer_post_decision: Optional[str] = None
+    reviewer_post_reason: Optional[str] = None
+
     # ── Stage 9: Deployment ────────────────────────────────────────────────
     deployment_url: Optional[str] = None
     docker_image: Optional[str] = None
-    deployment_status: Optional[str] = None     # running | failed | not_started
+    deployment_status: Optional[str] = None
 
     # ── Stage 10: Monitoring ───────────────────────────────────────────────
     monitoring_report: Dict[str, Any] = Field(default_factory=dict)
@@ -64,11 +71,11 @@ class MLState(BaseModel):
     retrain_reason: Optional[str] = None
 
     # ── Pipeline metadata ──────────────────────────────────────────────────
-    status: str = "pending"                     # pending | running | completed | failed
+    status: str = "pending"   # pending | running | completed | failed | blocked
     current_stage: Optional[str] = None
     error_log: List[str] = Field(default_factory=list)
 
-    # ── Per-agent raw outputs (for UI display) ─────────────────────────────
+    # ── Per-agent raw outputs (for UI) ─────────────────────────────────────
     agent_outputs: Dict[str, Any] = Field(default_factory=dict)
 
     def log_error(self, stage: str, error: str):

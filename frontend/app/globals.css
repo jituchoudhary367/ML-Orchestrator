@@ -9,6 +9,11 @@
   --border: #1e2d45;
   --border-subtle: #16243a;
 
+  /* ── Phase 2 aliases (used by Sidebar/Header/pages) ─────────────── */
+  --bg-primary: #080c14;
+  --surface: #0d1320;
+  --text-muted: #4b5563;
+
   /* ── Accent colours ──────────────────────────────────────────────── */
   --accent-primary: #3b82f6;       /* blue-500 */
   --accent-primary-glow: rgba(59, 130, 246, 0.25);
@@ -21,7 +26,6 @@
   /* ── Text ────────────────────────────────────────────────────────── */
   --text-primary: #f1f5f9;
   --text-secondary: #94a3b8;
-  --text-muted: #4b5563;
 
   /* ── Status colours ──────────────────────────────────────────────── */
   --status-pending: #4b5563;

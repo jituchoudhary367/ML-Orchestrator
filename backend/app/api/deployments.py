@@ -1,0 +1,142 @@
+"""
+Deployments API — version history, health status, rollback, promote.
+"""
+import json
+from datetime import datetime
+from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException
+from pydantic import BaseModel
+from sqlalchemy.orm import Session
+
+from app.database.models.user import User
+from app.database.models.model import MLModel, ModelStage
+from app.database.session import get_db
+from app.api.rbac import get_current_user, require_team_lead
+
+router = APIRouter()
+
+
+@router.get("")
+def list_deployments(
+    environment: Optional[str] = None,
+    project_id: Optional[str] = None,
+    skip: int = 0,
+    limit: int = 20,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """List deployed models with pagination and filtering."""
+    q = db.query(MLModel).filter(MLModel.stage.in_([ModelStage.staging, ModelStage.production]))
+    if project_id:
+        q = q.filter(MLModel.project_id == project_id)
+    if environment:
+        q = q.filter(MLModel.stage == environment)
+
+    total = q.count()
+    models = q.order_by(MLModel.created_at.desc()).offset(skip).limit(limit).all()
+
+    return {
+        "total": total,
+        "deployments": [_model_to_deployment(m) for m in models],
+    }
+
+
+@router.get("/{model_id}")
+def get_deployment(
+    model_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    model = db.query(MLModel).filter(MLModel.id == model_id).first()
+    if not model:
+        raise HTTPException(status_code=404, detail="Deployment not found")
+    return _model_to_deployment(model, include_history=True)
+
+
+@router.post("/{model_id}/rollback")
+def rollback_deployment(
+    model_id: str,
+    target_version_id: str,
+    current_user: User = Depends(require_team_lead),
+    db: Session = Depends(get_db),
+):
+    """Roll back a deployment to a previous version."""
+    current = db.query(MLModel).filter(MLModel.id == model_id).first()
+    target = db.query(MLModel).filter(MLModel.id == target_version_id).first()
+
+    if not current or not target:
+        raise HTTPException(status_code=404, detail="Model version not found")
+    if current.project_id != target.project_id:
+        raise HTTPException(status_code=400, detail="Cannot rollback across projects")
+
+    # Archive current, promote target
+    current.stage = ModelStage.archived
+    target.stage = current.stage if current.stage != ModelStage.archived else ModelStage.production
+    target.promoted_by = current_user.id
+    target.promoted_at = datetime.utcnow()
+    target.rollback_from_id = current.id
+    db.commit()
+
+    return {
+        "status": "rolled_back",
+        "from_version": current.version,
+        "to_version": target.version,
+        "rolled_back_by": current_user.name,
+    }
+
+
+@router.post("/{model_id}/promote")
+def promote_deployment(
+    model_id: str,
+    target_stage: str,  # "staging" | "production"
+    current_user: User = Depends(require_team_lead),
+    db: Session = Depends(get_db),
+):
+    """Promote a model from development → staging or staging → production."""
+    model = db.query(MLModel).filter(MLModel.id == model_id).first()
+    if not model:
+        raise HTTPException(status_code=404, detail="Model not found")
+
+    valid_stages = {
+        ModelStage.development: ModelStage.staging,
+        ModelStage.staging: ModelStage.production,
+    }
+    next_stage = valid_stages.get(model.stage)
+    if not next_stage:
+        raise HTTPException(status_code=400, detail=f"Cannot promote from stage '{model.stage}'")
+    if target_stage and target_stage != next_stage:
+        raise HTTPException(status_code=400, detail=f"Next valid stage is '{next_stage}'")
+
+    model.stage = next_stage
+    model.promoted_by = current_user.id
+    model.promoted_at = datetime.utcnow()
+    db.commit()
+
+    return {
+        "status": "promoted",
+        "model_id": model_id,
+        "stage": next_stage,
+        "promoted_by": current_user.name,
+    }
+
+
+def _model_to_deployment(model: MLModel, include_history: bool = False) -> dict:
+    result = {
+        "id": model.id,
+        "project_id": model.project_id,
+        "model_name": model.model_name,
+        "version": model.version,
+        "deployment_version": model.deployment_version,
+        "stage": model.stage,
+        "status": model.status,
+        "deploy_url": model.deploy_url,
+        "docker_image": model.docker_image,
+        "primary_metric_name": model.primary_metric_name,
+        "primary_metric_value": model.primary_metric_value,
+        "promoted_at": model.promoted_at.isoformat() if model.promoted_at else None,
+        "created_at": model.created_at.isoformat(),
+    }
+    if include_history and model.rollback_from_id:
+        result["rollback_from_id"] = model.rollback_from_id
+    return result

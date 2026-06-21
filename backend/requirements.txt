@@ -12,6 +12,7 @@ psycopg2-binary>=2.9.0   # PostgreSQL driver (used in Docker)
 # ── Config ─────────────────────────────────────────────────────────────────
 pydantic>=2.0.0
 pydantic-settings>=2.0.0
+pydantic[email]>=2.0.0
 python-dotenv>=1.0.0
 
 # ── ML / Data Science ──────────────────────────────────────────────────────
@@ -22,9 +23,11 @@ xgboost>=2.0.0
 lightgbm>=4.0.0
 joblib>=1.3.0
 scipy>=1.11.0
+openpyxl>=3.1.0          # Excel (.xlsx) support
+pyarrow>=14.0.0           # Parquet support
 
 # ── Hyperparameter tuning ──────────────────────────────────────────────────
-optuna>=3.5.0            # optional — using RandomizedSearchCV in MVP
+optuna>=3.5.0
 
 # ── Experiment tracking ────────────────────────────────────────────────────
 mlflow>=2.10.0
@@ -35,15 +38,27 @@ shap>=0.44.0
 # ── LLM / Agents ──────────────────────────────────────────────────────────
 langchain>=0.1.0
 langgraph>=0.0.30
-openai>=1.0.0            # also used for Ollama (OpenAI-compatible)
+openai>=1.0.0            # also used for Groq/OpenRouter (OpenAI-compatible)
+httpx>=0.27.0             # OAuth HTTP calls
 
-# ── Vector DB ─────────────────────────────────────────────────────────────
+# ── Vector DB & Embeddings ────────────────────────────────────────────────
 qdrant-client>=1.7.0
+sentence-transformers>=2.7.0  # Local embeddings (all-MiniLM-L6-v2)
 
 # ── Task Queue ─────────────────────────────────────────────────────────────
 redis>=5.0.0
 celery>=5.3.0
 
-# ── Auth (stub — future RBAC) ─────────────────────────────────────────────
+# ── Auth ──────────────────────────────────────────────────────────────────
 passlib[bcrypt]>=1.7.4
 python-jose[cryptography]>=3.3.0
+
+# ── Monitoring & Alerting ─────────────────────────────────────────────────
+evidently>=0.4.0
+prometheus-client>=0.20.0
+
+# ── Reports ───────────────────────────────────────────────────────────────
+jinja2>=3.1.0
+
+# ── AWS (optional — for cloud deploy, SES, Secrets Manager) ──────────────
+boto3>=1.34.0

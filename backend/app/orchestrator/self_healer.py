@@ -1,0 +1,177 @@
+"""
+Self-Healer — diagnoses pipeline failures using the LLM and applies
+safe automated fixes or pauses for user approval.
+"""
+import json
+import logging
+import traceback
+from datetime import datetime
+from typing import Optional
+
+from app.orchestrator.state import MLState
+from app.llm.client import llm_client
+
+logger = logging.getLogger(__name__)
+
+MAX_SELF_HEAL_RETRIES = 3
+
+# Catalogue of safe auto-fix patterns
+# Each entry: (pattern_str, fix_id, description)
+SAFE_FIX_PATTERNS = [
+    ("nan", "re_impute", "Re-impute missing values in all columns using median/mode strategy"),
+    ("null", "re_impute", "Re-impute missing values in all columns using median/mode strategy"),
+    ("missing value", "re_impute", "Re-impute missing values in all columns using median/mode strategy"),
+    ("schema mismatch", "drop_unknown_cols", "Drop columns not present in training schema"),
+    ("unexpected column", "drop_unknown_cols", "Drop columns not present in training schema"),
+    ("out of memory", "reduce_model_complexity", "Reduce max_depth and n_estimators by 50%"),
+    ("memory error", "reduce_model_complexity", "Reduce max_depth and n_estimators by 50%"),
+    ("unicode", "force_utf8", "Re-read dataset forcing UTF-8 encoding"),
+    ("encoding", "force_utf8", "Re-read dataset forcing UTF-8 encoding"),
+    ("empty feature", "skip_feature_eng", "Skip feature engineering and use cleaned dataset directly"),
+    ("no features", "skip_feature_eng", "Skip feature engineering and use cleaned dataset directly"),
+    ("file not found", "reset_dataset_path", "Reset dataset path from database record"),
+    ("permission denied", "reset_dataset_path", "Reset dataset path from database record"),
+]
+
+UNSAFE_FIX_PATTERNS = [
+    "model architecture",
+    "hyperparameter",
+    "label error",
+    "data quality",
+    "target leak",
+]
+
+
+class SelfHealer:
+    def __init__(self, db=None):
+        self.db = db
+
+    def diagnose(
+        self,
+        error: str,
+        stage_name: str,
+        state: MLState,
+    ) -> dict:
+        """
+        Classify the error and propose a fix.
+        First tries rule-based matching; falls back to LLM.
+        """
+        error_lower = error.lower()
+
+        # ── Rule-based fast path ───────────────────────────────────────────
+        for pattern, fix_id, description in SAFE_FIX_PATTERNS:
+            if pattern in error_lower:
+                return {
+                    "cause": pattern,
+                    "fix_id": fix_id,
+                    "description": description,
+                    "auto_fixable": True,
+                    "source": "rule_based",
+                }
+
+        for pattern in UNSAFE_FIX_PATTERNS:
+            if pattern in error_lower:
+                return {
+                    "cause": pattern,
+                    "fix_id": "manual_review",
+                    "description": f"Issue with {pattern} detected. Requires manual review.",
+                    "auto_fixable": False,
+                    "source": "rule_based",
+                }
+
+        # ── LLM-assisted diagnosis ─────────────────────────────────────────
+        if llm_client.available:
+            try:
+                system = (
+                    "You are an ML pipeline debugger. Given a pipeline stage error, "
+                    "classify it and propose a fix. Reply with valid JSON only:\n"
+                    '{"cause": str, "fix_id": str, "description": str, "auto_fixable": bool}\n'
+                    "fix_id must be one of: re_impute | drop_unknown_cols | reduce_model_complexity | "
+                    "force_utf8 | skip_feature_eng | reset_dataset_path | manual_review"
+                )
+                user_msg = (
+                    f"Stage: {stage_name}\n"
+                    f"Error: {error}\n"
+                    f"Problem type: {state.problem_type}\n"
+                    f"Dataset path exists: {bool(state.dataset_path)}"
+                )
+                result = llm_client.complete_json(system, user_msg)
+                if result:
+                    result["source"] = "llm"
+                    return result
+            except Exception as e:
+                logger.warning(f"LLM diagnosis failed: {e}")
+
+        # ── Fallback ───────────────────────────────────────────────────────
+        return {
+            "cause": "unknown",
+            "fix_id": "manual_review",
+            "description": f"Unrecognised error at stage '{stage_name}'. Manual review required.",
+            "auto_fixable": False,
+            "source": "fallback",
+        }
+
+    def can_auto_fix(self, diagnosis: dict) -> bool:
+        return diagnosis.get("auto_fixable", False)
+
+    def apply_fix(self, diagnosis: dict, state: MLState) -> MLState:
+        """Apply the diagnosed fix to the MLState."""
+        fix_id = diagnosis.get("fix_id", "")
+        logger.info(f"[SelfHealer] Applying fix: {fix_id}")
+
+        if fix_id == "re_impute":
+            # Signal to the analyst/cleaner agent to re-impute
+            state.cleaning_summary["force_reimput"] = True
+            state.cleaned_dataset_path = None  # Force re-clean
+
+        elif fix_id == "drop_unknown_cols":
+            state.cleaning_summary["drop_unknown_cols"] = True
+            state.cleaned_dataset_path = None
+
+        elif fix_id == "reduce_model_complexity":
+            # Reduce model config
+            for candidate in state.candidate_models:
+                candidate["n_estimators"] = max(50, candidate.get("n_estimators", 100) // 2)
+                candidate["max_depth"] = max(3, candidate.get("max_depth", 6) // 2)
+
+        elif fix_id == "force_utf8":
+            state.analysis_result["encoding"] = "utf-8"
+            state.cleaned_dataset_path = None
+
+        elif fix_id == "skip_feature_eng":
+            state.feature_set_path = state.cleaned_dataset_path
+            state.new_features = []
+
+        elif fix_id == "reset_dataset_path":
+            # Path will be re-fetched from DB by executor
+            pass
+
+        return state
+
+    def log_attempt(
+        self,
+        diagnosis: dict,
+        outcome: str,
+        stage_name: str,
+        task,
+        db,
+    ):
+        """Append a self-heal attempt to the AgentTask record."""
+        if not task or not db:
+            return
+        try:
+            existing = json.loads(task.self_heal_attempts or "[]")
+        except Exception:
+            existing = []
+
+        existing.append({
+            "stage": stage_name,
+            "cause": diagnosis.get("cause"),
+            "fix_id": diagnosis.get("fix_id"),
+            "description": diagnosis.get("description"),
+            "auto_fixable": diagnosis.get("auto_fixable"),
+            "outcome": outcome,
+            "timestamp": datetime.utcnow().isoformat(),
+        })
+        task.self_heal_attempts = json.dumps(existing)
+        db.commit()

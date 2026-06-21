@@ -1,6 +1,5 @@
 """
-ML Orchestrator Configuration
-Loads all settings from environment variables / .env file.
+ML Orchestrator Configuration — Phase 2
 """
 import os
 from pathlib import Path
@@ -18,9 +17,9 @@ class Settings(BaseSettings):
     APP_NAME: str = "ML Orchestrator AI"
     DEBUG: bool = True
     SECRET_KEY: str = "change-me-in-production-super-secret-key"
+    FRONTEND_URL: str = "http://localhost:3000"
 
     # ── Database ───────────────────────────────────────────────────────────
-    # Default: SQLite for dev; override with PostgreSQL in docker-compose
     DATABASE_URL: str = "sqlite:///./ml_orchestrator.db"
 
     # ── Redis / Celery ─────────────────────────────────────────────────────
@@ -28,11 +27,18 @@ class Settings(BaseSettings):
     CELERY_BROKER_URL: str = "redis://localhost:6379/0"
     CELERY_RESULT_BACKEND: str = "redis://localhost:6379/0"
 
+    # ── JWT Auth ───────────────────────────────────────────────────────────
+    JWT_SECRET: str = "change-me-jwt-secret-key-in-production"
+    JWT_ALGORITHM: str = "HS256"
+    JWT_EXPIRY_HOURS: int = 24
+
+    # ── OAuth ──────────────────────────────────────────────────────────────
+    GOOGLE_CLIENT_ID: str = ""
+    GOOGLE_CLIENT_SECRET: str = ""
+    GITHUB_CLIENT_ID: str = ""
+    GITHUB_CLIENT_SECRET: str = ""
+
     # ── LLM ───────────────────────────────────────────────────────────────
-    # Set OPENAI_API_KEY for GPT models.
-    # Set GROQ_API_KEY for Groq models (e.g. llama3-70b-8192)
-    # Set OPENROUTER_API_KEY for OpenRouter models.
-    # Set LLM_BASE_URL to http://localhost:11434/v1 for local Ollama.
     OPENAI_API_KEY: str = ""
     GROQ_API_KEY: str = ""
     OPENROUTER_API_KEY: str = ""
@@ -61,8 +67,25 @@ class Settings(BaseSettings):
     ]
 
     # ── Monitoring thresholds ──────────────────────────────────────────────
-    DRIFT_THRESHOLD: float = 0.1      # KS-test statistic threshold
-    PERFORMANCE_DROP_THRESHOLD: float = 0.05  # 5% accuracy drop triggers alert
+    DRIFT_THRESHOLD: float = 0.1
+    PERFORMANCE_DROP_THRESHOLD: float = 0.05
+
+    # ── Alerting ───────────────────────────────────────────────────────────
+    SLACK_WEBHOOK_URL: str = ""
+    SES_REGION: str = "us-east-1"
+    SES_FROM_EMAIL: str = ""
+
+    # ── AWS (Cloud Deployment) ─────────────────────────────────────────────
+    AWS_ACCESS_KEY_ID: str = ""
+    AWS_SECRET_ACCESS_KEY: str = ""
+    AWS_REGION: str = "us-east-1"
+    ECR_REPOSITORY: str = ""
+    ECS_CLUSTER: str = ""
+    CLOUD_DEPLOY_ENABLED: bool = False
+
+    # ── Feature Flags ─────────────────────────────────────────────────────
+    PROMETHEUS_ENABLED: bool = False
+    KNOWLEDGE_BASE_ENABLED: bool = True
 
     def get_storage_path(self, subdir: str) -> Path:
         path = Path(subdir)
@@ -77,6 +100,8 @@ class Settings(BaseSettings):
             self.FEATURES_DIR,
             self.MODELS_DIR,
             self.DEPLOYMENTS_DIR,
+            f"{self.STORAGE_DIR}/reports",
+            f"{self.STORAGE_DIR}/report_schedules",
         ]:
             Path(d).mkdir(parents=True, exist_ok=True)
 
