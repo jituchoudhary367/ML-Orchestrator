@@ -1,0 +1,71 @@
+# Environments
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+share/python-wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Frontend (Next.js & Node)
+node_modules/
+.pnp
+.pnp.js
+.next/
+out/
+build/
+coverage/
+.npm
+.eslintcache
+.stylelintcache
+.vercel
+
+# Databases and Storage
+*.sqlite3
+*.db
+backend/ml_orchestrator.db
+backend/storage/
+backend/mlruns/
+backend/mlartifacts/
+
+# OS/Editor
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.vs/
+
+# Docker
+.dockerignore

@@ -1,0 +1,108 @@
+@import "tailwindcss";
+
+:root {
+  /* ── Brand palette ───────────────────────────────────────────────── */
+  --bg-base: #080c14;
+  --bg-card: #0d1320;
+  --bg-card-hover: #111929;
+  --bg-surface: #131c2e;
+  --border: #1e2d45;
+  --border-subtle: #16243a;
+
+  /* ── Accent colours ──────────────────────────────────────────────── */
+  --accent-primary: #3b82f6;       /* blue-500 */
+  --accent-primary-glow: rgba(59, 130, 246, 0.25);
+  --accent-green: #22c55e;
+  --accent-green-glow: rgba(34, 197, 94, 0.2);
+  --accent-amber: #f59e0b;
+  --accent-red: #ef4444;
+  --accent-purple: #a855f7;
+
+  /* ── Text ────────────────────────────────────────────────────────── */
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #4b5563;
+
+  /* ── Status colours ──────────────────────────────────────────────── */
+  --status-pending: #4b5563;
+  --status-running: #3b82f6;
+  --status-done: #22c55e;
+  --status-failed: #ef4444;
+
+  /* ── Gradients ───────────────────────────────────────────────────── */
+  --gradient-hero: linear-gradient(135deg, #0d1320 0%, #0a1628 50%, #080c14 100%);
+  --gradient-accent: linear-gradient(135deg, #1d4ed8, #7c3aed);
+  --gradient-card: linear-gradient(135deg, #0d1320, #111929);
+}
+
+@theme inline {
+  --color-background: var(--bg-base);
+  --color-foreground: var(--text-primary);
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+/* ── Base ─────────────────────────────────────────────────────────────── */
+* { box-sizing: border-box; }
+body {
+  background: var(--bg-base);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+
+/* ── Scrollbar ─────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-base); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent-primary); }
+
+/* ── Glass card ───────────────────────────────────────────────────────── */
+.glass-card {
+  background: var(--gradient-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  backdrop-filter: blur(12px);
+}
+
+/* ── Glow effects ────────────────────────────────────────────────────── */
+.glow-blue { box-shadow: 0 0 20px var(--accent-primary-glow); }
+.glow-green { box-shadow: 0 0 20px var(--accent-green-glow); }
+
+/* ── Status badge colours ─────────────────────────────────────────────── */
+.badge-pending  { background: rgba(75,85,99,0.2);  color: #9ca3af; border-color: #374151; }
+.badge-running  { background: rgba(59,130,246,0.15); color: #60a5fa; border-color: #1d4ed8; }
+.badge-done     { background: rgba(34,197,94,0.15);  color: #4ade80; border-color: #16a34a; }
+.badge-failed   { background: rgba(239,68,68,0.15);  color: #f87171; border-color: #dc2626; }
+.badge-retraining { background: rgba(168,85,247,0.15); color: #c084fc; border-color: #9333ea; }
+
+/* ── Pulse animation for running state ────────────────────────────────── */
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+.pulse-dot { animation: pulse-dot 1.5s ease-in-out infinite; }
+
+/* ── Gradient text ────────────────────────────────────────────────────── */
+.gradient-text {
+  background: var(--gradient-accent);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Slide-in animation ────────────────────────────────────────────────── */
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.slide-up { animation: slide-up 0.4s ease-out forwards; }
+
+/* ── Pipeline stage connector line ────────────────────────────────────── */
+.stage-connector {
+  width: 2px;
+  min-height: 24px;
+  background: var(--border);
+  margin: 0 auto;
+  transition: background 0.3s;
+}
+.stage-connector.done { background: var(--accent-green); }
+.stage-connector.running { background: var(--accent-primary); }
