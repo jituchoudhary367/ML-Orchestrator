@@ -57,5 +57,5 @@ class MLModel(Base):
 
     # Relationships
     project = relationship("Project", back_populates="models")
-    experiment = relationship("Experiment", back_populates="models")
+    experiment = relationship("Experiment", back_populates="model")
     previous_version = relationship("MLModel", remote_side=[id], foreign_keys=[rollback_from_id])

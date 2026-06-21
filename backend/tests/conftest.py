@@ -49,11 +49,12 @@ def client(db_session):
 
 @pytest.fixture(scope="function")
 def test_user_token(db_session):
+    from app.services.auth_service import AuthService, create_access_token
     auth_service = AuthService(db_session)
     # Register test user
     from app.database.models.user import UserRole
-    user = auth_service.register_user("test@example.com", "testpass", "Test User")
+    user = auth_service.create_user("test@example.com", "Test User", "testpass")
     
     # Generate token
-    token = auth_service.create_access_token(str(user.id))
+    token = create_access_token(str(user.id), user.role.value)
     return f"Bearer {token}"
