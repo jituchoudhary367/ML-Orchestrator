@@ -1,0 +1,444 @@
+# Phase 2: Production Hardening & Advanced Agentic Features
+
+## Current State Assessment
+
+The MVP is functional with:
+- **Backend:** FastAPI + SQLAlchemy (SQLite dev / PostgreSQL Docker), 9 agents in a linear LangGraph pipeline, LLM client (Groq/OpenRouter), MLflow integration, Qdrant stub
+- **Frontend:** Next.js 15 + Tailwind v4, pages for Home, New Project, Dashboard, Results, Monitoring
+- **Infrastructure:** docker-compose with PostgreSQL, Redis, MLflow, Qdrant, backend, frontend
+- **Models:** Project, Dataset, Experiment, MLModel, AgentTask
+- **Missing:** No auth, no sidebar pages (Projects list, Datasets, Workflows, Experiments, Models, Deployments, Monitoring, Reports, Settings), no notifications, no dark mode toggle, no Reviewer Agent, no self-healing, no cloud deploy, no tests
+
+This plan extends the existing codebase without rebuilding. We work in 8 dependency-ordered waves.
+
+---
+
+## User Review Required
+
+> [!IMPORTANT]
+> **Cloud Provider Choice:** This plan targets **AWS (ECR + ECS/Fargate)** as the primary cloud deployment target, with Kubernetes manifests generated for portability. If you prefer GCP or Azure, let me know before I begin.
+
+> [!IMPORTANT]
+> **Secrets Manager:** The plan uses **AWS Secrets Manager** for production secret storage. HashiCorp Vault can be swapped in if preferred.
+
+> [!IMPORTANT]
+> **Email Provider:** The plan uses **AWS SES** for transactional email (alerts, reports). SendGrid can be swapped in.
+
+> [!WARNING]
+> **Scope Note:** This is a very large body of work (~150+ files across 16 sections). To deliver quality, I will implement the core logic for every feature but may use lightweight implementations for some external integrations (e.g., Prometheus metrics will be instrumented but Grafana dashboards will be provided as JSON configs rather than a full Grafana container in dev). I'll call out any such decisions clearly.
+
+## Open Questions
+
+1. **OAuth Providers:** The plan includes Google + GitHub OAuth. Do you have OAuth app credentials for either/both, or should I scaffold the flow with placeholder client IDs?
+2. **Domain / SMTP:** For email alerts (SES), do you have a verified domain or should I use in-app + Slack-only for now?
+3. **AWS Account:** Do you have AWS credentials configured locally for ECR/ECS deployment, or should I make the cloud deployment CI/CD-only (triggered from GitHub Actions)?
+
+---
+
+## Proposed Changes
+
+### Wave 1: Auth, RBAC & Database Schema Expansion
+*Foundation that every subsequent wave depends on.*
+
+---
+
+#### Backend: Database Models
+
+##### [NEW] [user.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/database/models/user.py)
+- `User` model: id, email, name, hashed_password, avatar_url, role (enum: admin/team_lead/data_scientist/viewer), team_id, oauth_provider, oauth_id, api_key_hash, notification_preferences (JSON), created_at, updated_at, last_login
+- `Team` model: id, name, description, created_at
+- `AuditLog` model: id, user_id, action, resource_type, resource_id, details (JSON), ip_address, timestamp
+
+##### [NEW] [notification.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/database/models/notification.py)
+- `Notification` model: id, user_id, type (enum), title, message, link, read, created_at
+- `AlertRule` model: id, project_id, user_id, metric_name, threshold, direction (above/below), channels (JSON: slack/email/in_app), enabled, created_at
+
+##### [MODIFY] [project.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/database/models/project.py)
+- Add `owner_id` (FK → users.id), `team_id` (FK → teams.id) columns
+- Add `archived` boolean flag
+
+##### [MODIFY] [dataset.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/database/models/dataset.py)
+- Add `version` integer, `content_hash` string, `parent_id` (self-FK for version chain), `file_type` enum (csv/xlsx/parquet/json), `profile_json` (cached profiling result)
+
+##### [MODIFY] [model.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/database/models/model.py)
+- Add `stage` enum (development/staging/production/archived), `promoted_by` FK, `promoted_at`, `deployment_version` integer, `k8s_manifest_path`, `rollback_from_id` (self-FK)
+
+##### [MODIFY] [workflow.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/database/models/workflow.py)
+- Add `self_heal_attempts` JSON (list of {cause, fix, outcome}), `reviewer_decision` (pass/fail/override), `reviewer_reason` text, `overridden_by` FK
+
+##### [MODIFY] [__init__.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/database/models/__init__.py)
+- Register new models: User, Team, AuditLog, Notification, AlertRule
+
+---
+
+#### Backend: Auth System
+
+##### [NEW] [auth_service.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/services/auth_service.py)
+- Password hashing (bcrypt via passlib)
+- JWT token creation/validation (python-jose)
+- OAuth flow handlers (Google, GitHub) using httpx
+- API key generation and validation
+- User CRUD, team management
+
+##### [NEW] [rbac.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/api/rbac.py)
+- FastAPI dependency `get_current_user` — extracts JWT from Authorization header or cookie
+- Role-checker dependencies: `require_admin`, `require_team_lead_or_above`, `require_data_scientist_or_above`, `require_any_authenticated`
+- Team-scoped project access checker: ensures user can only access projects belonging to their team
+
+##### [MODIFY] [auth.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/api/auth.py)
+- Currently empty — implement routes: POST /register, POST /login, POST /oauth/google, POST /oauth/github, GET /me, PUT /me, POST /api-keys, DELETE /api-keys/{id}
+
+##### [MODIFY] [router.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/api/router.py)
+- Add auth_router, users_router, teams_router, notifications_router, reports_router, settings_router, deployments_router
+
+##### [MODIFY] All existing API routes
+- Add `current_user` dependency to every endpoint, enforce RBAC
+
+##### [MODIFY] [config.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/config.py)
+- Add: JWT_SECRET, JWT_ALGORITHM, JWT_EXPIRY_HOURS, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET, SLACK_WEBHOOK_URL, SES_REGION, SES_FROM_EMAIL, AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_REGION, ECR_REPOSITORY, ECS_CLUSTER, PROMETHEUS_ENABLED
+
+---
+
+### Wave 2: Reviewer Agent + Self-Healing Pipelines
+*Depends on Wave 1 (audit log, RBAC for override).*
+
+---
+
+#### Backend: New Agents
+
+##### [NEW] [reviewer_agent.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/agents/reviewer_agent.py)
+- **Pre-deployment review:** Receives evaluation report from state, checks configurable quality gates:
+  - Minimum primary metric threshold (default 0.6)
+  - No single class with recall < 0.1 (classification only)
+  - No data leakage signals (train accuracy >> test accuracy)
+  - No extreme overfitting (train-test gap > 20%)
+- **Post-deployment review:** After DeploymentAgent, checks:
+  - Container health endpoint reachable
+  - Smoke-test prediction returns valid response
+  - Response latency < configurable threshold (default 5s)
+- Returns `reviewer_decision`: "approved" | "blocked" | "override_pending"
+- If blocked: sets `reviewer_reason` with human-readable explanation
+
+##### [NEW] [self_healer.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/orchestrator/self_healer.py)
+- `SelfHealer` class:
+  - `diagnose(error, state, stage_name)` → calls LLM with error + state context to classify failure and propose fix
+  - `can_auto_fix(diagnosis)` → checks if fix is in the safe-to-automate list
+  - `apply_fix(diagnosis, state)` → mutates state and returns modified state
+  - `log_attempt(diagnosis, outcome)` → stores in AgentTask.self_heal_attempts
+- Safe auto-fix catalog:
+  - `nan_in_column` → re-impute with median/mode
+  - `schema_mismatch` → drop unrecognized columns
+  - `oom_training` → reduce model complexity (fewer estimators, smaller max_depth)
+  - `encoding_error` → force UTF-8 re-read
+  - `empty_feature_set` → skip feature engineering, use cleaned dataset
+- Configurable `MAX_SELF_HEAL_RETRIES` (default 3)
+
+##### [MODIFY] [executor.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/orchestrator/executor.py)
+- Integrate SelfHealer into the retry loop: on failure, diagnose → auto-fix if safe → re-run; if not safe, pause and surface to UI
+- Insert ReviewerAgent after evaluator and after deployer stages
+- Add structured error capture (exception type, stack trace, input state snapshot)
+
+##### [MODIFY] [workflow.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/orchestrator/workflow.py)
+- Add `reviewer_pre_deploy` node between evaluator and deployer
+- Add `reviewer_post_deploy` node between deployer and monitor
+- Add conditional edge: if reviewer blocks → route to END with "blocked" status
+
+##### [NEW] [overrides.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/api/overrides.py)
+- POST `/agents/override/{project_id}/{stage}` — Team Lead can override a reviewer block with justification (logged to AuditLog)
+
+---
+
+### Wave 3: Auto-Research Agent + Knowledge Base (RAG)
+*Depends on Wave 2 (pipeline integration points).*
+
+---
+
+##### [NEW] [research_agent.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/agents/research_agent.py)
+- Triggered by PlannerAgent when objective matches patterns: time_series, survival_analysis, nlp, imbalanced_classification, anomaly_detection
+- Queries internal knowledge file (`ml_knowledge_base.json`) for approach suggestions
+- Optional: web search via Groq/OpenRouter LLM call with structured prompt
+- Returns `research_suggestions`: list of {approach, rationale, confidence}
+- Suggestions surfaced to user in UI before Model Selection
+
+##### [NEW] [ml_knowledge_base.json](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/agents/ml_knowledge_base.json)
+- Curated reference: ~50 entries mapping problem patterns → recommended approaches, techniques, and caveats
+
+##### [NEW] [knowledge_service.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/services/knowledge_service.py)
+- `embed_run(project_id)` — after pipeline completes, embed objective + profile + results into Qdrant
+- `find_similar_runs(objective, profile, top_k=5)` — query Qdrant for similar past runs
+- Uses sentence-transformers (all-MiniLM-L6-v2) for embedding
+
+##### [MODIFY] [planner_agent.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/agents/planner_agent.py)
+- Before planning: call KnowledgeService.find_similar_runs() and include results as context
+- Conditionally invoke ResearchAgent based on objective pattern matching
+
+---
+
+### Wave 4: Multi-Agent Parallelism + Celery Workers
+*Depends on Wave 1 (Redis), Wave 2 (executor changes).*
+
+---
+
+##### [NEW] [celery_app.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/celery_app.py)
+- Celery application with two queues: `default` (lightweight tasks: notifications, embedding) and `training` (heavy: model training, feature engineering)
+- Task definitions: `run_pipeline_task`, `run_stage_task`, `send_notification_task`, `embed_run_task`, `generate_report_task`
+
+##### [MODIFY] [executor.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/orchestrator/executor.py)
+- Add fan-out/fan-in support: when multiple candidate models are selected, dispatch training as parallel Celery group tasks
+- Convergence: wait for all training tasks to complete, collect results, then proceed to evaluation
+
+##### [MODIFY] [workflow.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/orchestrator/workflow.py)
+- Update graph to support parallel branches (trainer fan-out)
+- Add `research` node (optional, conditional from planner)
+
+##### [MODIFY] [docker-compose.yml](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/docker-compose.yml)
+- Add `celery_worker` service (default queue)
+- Add `celery_training_worker` service (training queue, more resources)
+- Add `celery_beat` service (scheduled tasks: drift monitoring, report generation)
+
+---
+
+### Wave 5: Cloud Deployment, Model Versioning & Rollback
+*Depends on Wave 1 (model.stage column), Wave 2 (reviewer post-deploy).*
+
+---
+
+##### [NEW] [cloud_deployer.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/services/cloud_deployer.py)
+- `AWSDeployer` class:
+  - `build_and_push_image(model_path, project_id)` → builds Docker image, pushes to ECR
+  - `deploy_to_ecs(image_uri, service_name, version)` → creates/updates ECS Fargate service
+  - `rollback(service_name, previous_version)` → updates ECS to previous task definition
+  - `get_deployment_status(service_name)` → health, request count, version
+- Generates Kubernetes manifests (Deployment, Service, HPA) as portable alternative
+
+##### [NEW] [k8s_templates/](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/services/k8s_templates/)
+- `deployment.yaml.j2`, `service.yaml.j2`, `hpa.yaml.j2` — Jinja2 templates for K8s manifests
+
+##### [MODIFY] [deployment_agent.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/agents/deployment_agent.py)
+- Use CloudDeployer instead of local Docker when `CLOUD_DEPLOY_ENABLED=true`
+- Create versioned deployments (increment version per deploy)
+- Store K8s manifests alongside model artifacts
+
+##### [NEW] [deployments.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/api/deployments.py)
+- GET /deployments — list all deployments with pagination, filter by status/project
+- GET /deployments/{id} — detail view with version history
+- POST /deployments/{id}/rollback — rollback to specified version
+- POST /deployments/{id}/promote — promote staging → production
+
+##### [NEW] [.github/workflows/deploy.yml](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/.github/workflows/deploy.yml)
+- CI/CD: lint → test → build → push to ECR → deploy to ECS (on main branch, with approval gate)
+
+---
+
+### Wave 6: Monitoring, Alerting & Notifications
+*Depends on Wave 1 (notification model, alert rules), Wave 4 (Celery for scheduled tasks).*
+
+---
+
+##### [NEW] [notification_service.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/services/notification_service.py)
+- `send_notification(user_id, type, title, message, link)` — creates in-app notification
+- `send_slack(webhook_url, message)` — posts to Slack
+- `send_email(to, subject, html_body)` — sends via SES
+- `dispatch_alert(project_id, alert_type, data)` — checks AlertRules, dispatches to configured channels
+
+##### [NEW] [metrics.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/services/metrics.py)
+- Prometheus metrics instrumentation: request_count, request_latency, pipeline_stage_duration, model_prediction_count, drift_score_gauge
+- FastAPI middleware for automatic HTTP metrics
+
+##### [MODIFY] [monitoring_agent.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/agents/monitoring_agent.py)
+- Integrate Evidently AI for structured drift detection (replacing manual KS-test)
+- Add scheduled drift checks via Celery Beat (configurable per-project interval)
+- On drift detection: dispatch alert through NotificationService
+
+##### [NEW] [notifications.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/api/notifications.py)
+- GET /notifications — list user's notifications (paginated)
+- PUT /notifications/{id}/read — mark as read
+- PUT /notifications/read-all — mark all as read
+- GET /notifications/unread-count — for bell badge
+
+##### [NEW] [alerts.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/api/alerts.py)
+- CRUD for alert rules per project
+
+##### [NEW] [grafana/](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/grafana/)
+- `dashboards/ml-orchestrator.json` — pre-built Grafana dashboard config
+- `datasources/prometheus.yml` — Prometheus datasource config
+
+---
+
+### Wave 7: Full Frontend Build-Out
+*Depends on all backend waves being in place.*
+
+---
+
+#### Frontend: Shared Components
+
+##### [NEW] [components/Sidebar.tsx](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/frontend/components/Sidebar.tsx)
+- Full sidebar: Dashboard, Projects, Datasets, Workflows, Experiments, Models, Deployments, Monitoring, Reports, Settings
+- Collapsible, active-state highlighting, icons
+
+##### [NEW] [components/Header.tsx](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/frontend/components/Header.tsx)
+- Logo, search bar, dark mode toggle (functional), notification bell (with unread count badge), user avatar dropdown (profile, settings, logout)
+
+##### [NEW] [components/Pagination.tsx](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/frontend/components/Pagination.tsx)
+- Reusable server-side pagination component
+
+##### [NEW] [components/DataTable.tsx](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/frontend/components/DataTable.tsx)
+- Reusable sortable, filterable data table
+
+##### [NEW] [contexts/AuthContext.tsx](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/frontend/contexts/AuthContext.tsx)
+- React context for auth state (user, token, role), login/logout functions
+
+##### [NEW] [contexts/ThemeContext.tsx](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/frontend/contexts/ThemeContext.tsx)
+- Dark/light mode toggle, persisted to localStorage
+
+##### [MODIFY] [layout.tsx](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/frontend/app/layout.tsx)
+- Wrap with AuthProvider, ThemeProvider
+- Add Sidebar + Header as persistent shell layout
+
+#### Frontend: Pages
+
+##### [NEW] [app/login/page.tsx](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/frontend/app/login/page.tsx)
+- Email/password login form + Google/GitHub OAuth buttons
+
+##### [NEW] [app/register/page.tsx](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/frontend/app/register/page.tsx)
+- Registration form with role selection (admin creates first account)
+
+##### [MODIFY] [app/page.tsx](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/frontend/app/page.tsx)
+- Transform into full Dashboard: stats cards, recent pipeline runs table, live stage tracker, top-5 model chart (recharts), recent activity feed
+
+##### [NEW] [app/projects/page.tsx](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/frontend/app/projects/page.tsx)
+- List/filter/search all projects with status, owner, team; create/archive/delete with RBAC
+
+##### [NEW] [app/datasets/page.tsx](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/frontend/app/datasets/page.tsx)
+- Upload (CSV/XLSX/Parquet/JSON), version history, profiling reports, usage-across-projects
+
+##### [NEW] [app/workflows/page.tsx](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/frontend/app/workflows/page.tsx)
+- View/edit orchestrator execution plan templates; toggle stages on/off per project type
+
+##### [NEW] [app/experiments/page.tsx](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/frontend/app/experiments/page.tsx)
+- Full MLflow-backed experiment list with filter/sort/compare + "Find similar past runs" RAG button
+
+##### [NEW] [app/models/page.tsx](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/frontend/app/models/page.tsx)
+- Model registry: all versions, staging/production status, promote/demote, comparison view
+
+##### [NEW] [app/deployments/page.tsx](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/frontend/app/deployments/page.tsx)
+- Environment (staging/prod), version history, live health, request volume, rollback control
+
+##### [NEW] [app/monitoring/page.tsx](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/frontend/app/monitoring/page.tsx)
+- Per-project drift/performance charts over time, alert rules management, alert history
+
+##### [NEW] [app/reports/page.tsx](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/frontend/app/reports/page.tsx)
+- List all generated reports, search/filter, download PDF/HTML, schedule recurring reports
+
+##### [NEW] [app/settings/page.tsx](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/frontend/app/settings/page.tsx)
+- Profile edit, team members list with role assignment, API key management, notification preferences, alert channels (Slack webhook URL, email)
+
+##### [MODIFY] [lib/api.ts](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/frontend/lib/api.ts)
+- Add all new endpoints: auth (login/register/oauth), users, teams, notifications, alerts, deployments, reports, settings, experiments (with similar-runs), datasets (with versioning)
+- Add JWT token injection in request headers
+
+---
+
+### Wave 8: Reports, Testing, CI/CD, Security & Scalability
+
+---
+
+#### Reports
+
+##### [NEW] [report_service.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/services/report_service.py)
+- `generate_report(project_id)` → builds HTML report: objective, data summary, cleaning steps, feature engineering, model leaderboard, SHAP explanation, deployment details, monitoring summary
+- `render_pdf(html_content)` → uses WeasyPrint to convert to PDF
+- `schedule_recurring(project_id, interval, recipients)` → Celery Beat periodic task
+
+##### [NEW] [reports.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/api/reports.py)
+- GET /reports — list reports (paginated)
+- GET /reports/{id}/download — download PDF/HTML
+- POST /reports/generate/{project_id} — trigger report generation
+- POST /reports/schedule — schedule recurring report
+
+##### [NEW] [templates/report.html](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/templates/report.html)
+- Jinja2 HTML template for the downloadable report
+
+---
+
+#### Security Hardening
+
+##### [NEW] [middleware/rate_limit.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/middleware/rate_limit.py)
+- Redis-backed rate limiting middleware (configurable per-endpoint)
+
+##### [NEW] [middleware/audit.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/middleware/audit.py)
+- Audit logging middleware: logs mutating actions to AuditLog table
+
+##### [MODIFY] [datasets.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/api/datasets.py)
+- Add file type validation (only csv/xlsx/parquet/json), size limit (configurable, default 500MB), basic content scanning
+
+##### [NEW] [secrets_manager.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/services/secrets_manager.py)
+- AWS Secrets Manager client for production secret retrieval
+- Fallback to .env for dev
+
+---
+
+#### Testing
+
+##### [NEW] [tests/](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/tests/)
+- `conftest.py` — pytest fixtures (test DB, test client, mock LLM)
+- `test_agents/` — unit tests for each of the 11 agents
+- `test_services/` — unit tests for all services
+- `test_api/` — integration tests for all API endpoints
+- `test_pipeline/` — end-to-end test using sample_churn.csv
+
+##### [NEW] [pytest.ini](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/pytest.ini)
+
+---
+
+#### CI/CD
+
+##### [NEW] [.github/workflows/ci.yml](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/.github/workflows/ci.yml)
+- Lint (ruff + eslint) → Test (pytest + jest) → Build (Docker) → Deploy (on main, with approval)
+
+---
+
+#### Scalability
+
+##### [MODIFY] All list API endpoints
+- Add pagination params (page, per_page), server-side filtering, sorting
+- Redis caching for expensive queries (profiling results, leaderboards)
+
+##### [NEW] [cache.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/services/cache.py)
+- Redis cache wrapper with TTL-based invalidation
+
+---
+
+### Dataset Support Expansion (Part of Wave 3)
+
+##### [MODIFY] [dataset_service.py](file:///c:/Users/Jitendra%20Chaudhary/OneDrive/Desktop/ML-Orchestrator/backend/app/services/dataset_service.py)
+- Add parsers for .xlsx (openpyxl), .parquet (pyarrow), .json (pandas)
+- Content-hash versioning: on upload, compute SHA-256 of file; if hash matches existing version, skip
+- Version chain: new upload creates new Dataset row linked to parent via `parent_id`
+
+---
+
+## Verification Plan
+
+### Automated Tests
+```bash
+# Backend unit + integration tests
+cd backend && pytest tests/ -v --cov=app --cov-report=term-missing
+
+# Frontend type checking
+cd frontend && npx tsc --noEmit
+
+# Linting
+cd backend && ruff check .
+cd frontend && npx eslint .
+```
+
+### Manual Verification (Acceptance Criteria from Prompt)
+1. ✅ Create a second user with "viewer" role → verify they cannot create projects or trigger deployments
+2. ✅ Upload corrupted dataset (NaN-injected) → observe self-heal in activity feed
+3. ✅ Force a model below quality gate → verify Reviewer Agent blocks deployment → Team Lead overrides
+4. ✅ Deploy model to AWS ECS → verify live endpoint → rollback from Deployments page
+5. ✅ Simulate drift → verify Slack/in-app alert fires
+6. ✅ Create project with similar objective to past run → verify "similar runs" surfaces
+7. ✅ Navigate every sidebar page → confirm real paginated data
+8. ✅ Download report for completed project → verify content matches dashboard

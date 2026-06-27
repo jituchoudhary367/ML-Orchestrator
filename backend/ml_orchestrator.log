@@ -1,0 +1,1174 @@
+2026-06-22 00:55:25,115 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.address`.
+2026-06-22 00:55:25,123 [DEBUG] faker.factory: Provider `faker.providers.address` has been localized to `en_US`.
+2026-06-22 00:55:25,137 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.automotive`.
+2026-06-22 00:55:25,143 [DEBUG] faker.factory: Provider `faker.providers.automotive` has been localized to `en_US`.
+2026-06-22 00:55:25,148 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.bank`.
+2026-06-22 00:55:25,152 [DEBUG] faker.factory: Specified locale `en_US` is not available for provider `faker.providers.bank`. Locale reset to `en_GB` for this provider.
+2026-06-22 00:55:25,157 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.barcode`.
+2026-06-22 00:55:25,158 [DEBUG] faker.factory: Provider `faker.providers.barcode` has been localized to `en_US`.
+2026-06-22 00:55:25,166 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.color`.
+2026-06-22 00:55:25,169 [DEBUG] faker.factory: Provider `faker.providers.color` has been localized to `en_US`.
+2026-06-22 00:55:25,174 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.company`.
+2026-06-22 00:55:25,179 [DEBUG] faker.factory: Provider `faker.providers.company` has been localized to `en_US`.
+2026-06-22 00:55:25,181 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.credit_card`.
+2026-06-22 00:55:25,186 [DEBUG] faker.factory: Provider `faker.providers.credit_card` has been localized to `en_US`.
+2026-06-22 00:55:25,190 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.currency`.
+2026-06-22 00:55:25,196 [DEBUG] faker.factory: Provider `faker.providers.currency` has been localized to `en_US`.
+2026-06-22 00:55:25,202 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.date_time`.
+2026-06-22 00:55:25,207 [DEBUG] faker.factory: Provider `faker.providers.date_time` has been localized to `en_US`.
+2026-06-22 00:55:25,210 [DEBUG] faker.factory: Provider `faker.providers.doi` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:55:25,210 [DEBUG] faker.factory: Provider `faker.providers.emoji` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:55:25,212 [DEBUG] faker.factory: Provider `faker.providers.file` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:55:25,212 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.geo`.
+2026-06-22 00:55:25,214 [DEBUG] faker.factory: Provider `faker.providers.geo` has been localized to `en_US`.
+2026-06-22 00:55:25,217 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.internet`.
+2026-06-22 00:55:25,220 [DEBUG] faker.factory: Provider `faker.providers.internet` has been localized to `en_US`.
+2026-06-22 00:55:25,230 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.isbn`.
+2026-06-22 00:55:25,230 [DEBUG] faker.factory: Provider `faker.providers.isbn` has been localized to `en_US`.
+2026-06-22 00:55:25,230 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.job`.
+2026-06-22 00:55:25,241 [DEBUG] faker.factory: Provider `faker.providers.job` has been localized to `en_US`.
+2026-06-22 00:55:25,246 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.lorem`.
+2026-06-22 00:55:25,251 [DEBUG] faker.factory: Provider `faker.providers.lorem` has been localized to `en_US`.
+2026-06-22 00:55:25,251 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.misc`.
+2026-06-22 00:55:25,251 [DEBUG] faker.factory: Provider `faker.providers.misc` has been localized to `en_US`.
+2026-06-22 00:55:25,255 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.passport`.
+2026-06-22 00:55:25,259 [DEBUG] faker.factory: Provider `faker.providers.passport` has been localized to `en_US`.
+2026-06-22 00:55:25,265 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.person`.
+2026-06-22 00:55:25,276 [DEBUG] faker.factory: Provider `faker.providers.person` has been localized to `en_US`.
+2026-06-22 00:55:25,301 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.phone_number`.
+2026-06-22 00:55:25,309 [DEBUG] faker.factory: Provider `faker.providers.phone_number` has been localized to `en_US`.
+2026-06-22 00:55:25,314 [DEBUG] faker.factory: Provider `faker.providers.profile` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:55:25,314 [DEBUG] faker.factory: Provider `faker.providers.python` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:55:25,314 [DEBUG] faker.factory: Provider `faker.providers.sbn` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:55:25,314 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.ssn`.
+2026-06-22 00:55:25,337 [DEBUG] faker.factory: Provider `faker.providers.ssn` has been localized to `en_US`.
+2026-06-22 00:55:25,352 [DEBUG] faker.factory: Provider `faker.providers.user_agent` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:55:25,397 [DEBUG] asyncio: Using proactor: IocpProactor
+2026-06-22 00:55:25,402 [INFO] ml_orchestrator: Starting ML Orchestrator AI...
+2026-06-22 00:55:25,418 [INFO] sqlalchemy.engine.Engine: BEGIN (implicit)
+2026-06-22 00:55:25,418 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("teams")
+2026-06-22 00:55:25,419 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,421 [INFO] sqlalchemy.engine.Engine: PRAGMA temp.table_info("teams")
+2026-06-22 00:55:25,421 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,422 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("users")
+2026-06-22 00:55:25,422 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,422 [INFO] sqlalchemy.engine.Engine: PRAGMA temp.table_info("users")
+2026-06-22 00:55:25,422 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,423 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("audit_logs")
+2026-06-22 00:55:25,423 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,423 [INFO] sqlalchemy.engine.Engine: PRAGMA temp.table_info("audit_logs")
+2026-06-22 00:55:25,423 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,423 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("projects")
+2026-06-22 00:55:25,423 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,424 [INFO] sqlalchemy.engine.Engine: PRAGMA temp.table_info("projects")
+2026-06-22 00:55:25,424 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,424 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("datasets")
+2026-06-22 00:55:25,424 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,424 [INFO] sqlalchemy.engine.Engine: PRAGMA temp.table_info("datasets")
+2026-06-22 00:55:25,424 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,424 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("experiments")
+2026-06-22 00:55:25,425 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,425 [INFO] sqlalchemy.engine.Engine: PRAGMA temp.table_info("experiments")
+2026-06-22 00:55:25,425 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,425 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("ml_models")
+2026-06-22 00:55:25,425 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,425 [INFO] sqlalchemy.engine.Engine: PRAGMA temp.table_info("ml_models")
+2026-06-22 00:55:25,425 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,426 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("agent_tasks")
+2026-06-22 00:55:25,426 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,426 [INFO] sqlalchemy.engine.Engine: PRAGMA temp.table_info("agent_tasks")
+2026-06-22 00:55:25,427 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,427 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("notifications")
+2026-06-22 00:55:25,427 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,427 [INFO] sqlalchemy.engine.Engine: PRAGMA temp.table_info("notifications")
+2026-06-22 00:55:25,427 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,428 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("alert_rules")
+2026-06-22 00:55:25,428 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,428 [INFO] sqlalchemy.engine.Engine: PRAGMA temp.table_info("alert_rules")
+2026-06-22 00:55:25,428 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,428 [INFO] sqlalchemy.engine.Engine: 
+CREATE TABLE teams (
+	id VARCHAR(36) NOT NULL, 
+	name VARCHAR(255) NOT NULL, 
+	description TEXT, 
+	created_at DATETIME NOT NULL, 
+	updated_at DATETIME, 
+	PRIMARY KEY (id), 
+	UNIQUE (name)
+)
+
+
+2026-06-22 00:55:25,429 [INFO] sqlalchemy.engine.Engine: [no key 0.00024s] ()
+2026-06-22 00:55:25,434 [INFO] sqlalchemy.engine.Engine: 
+CREATE TABLE users (
+	id VARCHAR(36) NOT NULL, 
+	email VARCHAR(255) NOT NULL, 
+	name VARCHAR(255) NOT NULL, 
+	hashed_password VARCHAR(255), 
+	avatar_url VARCHAR(500), 
+	role VARCHAR(14) NOT NULL, 
+	team_id VARCHAR(36), 
+	oauth_provider VARCHAR(50), 
+	oauth_id VARCHAR(255), 
+	api_key_hash VARCHAR(255), 
+	notification_prefs TEXT, 
+	is_active BOOLEAN NOT NULL, 
+	created_at DATETIME NOT NULL, 
+	updated_at DATETIME, 
+	last_login DATETIME, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(team_id) REFERENCES teams (id)
+)
+
+
+2026-06-22 00:55:25,434 [INFO] sqlalchemy.engine.Engine: [no key 0.00039s] ()
+2026-06-22 00:55:25,437 [INFO] sqlalchemy.engine.Engine: CREATE UNIQUE INDEX ix_users_email ON users (email)
+2026-06-22 00:55:25,437 [INFO] sqlalchemy.engine.Engine: [no key 0.00029s] ()
+2026-06-22 00:55:25,439 [INFO] sqlalchemy.engine.Engine: 
+CREATE TABLE audit_logs (
+	id VARCHAR(36) NOT NULL, 
+	user_id VARCHAR(36), 
+	action VARCHAR(100) NOT NULL, 
+	resource_type VARCHAR(50), 
+	resource_id VARCHAR(36), 
+	details TEXT, 
+	ip_address VARCHAR(45), 
+	timestamp DATETIME NOT NULL, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(user_id) REFERENCES users (id)
+)
+
+
+2026-06-22 00:55:25,439 [INFO] sqlalchemy.engine.Engine: [no key 0.00041s] ()
+2026-06-22 00:55:25,441 [INFO] sqlalchemy.engine.Engine: CREATE INDEX ix_audit_logs_timestamp ON audit_logs (timestamp)
+2026-06-22 00:55:25,441 [INFO] sqlalchemy.engine.Engine: [no key 0.00032s] ()
+2026-06-22 00:55:25,444 [INFO] sqlalchemy.engine.Engine: 
+CREATE TABLE projects (
+	id VARCHAR(36) NOT NULL, 
+	name VARCHAR(255) NOT NULL, 
+	objective TEXT NOT NULL, 
+	status VARCHAR(50) NOT NULL, 
+	current_stage VARCHAR(100), 
+	problem_type VARCHAR(50), 
+	created_at DATETIME NOT NULL, 
+	updated_at DATETIME, 
+	error TEXT, 
+	owner_id VARCHAR(36), 
+	team_id VARCHAR(36), 
+	archived BOOLEAN NOT NULL, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(owner_id) REFERENCES users (id) ON DELETE SET NULL, 
+	FOREIGN KEY(team_id) REFERENCES teams (id) ON DELETE SET NULL
+)
+
+
+2026-06-22 00:55:25,444 [INFO] sqlalchemy.engine.Engine: [no key 0.00030s] ()
+2026-06-22 00:55:25,446 [INFO] sqlalchemy.engine.Engine: 
+CREATE TABLE notifications (
+	id VARCHAR(36) NOT NULL, 
+	user_id VARCHAR(36) NOT NULL, 
+	type VARCHAR(19) NOT NULL, 
+	title VARCHAR(255) NOT NULL, 
+	message TEXT NOT NULL, 
+	link VARCHAR(500), 
+	read BOOLEAN NOT NULL, 
+	created_at DATETIME NOT NULL, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(user_id) REFERENCES users (id)
+)
+
+
+2026-06-22 00:55:25,447 [INFO] sqlalchemy.engine.Engine: [no key 0.00028s] ()
+2026-06-22 00:55:25,448 [INFO] sqlalchemy.engine.Engine: CREATE INDEX ix_notifications_created_at ON notifications (created_at)
+2026-06-22 00:55:25,448 [INFO] sqlalchemy.engine.Engine: [no key 0.00028s] ()
+2026-06-22 00:55:25,449 [INFO] sqlalchemy.engine.Engine: CREATE INDEX ix_notifications_read ON notifications (read)
+2026-06-22 00:55:25,449 [INFO] sqlalchemy.engine.Engine: [no key 0.00027s] ()
+2026-06-22 00:55:25,452 [INFO] sqlalchemy.engine.Engine: CREATE INDEX ix_notifications_user_id ON notifications (user_id)
+2026-06-22 00:55:25,453 [INFO] sqlalchemy.engine.Engine: [no key 0.00030s] ()
+2026-06-22 00:55:25,453 [INFO] sqlalchemy.engine.Engine: 
+CREATE TABLE datasets (
+	id VARCHAR(36) NOT NULL, 
+	project_id VARCHAR(36) NOT NULL, 
+	filename VARCHAR(255) NOT NULL, 
+	file_path VARCHAR(500) NOT NULL, 
+	file_size BIGINT, 
+	row_count INTEGER, 
+	column_count INTEGER, 
+	version INTEGER NOT NULL, 
+	content_hash VARCHAR(64), 
+	parent_id VARCHAR(36), 
+	file_type VARCHAR(10) NOT NULL, 
+	profile_json TEXT, 
+	created_at DATETIME NOT NULL, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(project_id) REFERENCES projects (id) ON DELETE CASCADE, 
+	FOREIGN KEY(parent_id) REFERENCES datasets (id)
+)
+
+
+2026-06-22 00:55:25,453 [INFO] sqlalchemy.engine.Engine: [no key 0.00027s] ()
+2026-06-22 00:55:25,456 [INFO] sqlalchemy.engine.Engine: CREATE INDEX ix_datasets_project_id ON datasets (project_id)
+2026-06-22 00:55:25,456 [INFO] sqlalchemy.engine.Engine: [no key 0.00029s] ()
+2026-06-22 00:55:25,457 [INFO] sqlalchemy.engine.Engine: CREATE INDEX ix_datasets_content_hash ON datasets (content_hash)
+2026-06-22 00:55:25,458 [INFO] sqlalchemy.engine.Engine: [no key 0.00023s] ()
+2026-06-22 00:55:25,460 [INFO] sqlalchemy.engine.Engine: 
+CREATE TABLE experiments (
+	id VARCHAR(36) NOT NULL, 
+	project_id VARCHAR(36) NOT NULL, 
+	mlflow_run_id VARCHAR(255), 
+	model_name VARCHAR(255) NOT NULL, 
+	parameters_json TEXT, 
+	metrics_json TEXT, 
+	primary_metric FLOAT, 
+	status VARCHAR(50), 
+	created_at DATETIME NOT NULL, 
+	completed_at DATETIME, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(project_id) REFERENCES projects (id)
+)
+
+
+2026-06-22 00:55:25,461 [INFO] sqlalchemy.engine.Engine: [no key 0.00068s] ()
+2026-06-22 00:55:25,464 [INFO] sqlalchemy.engine.Engine: 
+CREATE TABLE agent_tasks (
+	id VARCHAR(36) NOT NULL, 
+	project_id VARCHAR(36) NOT NULL, 
+	agent_name VARCHAR(100) NOT NULL, 
+	status VARCHAR(50) NOT NULL, 
+	started_at DATETIME, 
+	completed_at DATETIME, 
+	retry_count VARCHAR(10), 
+	input_json TEXT, 
+	output_json TEXT, 
+	logs TEXT, 
+	error TEXT, 
+	self_heal_attempts TEXT, 
+	reviewer_decision VARCHAR(20), 
+	reviewer_reason TEXT, 
+	overridden_by VARCHAR(36), 
+	override_justification TEXT, 
+	overridden_at DATETIME, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(project_id) REFERENCES projects (id) ON DELETE CASCADE, 
+	FOREIGN KEY(overridden_by) REFERENCES users (id)
+)
+
+
+2026-06-22 00:55:25,464 [INFO] sqlalchemy.engine.Engine: [no key 0.00080s] ()
+2026-06-22 00:55:25,467 [INFO] sqlalchemy.engine.Engine: CREATE INDEX ix_agent_tasks_agent_name ON agent_tasks (agent_name)
+2026-06-22 00:55:25,467 [INFO] sqlalchemy.engine.Engine: [no key 0.00069s] ()
+2026-06-22 00:55:25,471 [INFO] sqlalchemy.engine.Engine: CREATE INDEX ix_agent_tasks_project_id ON agent_tasks (project_id)
+2026-06-22 00:55:25,471 [INFO] sqlalchemy.engine.Engine: [no key 0.00068s] ()
+2026-06-22 00:55:25,474 [INFO] sqlalchemy.engine.Engine: 
+CREATE TABLE alert_rules (
+	id VARCHAR(36) NOT NULL, 
+	project_id VARCHAR(36) NOT NULL, 
+	user_id VARCHAR(36) NOT NULL, 
+	name VARCHAR(255) NOT NULL, 
+	metric_name VARCHAR(100) NOT NULL, 
+	threshold VARCHAR(20) NOT NULL, 
+	direction VARCHAR(10) NOT NULL, 
+	channels TEXT NOT NULL, 
+	enabled BOOLEAN NOT NULL, 
+	created_at DATETIME NOT NULL, 
+	updated_at DATETIME, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(project_id) REFERENCES projects (id) ON DELETE CASCADE, 
+	FOREIGN KEY(user_id) REFERENCES users (id)
+)
+
+
+2026-06-22 00:55:25,474 [INFO] sqlalchemy.engine.Engine: [no key 0.00053s] ()
+2026-06-22 00:55:25,477 [INFO] sqlalchemy.engine.Engine: CREATE INDEX ix_alert_rules_project_id ON alert_rules (project_id)
+2026-06-22 00:55:25,477 [INFO] sqlalchemy.engine.Engine: [no key 0.00048s] ()
+2026-06-22 00:55:25,479 [INFO] sqlalchemy.engine.Engine: 
+CREATE TABLE ml_models (
+	id VARCHAR(36) NOT NULL, 
+	project_id VARCHAR(36) NOT NULL, 
+	experiment_id VARCHAR(36), 
+	model_name VARCHAR(255) NOT NULL, 
+	version INTEGER NOT NULL, 
+	model_path VARCHAR(500), 
+	preprocessor_path VARCHAR(500), 
+	primary_metric_name VARCHAR(100), 
+	primary_metric_value FLOAT, 
+	evaluation_json TEXT, 
+	feature_importance_json TEXT, 
+	status VARCHAR(50) NOT NULL, 
+	stage VARCHAR(11) NOT NULL, 
+	deploy_url VARCHAR(500), 
+	docker_image VARCHAR(255), 
+	deployment_version INTEGER NOT NULL, 
+	k8s_manifest_path VARCHAR(500), 
+	rollback_from_id VARCHAR(36), 
+	promoted_by VARCHAR(36), 
+	promoted_at DATETIME, 
+	mlflow_run_id VARCHAR(255), 
+	created_at DATETIME NOT NULL, 
+	updated_at DATETIME, 
+	PRIMARY KEY (id), 
+	FOREIGN KEY(project_id) REFERENCES projects (id) ON DELETE CASCADE, 
+	FOREIGN KEY(experiment_id) REFERENCES experiments (id) ON DELETE SET NULL, 
+	FOREIGN KEY(rollback_from_id) REFERENCES ml_models (id), 
+	FOREIGN KEY(promoted_by) REFERENCES users (id)
+)
+
+
+2026-06-22 00:55:25,482 [INFO] sqlalchemy.engine.Engine: [no key 0.00073s] ()
+2026-06-22 00:55:25,484 [INFO] sqlalchemy.engine.Engine: CREATE INDEX ix_ml_models_project_id ON ml_models (project_id)
+2026-06-22 00:55:25,485 [INFO] sqlalchemy.engine.Engine: [no key 0.00042s] ()
+2026-06-22 00:55:25,485 [INFO] sqlalchemy.engine.Engine: COMMIT
+2026-06-22 00:55:25,485 [INFO] ml_orchestrator: Database tables ensured.
+2026-06-22 00:55:25,500 [INFO] audit: AUDIT: method=GET path=/health status=200 ip=testclient duration=0.006s
+2026-06-22 00:55:25,500 [INFO] httpx: HTTP Request: GET http://testserver/health "HTTP/1.1 200 OK"
+2026-06-22 00:55:25,504 [INFO] ml_orchestrator: Shutting down ML Orchestrator AI.
+2026-06-22 00:55:25,509 [DEBUG] asyncio: Using proactor: IocpProactor
+2026-06-22 00:55:25,511 [INFO] ml_orchestrator: Starting ML Orchestrator AI...
+2026-06-22 00:55:25,514 [INFO] sqlalchemy.engine.Engine: BEGIN (implicit)
+2026-06-22 00:55:25,515 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("teams")
+2026-06-22 00:55:25,515 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,515 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("users")
+2026-06-22 00:55:25,515 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,515 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("audit_logs")
+2026-06-22 00:55:25,515 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,515 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("projects")
+2026-06-22 00:55:25,515 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,515 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("datasets")
+2026-06-22 00:55:25,515 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,518 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("experiments")
+2026-06-22 00:55:25,518 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,518 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("ml_models")
+2026-06-22 00:55:25,518 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,518 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("agent_tasks")
+2026-06-22 00:55:25,519 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,519 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("notifications")
+2026-06-22 00:55:25,519 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,519 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("alert_rules")
+2026-06-22 00:55:25,519 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:25,519 [INFO] sqlalchemy.engine.Engine: COMMIT
+2026-06-22 00:55:25,519 [INFO] ml_orchestrator: Database tables ensured.
+2026-06-22 00:55:28,960 [INFO] ml_orchestrator: Shutting down ML Orchestrator AI.
+2026-06-22 00:55:28,970 [DEBUG] asyncio: Using proactor: IocpProactor
+2026-06-22 00:55:28,973 [INFO] ml_orchestrator: Starting ML Orchestrator AI...
+2026-06-22 00:55:28,974 [INFO] sqlalchemy.engine.Engine: BEGIN (implicit)
+2026-06-22 00:55:28,975 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("teams")
+2026-06-22 00:55:28,975 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:28,976 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("users")
+2026-06-22 00:55:28,976 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:28,976 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("audit_logs")
+2026-06-22 00:55:28,976 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:28,976 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("projects")
+2026-06-22 00:55:28,976 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:28,976 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("datasets")
+2026-06-22 00:55:28,976 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:28,977 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("experiments")
+2026-06-22 00:55:28,977 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:28,977 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("ml_models")
+2026-06-22 00:55:28,977 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:28,977 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("agent_tasks")
+2026-06-22 00:55:28,977 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:28,978 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("notifications")
+2026-06-22 00:55:28,978 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:28,978 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("alert_rules")
+2026-06-22 00:55:28,978 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:28,979 [INFO] sqlalchemy.engine.Engine: COMMIT
+2026-06-22 00:55:28,979 [INFO] ml_orchestrator: Database tables ensured.
+2026-06-22 00:55:30,211 [INFO] ml_orchestrator: Shutting down ML Orchestrator AI.
+2026-06-22 00:55:30,217 [DEBUG] asyncio: Using proactor: IocpProactor
+2026-06-22 00:55:30,221 [INFO] ml_orchestrator: Starting ML Orchestrator AI...
+2026-06-22 00:55:30,225 [INFO] sqlalchemy.engine.Engine: BEGIN (implicit)
+2026-06-22 00:55:30,228 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("teams")
+2026-06-22 00:55:30,229 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:30,229 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("users")
+2026-06-22 00:55:30,230 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:30,230 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("audit_logs")
+2026-06-22 00:55:30,231 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:30,231 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("projects")
+2026-06-22 00:55:30,233 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:30,233 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("datasets")
+2026-06-22 00:55:30,234 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:30,235 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("experiments")
+2026-06-22 00:55:30,235 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:30,235 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("ml_models")
+2026-06-22 00:55:30,236 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:30,237 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("agent_tasks")
+2026-06-22 00:55:30,237 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:30,237 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("notifications")
+2026-06-22 00:55:30,237 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:30,238 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("alert_rules")
+2026-06-22 00:55:30,238 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:30,238 [INFO] sqlalchemy.engine.Engine: COMMIT
+2026-06-22 00:55:30,238 [INFO] ml_orchestrator: Database tables ensured.
+2026-06-22 00:55:30,320 [INFO] ml_orchestrator: Shutting down ML Orchestrator AI.
+2026-06-22 00:55:30,327 [DEBUG] asyncio: Using proactor: IocpProactor
+2026-06-22 00:55:30,330 [INFO] ml_orchestrator: Starting ML Orchestrator AI...
+2026-06-22 00:55:30,332 [INFO] sqlalchemy.engine.Engine: BEGIN (implicit)
+2026-06-22 00:55:30,333 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("teams")
+2026-06-22 00:55:30,333 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:30,334 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("users")
+2026-06-22 00:55:30,334 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:30,335 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("audit_logs")
+2026-06-22 00:55:30,335 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:30,335 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("projects")
+2026-06-22 00:55:30,335 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:30,336 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("datasets")
+2026-06-22 00:55:30,336 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:30,337 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("experiments")
+2026-06-22 00:55:30,337 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:30,338 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("ml_models")
+2026-06-22 00:55:30,338 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:30,338 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("agent_tasks")
+2026-06-22 00:55:30,338 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:30,339 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("notifications")
+2026-06-22 00:55:30,339 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:30,339 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("alert_rules")
+2026-06-22 00:55:30,339 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:55:30,341 [INFO] sqlalchemy.engine.Engine: COMMIT
+2026-06-22 00:55:30,341 [INFO] ml_orchestrator: Database tables ensured.
+2026-06-22 00:55:30,354 [INFO] audit: AUDIT: method=GET path=/api/v1/auth/me status=401 ip=testclient duration=0.009s
+2026-06-22 00:55:30,356 [INFO] httpx: HTTP Request: GET http://testserver/api/v1/auth/me "HTTP/1.1 401 Unauthorized"
+2026-06-22 00:55:30,357 [INFO] ml_orchestrator: Shutting down ML Orchestrator AI.
+2026-06-22 00:56:51,691 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.address`.
+2026-06-22 00:56:51,706 [DEBUG] faker.factory: Provider `faker.providers.address` has been localized to `en_US`.
+2026-06-22 00:56:51,713 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.automotive`.
+2026-06-22 00:56:51,723 [DEBUG] faker.factory: Provider `faker.providers.automotive` has been localized to `en_US`.
+2026-06-22 00:56:51,726 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.bank`.
+2026-06-22 00:56:51,733 [DEBUG] faker.factory: Specified locale `en_US` is not available for provider `faker.providers.bank`. Locale reset to `en_GB` for this provider.
+2026-06-22 00:56:51,738 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.barcode`.
+2026-06-22 00:56:51,739 [DEBUG] faker.factory: Provider `faker.providers.barcode` has been localized to `en_US`.
+2026-06-22 00:56:51,743 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.color`.
+2026-06-22 00:56:51,746 [DEBUG] faker.factory: Provider `faker.providers.color` has been localized to `en_US`.
+2026-06-22 00:56:51,749 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.company`.
+2026-06-22 00:56:51,754 [DEBUG] faker.factory: Provider `faker.providers.company` has been localized to `en_US`.
+2026-06-22 00:56:51,757 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.credit_card`.
+2026-06-22 00:56:51,758 [DEBUG] faker.factory: Provider `faker.providers.credit_card` has been localized to `en_US`.
+2026-06-22 00:56:51,760 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.currency`.
+2026-06-22 00:56:51,766 [DEBUG] faker.factory: Provider `faker.providers.currency` has been localized to `en_US`.
+2026-06-22 00:56:51,767 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.date_time`.
+2026-06-22 00:56:51,774 [DEBUG] faker.factory: Provider `faker.providers.date_time` has been localized to `en_US`.
+2026-06-22 00:56:51,776 [DEBUG] faker.factory: Provider `faker.providers.doi` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:56:51,776 [DEBUG] faker.factory: Provider `faker.providers.emoji` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:56:51,776 [DEBUG] faker.factory: Provider `faker.providers.file` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:56:51,776 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.geo`.
+2026-06-22 00:56:51,778 [DEBUG] faker.factory: Provider `faker.providers.geo` has been localized to `en_US`.
+2026-06-22 00:56:51,780 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.internet`.
+2026-06-22 00:56:51,786 [DEBUG] faker.factory: Provider `faker.providers.internet` has been localized to `en_US`.
+2026-06-22 00:56:51,788 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.isbn`.
+2026-06-22 00:56:51,788 [DEBUG] faker.factory: Provider `faker.providers.isbn` has been localized to `en_US`.
+2026-06-22 00:56:51,790 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.job`.
+2026-06-22 00:56:51,792 [DEBUG] faker.factory: Provider `faker.providers.job` has been localized to `en_US`.
+2026-06-22 00:56:51,799 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.lorem`.
+2026-06-22 00:56:51,800 [DEBUG] faker.factory: Provider `faker.providers.lorem` has been localized to `en_US`.
+2026-06-22 00:56:51,800 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.misc`.
+2026-06-22 00:56:51,800 [DEBUG] faker.factory: Provider `faker.providers.misc` has been localized to `en_US`.
+2026-06-22 00:56:51,806 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.passport`.
+2026-06-22 00:56:51,808 [DEBUG] faker.factory: Provider `faker.providers.passport` has been localized to `en_US`.
+2026-06-22 00:56:51,810 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.person`.
+2026-06-22 00:56:51,823 [DEBUG] faker.factory: Provider `faker.providers.person` has been localized to `en_US`.
+2026-06-22 00:56:51,833 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.phone_number`.
+2026-06-22 00:56:51,845 [DEBUG] faker.factory: Provider `faker.providers.phone_number` has been localized to `en_US`.
+2026-06-22 00:56:51,849 [DEBUG] faker.factory: Provider `faker.providers.profile` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:56:51,851 [DEBUG] faker.factory: Provider `faker.providers.python` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:56:51,851 [DEBUG] faker.factory: Provider `faker.providers.sbn` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:56:51,851 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.ssn`.
+2026-06-22 00:56:51,860 [DEBUG] faker.factory: Provider `faker.providers.ssn` has been localized to `en_US`.
+2026-06-22 00:56:51,865 [DEBUG] faker.factory: Provider `faker.providers.user_agent` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:56:51,885 [DEBUG] asyncio: Using proactor: IocpProactor
+2026-06-22 00:56:51,889 [INFO] ml_orchestrator: Starting ML Orchestrator AI...
+2026-06-22 00:56:51,895 [INFO] sqlalchemy.engine.Engine: BEGIN (implicit)
+2026-06-22 00:56:51,898 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("teams")
+2026-06-22 00:56:51,898 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:51,898 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("users")
+2026-06-22 00:56:51,898 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:51,898 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("audit_logs")
+2026-06-22 00:56:51,898 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:51,898 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("projects")
+2026-06-22 00:56:51,903 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:51,904 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("datasets")
+2026-06-22 00:56:51,904 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:51,904 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("experiments")
+2026-06-22 00:56:51,904 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:51,904 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("ml_models")
+2026-06-22 00:56:51,904 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:51,904 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("agent_tasks")
+2026-06-22 00:56:51,904 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:51,904 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("notifications")
+2026-06-22 00:56:51,904 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:51,904 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("alert_rules")
+2026-06-22 00:56:51,904 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:51,906 [INFO] sqlalchemy.engine.Engine: COMMIT
+2026-06-22 00:56:51,906 [INFO] ml_orchestrator: Database tables ensured.
+2026-06-22 00:56:51,908 [INFO] audit: AUDIT: method=GET path=/health status=200 ip=testclient duration=0.000s
+2026-06-22 00:56:51,914 [INFO] httpx: HTTP Request: GET http://testserver/health "HTTP/1.1 200 OK"
+2026-06-22 00:56:51,917 [INFO] ml_orchestrator: Shutting down ML Orchestrator AI.
+2026-06-22 00:56:51,923 [DEBUG] asyncio: Using proactor: IocpProactor
+2026-06-22 00:56:51,925 [INFO] ml_orchestrator: Starting ML Orchestrator AI...
+2026-06-22 00:56:51,927 [INFO] sqlalchemy.engine.Engine: BEGIN (implicit)
+2026-06-22 00:56:51,927 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("teams")
+2026-06-22 00:56:51,927 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:51,927 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("users")
+2026-06-22 00:56:51,929 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:51,929 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("audit_logs")
+2026-06-22 00:56:51,929 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:51,929 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("projects")
+2026-06-22 00:56:51,929 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:51,931 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("datasets")
+2026-06-22 00:56:51,931 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:51,931 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("experiments")
+2026-06-22 00:56:51,931 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:51,931 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("ml_models")
+2026-06-22 00:56:51,931 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:51,931 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("agent_tasks")
+2026-06-22 00:56:51,931 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:51,931 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("notifications")
+2026-06-22 00:56:51,931 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:51,931 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("alert_rules")
+2026-06-22 00:56:51,931 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:51,931 [INFO] sqlalchemy.engine.Engine: COMMIT
+2026-06-22 00:56:51,931 [INFO] ml_orchestrator: Database tables ensured.
+2026-06-22 00:56:54,515 [INFO] ml_orchestrator: Shutting down ML Orchestrator AI.
+2026-06-22 00:56:54,520 [DEBUG] asyncio: Using proactor: IocpProactor
+2026-06-22 00:56:54,522 [INFO] ml_orchestrator: Starting ML Orchestrator AI...
+2026-06-22 00:56:54,523 [INFO] sqlalchemy.engine.Engine: BEGIN (implicit)
+2026-06-22 00:56:54,523 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("teams")
+2026-06-22 00:56:54,523 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:54,524 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("users")
+2026-06-22 00:56:54,524 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:54,525 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("audit_logs")
+2026-06-22 00:56:54,525 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:54,525 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("projects")
+2026-06-22 00:56:54,525 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:54,525 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("datasets")
+2026-06-22 00:56:54,525 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:54,526 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("experiments")
+2026-06-22 00:56:54,526 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:54,526 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("ml_models")
+2026-06-22 00:56:54,526 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:54,526 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("agent_tasks")
+2026-06-22 00:56:54,527 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:54,527 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("notifications")
+2026-06-22 00:56:54,527 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:54,527 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("alert_rules")
+2026-06-22 00:56:54,528 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:54,528 [INFO] sqlalchemy.engine.Engine: COMMIT
+2026-06-22 00:56:54,528 [INFO] ml_orchestrator: Database tables ensured.
+2026-06-22 00:56:55,434 [INFO] ml_orchestrator: Shutting down ML Orchestrator AI.
+2026-06-22 00:56:55,438 [DEBUG] asyncio: Using proactor: IocpProactor
+2026-06-22 00:56:55,440 [INFO] ml_orchestrator: Starting ML Orchestrator AI...
+2026-06-22 00:56:55,442 [INFO] sqlalchemy.engine.Engine: BEGIN (implicit)
+2026-06-22 00:56:55,442 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("teams")
+2026-06-22 00:56:55,442 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:55,443 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("users")
+2026-06-22 00:56:55,443 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:55,444 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("audit_logs")
+2026-06-22 00:56:55,444 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:55,444 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("projects")
+2026-06-22 00:56:55,444 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:55,444 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("datasets")
+2026-06-22 00:56:55,444 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:55,444 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("experiments")
+2026-06-22 00:56:55,444 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:55,445 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("ml_models")
+2026-06-22 00:56:55,445 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:55,445 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("agent_tasks")
+2026-06-22 00:56:55,445 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:55,445 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("notifications")
+2026-06-22 00:56:55,445 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:55,445 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("alert_rules")
+2026-06-22 00:56:55,445 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:55,445 [INFO] sqlalchemy.engine.Engine: COMMIT
+2026-06-22 00:56:55,446 [INFO] ml_orchestrator: Database tables ensured.
+2026-06-22 00:56:55,446 [DEBUG] passlib.handlers.bcrypt: detected 'bcrypt' backend, version '4.0.1'
+2026-06-22 00:56:55,446 [DEBUG] passlib.handlers.bcrypt: 'bcrypt' backend lacks $2$ support, enabling workaround
+2026-06-22 00:56:55,815 [INFO] audit: AUDIT: method=GET path=/api/v1/auth/me status=200 ip=testclient duration=0.012s
+2026-06-22 00:56:55,815 [INFO] httpx: HTTP Request: GET http://testserver/api/v1/auth/me "HTTP/1.1 200 OK"
+2026-06-22 00:56:55,820 [INFO] ml_orchestrator: Shutting down ML Orchestrator AI.
+2026-06-22 00:56:55,830 [DEBUG] asyncio: Using proactor: IocpProactor
+2026-06-22 00:56:55,839 [INFO] ml_orchestrator: Starting ML Orchestrator AI...
+2026-06-22 00:56:55,846 [INFO] sqlalchemy.engine.Engine: BEGIN (implicit)
+2026-06-22 00:56:55,847 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("teams")
+2026-06-22 00:56:55,848 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:55,849 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("users")
+2026-06-22 00:56:55,849 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:55,850 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("audit_logs")
+2026-06-22 00:56:55,851 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:55,852 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("projects")
+2026-06-22 00:56:55,852 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:55,853 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("datasets")
+2026-06-22 00:56:55,854 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:55,855 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("experiments")
+2026-06-22 00:56:55,856 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:55,856 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("ml_models")
+2026-06-22 00:56:55,856 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:55,856 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("agent_tasks")
+2026-06-22 00:56:55,857 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:55,857 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("notifications")
+2026-06-22 00:56:55,857 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:55,857 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("alert_rules")
+2026-06-22 00:56:55,857 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:56:55,858 [INFO] sqlalchemy.engine.Engine: COMMIT
+2026-06-22 00:56:55,858 [INFO] ml_orchestrator: Database tables ensured.
+2026-06-22 00:56:55,872 [INFO] audit: AUDIT: method=GET path=/api/v1/auth/me status=401 ip=testclient duration=0.009s
+2026-06-22 00:56:55,874 [INFO] httpx: HTTP Request: GET http://testserver/api/v1/auth/me "HTTP/1.1 401 Unauthorized"
+2026-06-22 00:56:55,878 [INFO] ml_orchestrator: Shutting down ML Orchestrator AI.
+2026-06-22 00:57:56,624 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.address`.
+2026-06-22 00:57:56,646 [DEBUG] faker.factory: Provider `faker.providers.address` has been localized to `en_US`.
+2026-06-22 00:57:56,655 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.automotive`.
+2026-06-22 00:57:56,676 [DEBUG] faker.factory: Provider `faker.providers.automotive` has been localized to `en_US`.
+2026-06-22 00:57:56,682 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.bank`.
+2026-06-22 00:57:56,693 [DEBUG] faker.factory: Specified locale `en_US` is not available for provider `faker.providers.bank`. Locale reset to `en_GB` for this provider.
+2026-06-22 00:57:56,697 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.barcode`.
+2026-06-22 00:57:56,701 [DEBUG] faker.factory: Provider `faker.providers.barcode` has been localized to `en_US`.
+2026-06-22 00:57:56,707 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.color`.
+2026-06-22 00:57:56,720 [DEBUG] faker.factory: Provider `faker.providers.color` has been localized to `en_US`.
+2026-06-22 00:57:56,723 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.company`.
+2026-06-22 00:57:56,744 [DEBUG] faker.factory: Provider `faker.providers.company` has been localized to `en_US`.
+2026-06-22 00:57:56,747 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.credit_card`.
+2026-06-22 00:57:56,752 [DEBUG] faker.factory: Provider `faker.providers.credit_card` has been localized to `en_US`.
+2026-06-22 00:57:56,757 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.currency`.
+2026-06-22 00:57:56,771 [DEBUG] faker.factory: Provider `faker.providers.currency` has been localized to `en_US`.
+2026-06-22 00:57:56,776 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.date_time`.
+2026-06-22 00:57:56,804 [DEBUG] faker.factory: Provider `faker.providers.date_time` has been localized to `en_US`.
+2026-06-22 00:57:56,810 [DEBUG] faker.factory: Provider `faker.providers.doi` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:57:56,811 [DEBUG] faker.factory: Provider `faker.providers.emoji` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:57:56,812 [DEBUG] faker.factory: Provider `faker.providers.file` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:57:56,813 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.geo`.
+2026-06-22 00:57:56,819 [DEBUG] faker.factory: Provider `faker.providers.geo` has been localized to `en_US`.
+2026-06-22 00:57:56,825 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.internet`.
+2026-06-22 00:57:56,842 [DEBUG] faker.factory: Provider `faker.providers.internet` has been localized to `en_US`.
+2026-06-22 00:57:56,847 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.isbn`.
+2026-06-22 00:57:56,849 [DEBUG] faker.factory: Provider `faker.providers.isbn` has been localized to `en_US`.
+2026-06-22 00:57:56,852 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.job`.
+2026-06-22 00:57:56,867 [DEBUG] faker.factory: Provider `faker.providers.job` has been localized to `en_US`.
+2026-06-22 00:57:56,872 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.lorem`.
+2026-06-22 00:57:56,890 [DEBUG] faker.factory: Provider `faker.providers.lorem` has been localized to `en_US`.
+2026-06-22 00:57:56,891 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.misc`.
+2026-06-22 00:57:56,894 [DEBUG] faker.factory: Provider `faker.providers.misc` has been localized to `en_US`.
+2026-06-22 00:57:56,901 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.passport`.
+2026-06-22 00:57:56,905 [DEBUG] faker.factory: Provider `faker.providers.passport` has been localized to `en_US`.
+2026-06-22 00:57:56,911 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.person`.
+2026-06-22 00:57:56,953 [DEBUG] faker.factory: Provider `faker.providers.person` has been localized to `en_US`.
+2026-06-22 00:57:56,970 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.phone_number`.
+2026-06-22 00:57:56,998 [DEBUG] faker.factory: Provider `faker.providers.phone_number` has been localized to `en_US`.
+2026-06-22 00:57:57,003 [DEBUG] faker.factory: Provider `faker.providers.profile` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:57:57,003 [DEBUG] faker.factory: Provider `faker.providers.python` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:57:57,004 [DEBUG] faker.factory: Provider `faker.providers.sbn` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:57:57,004 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.ssn`.
+2026-06-22 00:57:57,025 [DEBUG] faker.factory: Provider `faker.providers.ssn` has been localized to `en_US`.
+2026-06-22 00:57:57,029 [DEBUG] faker.factory: Provider `faker.providers.user_agent` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:57:57,059 [DEBUG] asyncio: Using proactor: IocpProactor
+2026-06-22 00:57:57,065 [INFO] ml_orchestrator: Starting ML Orchestrator AI...
+2026-06-22 00:57:57,077 [INFO] sqlalchemy.engine.Engine: BEGIN (implicit)
+2026-06-22 00:57:57,078 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("teams")
+2026-06-22 00:57:57,079 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:57:57,080 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("users")
+2026-06-22 00:57:57,080 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:57:57,081 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("audit_logs")
+2026-06-22 00:57:57,082 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:57:57,083 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("projects")
+2026-06-22 00:57:57,084 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:57:57,085 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("datasets")
+2026-06-22 00:57:57,085 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:57:57,086 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("experiments")
+2026-06-22 00:57:57,086 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:57:57,088 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("ml_models")
+2026-06-22 00:57:57,088 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:57:57,089 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("agent_tasks")
+2026-06-22 00:57:57,089 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:57:57,090 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("notifications")
+2026-06-22 00:57:57,091 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:57:57,092 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("alert_rules")
+2026-06-22 00:57:57,092 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:57:57,093 [INFO] sqlalchemy.engine.Engine: COMMIT
+2026-06-22 00:57:57,094 [INFO] ml_orchestrator: Database tables ensured.
+2026-06-22 00:57:57,107 [INFO] audit: AUDIT: method=GET path=/health status=200 ip=testclient duration=0.007s
+2026-06-22 00:57:57,111 [INFO] httpx: HTTP Request: GET http://testserver/health "HTTP/1.1 200 OK"
+2026-06-22 00:57:57,115 [INFO] ml_orchestrator: Shutting down ML Orchestrator AI.
+2026-06-22 00:57:57,128 [DEBUG] asyncio: Using proactor: IocpProactor
+2026-06-22 00:57:57,132 [INFO] ml_orchestrator: Starting ML Orchestrator AI...
+2026-06-22 00:57:57,139 [INFO] sqlalchemy.engine.Engine: BEGIN (implicit)
+2026-06-22 00:57:57,140 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("teams")
+2026-06-22 00:57:57,141 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:57:57,142 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("users")
+2026-06-22 00:57:57,142 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:57:57,143 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("audit_logs")
+2026-06-22 00:57:57,144 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:57:57,145 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("projects")
+2026-06-22 00:57:57,145 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:57:57,146 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("datasets")
+2026-06-22 00:57:57,147 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:57:57,147 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("experiments")
+2026-06-22 00:57:57,148 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:57:57,148 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("ml_models")
+2026-06-22 00:57:57,149 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:57:57,149 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("agent_tasks")
+2026-06-22 00:57:57,149 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:57:57,150 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("notifications")
+2026-06-22 00:57:57,150 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:57:57,151 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("alert_rules")
+2026-06-22 00:57:57,152 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:57:57,153 [INFO] sqlalchemy.engine.Engine: COMMIT
+2026-06-22 00:57:57,153 [INFO] ml_orchestrator: Database tables ensured.
+2026-06-22 00:58:02,079 [INFO] ml_orchestrator: Shutting down ML Orchestrator AI.
+2026-06-22 00:58:02,087 [DEBUG] asyncio: Using proactor: IocpProactor
+2026-06-22 00:58:02,090 [INFO] ml_orchestrator: Starting ML Orchestrator AI...
+2026-06-22 00:58:02,095 [INFO] sqlalchemy.engine.Engine: BEGIN (implicit)
+2026-06-22 00:58:02,096 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("teams")
+2026-06-22 00:58:02,096 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:02,097 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("users")
+2026-06-22 00:58:02,097 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:02,098 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("audit_logs")
+2026-06-22 00:58:02,098 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:02,099 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("projects")
+2026-06-22 00:58:02,099 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:02,099 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("datasets")
+2026-06-22 00:58:02,100 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:02,100 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("experiments")
+2026-06-22 00:58:02,101 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:02,101 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("ml_models")
+2026-06-22 00:58:02,101 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:02,101 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("agent_tasks")
+2026-06-22 00:58:02,102 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:02,102 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("notifications")
+2026-06-22 00:58:02,102 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:02,103 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("alert_rules")
+2026-06-22 00:58:02,103 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:02,104 [INFO] sqlalchemy.engine.Engine: COMMIT
+2026-06-22 00:58:02,104 [INFO] ml_orchestrator: Database tables ensured.
+2026-06-22 00:58:03,429 [INFO] ml_orchestrator: Shutting down ML Orchestrator AI.
+2026-06-22 00:58:03,438 [DEBUG] asyncio: Using proactor: IocpProactor
+2026-06-22 00:58:03,441 [INFO] ml_orchestrator: Starting ML Orchestrator AI...
+2026-06-22 00:58:03,445 [INFO] sqlalchemy.engine.Engine: BEGIN (implicit)
+2026-06-22 00:58:03,445 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("teams")
+2026-06-22 00:58:03,448 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:03,448 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("users")
+2026-06-22 00:58:03,449 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:03,449 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("audit_logs")
+2026-06-22 00:58:03,449 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:03,449 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("projects")
+2026-06-22 00:58:03,449 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:03,449 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("datasets")
+2026-06-22 00:58:03,449 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:03,449 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("experiments")
+2026-06-22 00:58:03,449 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:03,449 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("ml_models")
+2026-06-22 00:58:03,449 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:03,449 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("agent_tasks")
+2026-06-22 00:58:03,449 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:03,449 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("notifications")
+2026-06-22 00:58:03,455 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:03,455 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("alert_rules")
+2026-06-22 00:58:03,455 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:03,455 [INFO] sqlalchemy.engine.Engine: COMMIT
+2026-06-22 00:58:03,455 [INFO] ml_orchestrator: Database tables ensured.
+2026-06-22 00:58:03,455 [DEBUG] passlib.handlers.bcrypt: detected 'bcrypt' backend, version '4.0.1'
+2026-06-22 00:58:03,455 [DEBUG] passlib.handlers.bcrypt: 'bcrypt' backend lacks $2$ support, enabling workaround
+2026-06-22 00:58:03,872 [INFO] audit: AUDIT: method=GET path=/api/v1/auth/me status=200 ip=testclient duration=0.013s
+2026-06-22 00:58:03,879 [INFO] httpx: HTTP Request: GET http://testserver/api/v1/auth/me "HTTP/1.1 200 OK"
+2026-06-22 00:58:03,882 [INFO] ml_orchestrator: Shutting down ML Orchestrator AI.
+2026-06-22 00:58:03,890 [DEBUG] asyncio: Using proactor: IocpProactor
+2026-06-22 00:58:03,894 [INFO] ml_orchestrator: Starting ML Orchestrator AI...
+2026-06-22 00:58:03,899 [INFO] sqlalchemy.engine.Engine: BEGIN (implicit)
+2026-06-22 00:58:03,900 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("teams")
+2026-06-22 00:58:03,901 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:03,901 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("users")
+2026-06-22 00:58:03,901 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:03,901 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("audit_logs")
+2026-06-22 00:58:03,902 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:03,902 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("projects")
+2026-06-22 00:58:03,903 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:03,903 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("datasets")
+2026-06-22 00:58:03,903 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:03,904 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("experiments")
+2026-06-22 00:58:03,904 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:03,906 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("ml_models")
+2026-06-22 00:58:03,906 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:03,906 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("agent_tasks")
+2026-06-22 00:58:03,906 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:03,907 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("notifications")
+2026-06-22 00:58:03,907 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:03,908 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("alert_rules")
+2026-06-22 00:58:03,908 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:58:03,908 [INFO] sqlalchemy.engine.Engine: COMMIT
+2026-06-22 00:58:03,909 [INFO] ml_orchestrator: Database tables ensured.
+2026-06-22 00:58:03,919 [INFO] audit: AUDIT: method=GET path=/api/v1/auth/me status=401 ip=testclient duration=0.007s
+2026-06-22 00:58:03,920 [INFO] httpx: HTTP Request: GET http://testserver/api/v1/auth/me "HTTP/1.1 401 Unauthorized"
+2026-06-22 00:58:03,924 [INFO] ml_orchestrator: Shutting down ML Orchestrator AI.
+2026-06-22 00:59:14,020 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.address`.
+2026-06-22 00:59:14,044 [DEBUG] faker.factory: Provider `faker.providers.address` has been localized to `en_US`.
+2026-06-22 00:59:14,055 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.automotive`.
+2026-06-22 00:59:14,065 [DEBUG] faker.factory: Provider `faker.providers.automotive` has been localized to `en_US`.
+2026-06-22 00:59:14,073 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.bank`.
+2026-06-22 00:59:14,090 [DEBUG] faker.factory: Specified locale `en_US` is not available for provider `faker.providers.bank`. Locale reset to `en_GB` for this provider.
+2026-06-22 00:59:14,096 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.barcode`.
+2026-06-22 00:59:14,100 [DEBUG] faker.factory: Provider `faker.providers.barcode` has been localized to `en_US`.
+2026-06-22 00:59:14,108 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.color`.
+2026-06-22 00:59:14,118 [DEBUG] faker.factory: Provider `faker.providers.color` has been localized to `en_US`.
+2026-06-22 00:59:14,118 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.company`.
+2026-06-22 00:59:14,148 [DEBUG] faker.factory: Provider `faker.providers.company` has been localized to `en_US`.
+2026-06-22 00:59:14,152 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.credit_card`.
+2026-06-22 00:59:14,152 [DEBUG] faker.factory: Provider `faker.providers.credit_card` has been localized to `en_US`.
+2026-06-22 00:59:14,152 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.currency`.
+2026-06-22 00:59:14,164 [DEBUG] faker.factory: Provider `faker.providers.currency` has been localized to `en_US`.
+2026-06-22 00:59:14,173 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.date_time`.
+2026-06-22 00:59:14,187 [DEBUG] faker.factory: Provider `faker.providers.date_time` has been localized to `en_US`.
+2026-06-22 00:59:14,195 [DEBUG] faker.factory: Provider `faker.providers.doi` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:59:14,195 [DEBUG] faker.factory: Provider `faker.providers.emoji` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:59:14,195 [DEBUG] faker.factory: Provider `faker.providers.file` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:59:14,195 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.geo`.
+2026-06-22 00:59:14,202 [DEBUG] faker.factory: Provider `faker.providers.geo` has been localized to `en_US`.
+2026-06-22 00:59:14,205 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.internet`.
+2026-06-22 00:59:14,236 [DEBUG] faker.factory: Provider `faker.providers.internet` has been localized to `en_US`.
+2026-06-22 00:59:14,237 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.isbn`.
+2026-06-22 00:59:14,244 [DEBUG] faker.factory: Provider `faker.providers.isbn` has been localized to `en_US`.
+2026-06-22 00:59:14,249 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.job`.
+2026-06-22 00:59:14,257 [DEBUG] faker.factory: Provider `faker.providers.job` has been localized to `en_US`.
+2026-06-22 00:59:14,265 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.lorem`.
+2026-06-22 00:59:14,274 [DEBUG] faker.factory: Provider `faker.providers.lorem` has been localized to `en_US`.
+2026-06-22 00:59:14,277 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.misc`.
+2026-06-22 00:59:14,280 [DEBUG] faker.factory: Provider `faker.providers.misc` has been localized to `en_US`.
+2026-06-22 00:59:14,286 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.passport`.
+2026-06-22 00:59:14,290 [DEBUG] faker.factory: Provider `faker.providers.passport` has been localized to `en_US`.
+2026-06-22 00:59:14,295 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.person`.
+2026-06-22 00:59:14,321 [DEBUG] faker.factory: Provider `faker.providers.person` has been localized to `en_US`.
+2026-06-22 00:59:14,333 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.phone_number`.
+2026-06-22 00:59:14,358 [DEBUG] faker.factory: Provider `faker.providers.phone_number` has been localized to `en_US`.
+2026-06-22 00:59:14,363 [DEBUG] faker.factory: Provider `faker.providers.profile` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:59:14,364 [DEBUG] faker.factory: Provider `faker.providers.python` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:59:14,364 [DEBUG] faker.factory: Provider `faker.providers.sbn` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:59:14,365 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.ssn`.
+2026-06-22 00:59:14,383 [DEBUG] faker.factory: Provider `faker.providers.ssn` has been localized to `en_US`.
+2026-06-22 00:59:14,387 [DEBUG] faker.factory: Provider `faker.providers.user_agent` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 00:59:14,415 [DEBUG] asyncio: Using proactor: IocpProactor
+2026-06-22 00:59:14,421 [INFO] ml_orchestrator: Starting ML Orchestrator AI...
+2026-06-22 00:59:14,432 [INFO] sqlalchemy.engine.Engine: BEGIN (implicit)
+2026-06-22 00:59:14,433 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("teams")
+2026-06-22 00:59:14,434 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:14,435 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("users")
+2026-06-22 00:59:14,436 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:14,437 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("audit_logs")
+2026-06-22 00:59:14,437 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:14,437 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("projects")
+2026-06-22 00:59:14,438 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:14,439 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("datasets")
+2026-06-22 00:59:14,439 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:14,439 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("experiments")
+2026-06-22 00:59:14,440 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:14,440 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("ml_models")
+2026-06-22 00:59:14,441 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:14,441 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("agent_tasks")
+2026-06-22 00:59:14,442 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:14,443 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("notifications")
+2026-06-22 00:59:14,443 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:14,444 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("alert_rules")
+2026-06-22 00:59:14,444 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:14,445 [INFO] sqlalchemy.engine.Engine: COMMIT
+2026-06-22 00:59:14,445 [INFO] ml_orchestrator: Database tables ensured.
+2026-06-22 00:59:14,459 [INFO] audit: AUDIT: method=GET path=/health status=200 ip=testclient duration=0.006s
+2026-06-22 00:59:14,461 [INFO] httpx: HTTP Request: GET http://testserver/health "HTTP/1.1 200 OK"
+2026-06-22 00:59:14,464 [INFO] ml_orchestrator: Shutting down ML Orchestrator AI.
+2026-06-22 00:59:14,472 [DEBUG] asyncio: Using proactor: IocpProactor
+2026-06-22 00:59:14,475 [INFO] ml_orchestrator: Starting ML Orchestrator AI...
+2026-06-22 00:59:14,479 [INFO] sqlalchemy.engine.Engine: BEGIN (implicit)
+2026-06-22 00:59:14,479 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("teams")
+2026-06-22 00:59:14,479 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:14,479 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("users")
+2026-06-22 00:59:14,479 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:14,479 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("audit_logs")
+2026-06-22 00:59:14,479 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:14,479 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("projects")
+2026-06-22 00:59:14,479 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:14,479 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("datasets")
+2026-06-22 00:59:14,479 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:14,479 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("experiments")
+2026-06-22 00:59:14,479 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:14,479 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("ml_models")
+2026-06-22 00:59:14,479 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:14,479 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("agent_tasks")
+2026-06-22 00:59:14,479 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:14,479 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("notifications")
+2026-06-22 00:59:14,479 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:14,490 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("alert_rules")
+2026-06-22 00:59:14,490 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:14,490 [INFO] sqlalchemy.engine.Engine: COMMIT
+2026-06-22 00:59:14,490 [INFO] ml_orchestrator: Database tables ensured.
+2026-06-22 00:59:14,588 [DEBUG] passlib.handlers.bcrypt: detected 'bcrypt' backend, version '4.0.1'
+2026-06-22 00:59:14,588 [DEBUG] passlib.handlers.bcrypt: 'bcrypt' backend lacks $2$ support, enabling workaround
+2026-06-22 00:59:15,064 [INFO] audit: AUDIT: method=POST path=/api/v1/auth/register status=200 ip=testclient duration=0.571s
+2026-06-22 00:59:15,069 [INFO] httpx: HTTP Request: POST http://testserver/api/v1/auth/register "HTTP/1.1 200 OK"
+2026-06-22 00:59:18,116 [INFO] ml_orchestrator: Shutting down ML Orchestrator AI.
+2026-06-22 00:59:18,125 [DEBUG] asyncio: Using proactor: IocpProactor
+2026-06-22 00:59:18,129 [INFO] ml_orchestrator: Starting ML Orchestrator AI...
+2026-06-22 00:59:18,137 [INFO] sqlalchemy.engine.Engine: BEGIN (implicit)
+2026-06-22 00:59:18,139 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("teams")
+2026-06-22 00:59:18,140 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:18,142 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("users")
+2026-06-22 00:59:18,143 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:18,144 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("audit_logs")
+2026-06-22 00:59:18,144 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:18,145 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("projects")
+2026-06-22 00:59:18,146 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:18,147 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("datasets")
+2026-06-22 00:59:18,148 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:18,148 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("experiments")
+2026-06-22 00:59:18,148 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:18,148 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("ml_models")
+2026-06-22 00:59:18,148 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:18,148 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("agent_tasks")
+2026-06-22 00:59:18,148 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:18,148 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("notifications")
+2026-06-22 00:59:18,148 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:18,148 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("alert_rules")
+2026-06-22 00:59:18,148 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:18,148 [INFO] sqlalchemy.engine.Engine: COMMIT
+2026-06-22 00:59:18,148 [INFO] ml_orchestrator: Database tables ensured.
+2026-06-22 00:59:18,558 [INFO] audit: AUDIT: method=POST path=/api/v1/auth/register status=200 ip=testclient duration=0.398s
+2026-06-22 00:59:18,561 [INFO] httpx: HTTP Request: POST http://testserver/api/v1/auth/register "HTTP/1.1 200 OK"
+2026-06-22 00:59:18,976 [INFO] audit: AUDIT: method=POST path=/api/v1/auth/login status=200 ip=testclient duration=0.413s
+2026-06-22 00:59:18,976 [INFO] httpx: HTTP Request: POST http://testserver/api/v1/auth/login "HTTP/1.1 200 OK"
+2026-06-22 00:59:18,979 [INFO] ml_orchestrator: Shutting down ML Orchestrator AI.
+2026-06-22 00:59:18,983 [DEBUG] asyncio: Using proactor: IocpProactor
+2026-06-22 00:59:18,992 [INFO] ml_orchestrator: Starting ML Orchestrator AI...
+2026-06-22 00:59:18,992 [INFO] sqlalchemy.engine.Engine: BEGIN (implicit)
+2026-06-22 00:59:18,992 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("teams")
+2026-06-22 00:59:18,992 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:18,992 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("users")
+2026-06-22 00:59:18,992 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:18,992 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("audit_logs")
+2026-06-22 00:59:18,992 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:18,992 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("projects")
+2026-06-22 00:59:18,992 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:19,001 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("datasets")
+2026-06-22 00:59:19,001 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:19,001 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("experiments")
+2026-06-22 00:59:19,001 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:19,001 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("ml_models")
+2026-06-22 00:59:19,001 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:19,001 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("agent_tasks")
+2026-06-22 00:59:19,001 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:19,001 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("notifications")
+2026-06-22 00:59:19,001 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:19,005 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("alert_rules")
+2026-06-22 00:59:19,005 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:19,005 [INFO] sqlalchemy.engine.Engine: COMMIT
+2026-06-22 00:59:19,006 [INFO] ml_orchestrator: Database tables ensured.
+2026-06-22 00:59:19,405 [INFO] audit: AUDIT: method=GET path=/api/v1/auth/me status=200 ip=testclient duration=0.011s
+2026-06-22 00:59:19,407 [INFO] httpx: HTTP Request: GET http://testserver/api/v1/auth/me "HTTP/1.1 200 OK"
+2026-06-22 00:59:19,410 [INFO] ml_orchestrator: Shutting down ML Orchestrator AI.
+2026-06-22 00:59:19,416 [DEBUG] asyncio: Using proactor: IocpProactor
+2026-06-22 00:59:19,426 [INFO] ml_orchestrator: Starting ML Orchestrator AI...
+2026-06-22 00:59:19,428 [INFO] sqlalchemy.engine.Engine: BEGIN (implicit)
+2026-06-22 00:59:19,432 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("teams")
+2026-06-22 00:59:19,432 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:19,434 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("users")
+2026-06-22 00:59:19,434 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:19,437 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("audit_logs")
+2026-06-22 00:59:19,437 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:19,439 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("projects")
+2026-06-22 00:59:19,439 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:19,439 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("datasets")
+2026-06-22 00:59:19,439 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:19,443 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("experiments")
+2026-06-22 00:59:19,443 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:19,443 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("ml_models")
+2026-06-22 00:59:19,443 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:19,447 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("agent_tasks")
+2026-06-22 00:59:19,448 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:19,448 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("notifications")
+2026-06-22 00:59:19,448 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:19,448 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("alert_rules")
+2026-06-22 00:59:19,450 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 00:59:19,450 [INFO] sqlalchemy.engine.Engine: COMMIT
+2026-06-22 00:59:19,450 [INFO] ml_orchestrator: Database tables ensured.
+2026-06-22 00:59:19,468 [INFO] audit: AUDIT: method=GET path=/api/v1/auth/me status=401 ip=testclient duration=0.010s
+2026-06-22 00:59:19,468 [INFO] httpx: HTTP Request: GET http://testserver/api/v1/auth/me "HTTP/1.1 401 Unauthorized"
+2026-06-22 00:59:19,477 [INFO] ml_orchestrator: Shutting down ML Orchestrator AI.
+2026-06-22 01:00:03,079 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.address`.
+2026-06-22 01:00:03,091 [DEBUG] faker.factory: Provider `faker.providers.address` has been localized to `en_US`.
+2026-06-22 01:00:03,098 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.automotive`.
+2026-06-22 01:00:03,105 [DEBUG] faker.factory: Provider `faker.providers.automotive` has been localized to `en_US`.
+2026-06-22 01:00:03,108 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.bank`.
+2026-06-22 01:00:03,115 [DEBUG] faker.factory: Specified locale `en_US` is not available for provider `faker.providers.bank`. Locale reset to `en_GB` for this provider.
+2026-06-22 01:00:03,120 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.barcode`.
+2026-06-22 01:00:03,120 [DEBUG] faker.factory: Provider `faker.providers.barcode` has been localized to `en_US`.
+2026-06-22 01:00:03,127 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.color`.
+2026-06-22 01:00:03,134 [DEBUG] faker.factory: Provider `faker.providers.color` has been localized to `en_US`.
+2026-06-22 01:00:03,137 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.company`.
+2026-06-22 01:00:03,142 [DEBUG] faker.factory: Provider `faker.providers.company` has been localized to `en_US`.
+2026-06-22 01:00:03,144 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.credit_card`.
+2026-06-22 01:00:03,147 [DEBUG] faker.factory: Provider `faker.providers.credit_card` has been localized to `en_US`.
+2026-06-22 01:00:03,149 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.currency`.
+2026-06-22 01:00:03,153 [DEBUG] faker.factory: Provider `faker.providers.currency` has been localized to `en_US`.
+2026-06-22 01:00:03,155 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.date_time`.
+2026-06-22 01:00:03,162 [DEBUG] faker.factory: Provider `faker.providers.date_time` has been localized to `en_US`.
+2026-06-22 01:00:03,164 [DEBUG] faker.factory: Provider `faker.providers.doi` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 01:00:03,164 [DEBUG] faker.factory: Provider `faker.providers.emoji` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 01:00:03,164 [DEBUG] faker.factory: Provider `faker.providers.file` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 01:00:03,165 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.geo`.
+2026-06-22 01:00:03,167 [DEBUG] faker.factory: Provider `faker.providers.geo` has been localized to `en_US`.
+2026-06-22 01:00:03,170 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.internet`.
+2026-06-22 01:00:03,175 [DEBUG] faker.factory: Provider `faker.providers.internet` has been localized to `en_US`.
+2026-06-22 01:00:03,177 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.isbn`.
+2026-06-22 01:00:03,178 [DEBUG] faker.factory: Provider `faker.providers.isbn` has been localized to `en_US`.
+2026-06-22 01:00:03,178 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.job`.
+2026-06-22 01:00:03,183 [DEBUG] faker.factory: Provider `faker.providers.job` has been localized to `en_US`.
+2026-06-22 01:00:03,189 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.lorem`.
+2026-06-22 01:00:03,193 [DEBUG] faker.factory: Provider `faker.providers.lorem` has been localized to `en_US`.
+2026-06-22 01:00:03,193 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.misc`.
+2026-06-22 01:00:03,195 [DEBUG] faker.factory: Provider `faker.providers.misc` has been localized to `en_US`.
+2026-06-22 01:00:03,198 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.passport`.
+2026-06-22 01:00:03,199 [DEBUG] faker.factory: Provider `faker.providers.passport` has been localized to `en_US`.
+2026-06-22 01:00:03,201 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.person`.
+2026-06-22 01:00:03,214 [DEBUG] faker.factory: Provider `faker.providers.person` has been localized to `en_US`.
+2026-06-22 01:00:03,224 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.phone_number`.
+2026-06-22 01:00:03,233 [DEBUG] faker.factory: Provider `faker.providers.phone_number` has been localized to `en_US`.
+2026-06-22 01:00:03,237 [DEBUG] faker.factory: Provider `faker.providers.profile` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 01:00:03,237 [DEBUG] faker.factory: Provider `faker.providers.python` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 01:00:03,237 [DEBUG] faker.factory: Provider `faker.providers.sbn` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 01:00:03,237 [DEBUG] faker.factory: Looking for locale `en_US` in provider `faker.providers.ssn`.
+2026-06-22 01:00:03,247 [DEBUG] faker.factory: Provider `faker.providers.ssn` has been localized to `en_US`.
+2026-06-22 01:00:03,253 [DEBUG] faker.factory: Provider `faker.providers.user_agent` does not feature localization. Specified locale `en_US` is not used for this provider.
+2026-06-22 01:00:03,276 [DEBUG] asyncio: Using proactor: IocpProactor
+2026-06-22 01:00:03,279 [INFO] ml_orchestrator: Starting ML Orchestrator AI...
+2026-06-22 01:00:03,286 [INFO] sqlalchemy.engine.Engine: BEGIN (implicit)
+2026-06-22 01:00:03,287 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("teams")
+2026-06-22 01:00:03,287 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,288 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("users")
+2026-06-22 01:00:03,288 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,288 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("audit_logs")
+2026-06-22 01:00:03,289 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,289 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("projects")
+2026-06-22 01:00:03,289 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,289 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("datasets")
+2026-06-22 01:00:03,290 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,290 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("experiments")
+2026-06-22 01:00:03,290 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,290 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("ml_models")
+2026-06-22 01:00:03,291 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,291 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("agent_tasks")
+2026-06-22 01:00:03,291 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,292 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("notifications")
+2026-06-22 01:00:03,292 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,292 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("alert_rules")
+2026-06-22 01:00:03,292 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,293 [INFO] sqlalchemy.engine.Engine: COMMIT
+2026-06-22 01:00:03,293 [INFO] ml_orchestrator: Database tables ensured.
+2026-06-22 01:00:03,301 [INFO] audit: AUDIT: method=GET path=/health status=200 ip=testclient duration=0.004s
+2026-06-22 01:00:03,303 [INFO] httpx: HTTP Request: GET http://testserver/health "HTTP/1.1 200 OK"
+2026-06-22 01:00:03,305 [INFO] ml_orchestrator: Shutting down ML Orchestrator AI.
+2026-06-22 01:00:03,313 [DEBUG] asyncio: Using proactor: IocpProactor
+2026-06-22 01:00:03,316 [INFO] ml_orchestrator: Starting ML Orchestrator AI...
+2026-06-22 01:00:03,317 [INFO] sqlalchemy.engine.Engine: BEGIN (implicit)
+2026-06-22 01:00:03,317 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("teams")
+2026-06-22 01:00:03,317 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,320 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("users")
+2026-06-22 01:00:03,320 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,321 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("audit_logs")
+2026-06-22 01:00:03,321 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,321 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("projects")
+2026-06-22 01:00:03,322 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,322 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("datasets")
+2026-06-22 01:00:03,322 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,322 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("experiments")
+2026-06-22 01:00:03,322 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,323 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("ml_models")
+2026-06-22 01:00:03,323 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,323 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("agent_tasks")
+2026-06-22 01:00:03,324 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,324 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("notifications")
+2026-06-22 01:00:03,324 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,325 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("alert_rules")
+2026-06-22 01:00:03,325 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,325 [INFO] sqlalchemy.engine.Engine: COMMIT
+2026-06-22 01:00:03,326 [INFO] ml_orchestrator: Database tables ensured.
+2026-06-22 01:00:03,377 [DEBUG] passlib.handlers.bcrypt: detected 'bcrypt' backend, version '4.0.1'
+2026-06-22 01:00:03,383 [DEBUG] passlib.handlers.bcrypt: 'bcrypt' backend lacks $2$ support, enabling workaround
+2026-06-22 01:00:03,770 [INFO] audit: AUDIT: method=POST path=/api/v1/auth/register status=200 ip=testclient duration=0.438s
+2026-06-22 01:00:03,771 [INFO] httpx: HTTP Request: POST http://testserver/api/v1/auth/register "HTTP/1.1 200 OK"
+2026-06-22 01:00:03,774 [INFO] ml_orchestrator: Shutting down ML Orchestrator AI.
+2026-06-22 01:00:03,780 [DEBUG] asyncio: Using proactor: IocpProactor
+2026-06-22 01:00:03,783 [INFO] ml_orchestrator: Starting ML Orchestrator AI...
+2026-06-22 01:00:03,784 [INFO] sqlalchemy.engine.Engine: BEGIN (implicit)
+2026-06-22 01:00:03,785 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("teams")
+2026-06-22 01:00:03,785 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,785 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("users")
+2026-06-22 01:00:03,785 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,786 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("audit_logs")
+2026-06-22 01:00:03,786 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,786 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("projects")
+2026-06-22 01:00:03,787 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,787 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("datasets")
+2026-06-22 01:00:03,787 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,788 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("experiments")
+2026-06-22 01:00:03,788 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,788 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("ml_models")
+2026-06-22 01:00:03,788 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,789 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("agent_tasks")
+2026-06-22 01:00:03,789 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,789 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("notifications")
+2026-06-22 01:00:03,789 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,789 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("alert_rules")
+2026-06-22 01:00:03,790 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:03,790 [INFO] sqlalchemy.engine.Engine: COMMIT
+2026-06-22 01:00:03,790 [INFO] ml_orchestrator: Database tables ensured.
+2026-06-22 01:00:04,121 [INFO] audit: AUDIT: method=POST path=/api/v1/auth/register status=200 ip=testclient duration=0.326s
+2026-06-22 01:00:04,122 [INFO] httpx: HTTP Request: POST http://testserver/api/v1/auth/register "HTTP/1.1 200 OK"
+2026-06-22 01:00:04,481 [INFO] audit: AUDIT: method=POST path=/api/v1/auth/login status=200 ip=testclient duration=0.358s
+2026-06-22 01:00:04,481 [INFO] httpx: HTTP Request: POST http://testserver/api/v1/auth/login "HTTP/1.1 200 OK"
+2026-06-22 01:00:04,485 [INFO] ml_orchestrator: Shutting down ML Orchestrator AI.
+2026-06-22 01:00:04,491 [DEBUG] asyncio: Using proactor: IocpProactor
+2026-06-22 01:00:04,494 [INFO] ml_orchestrator: Starting ML Orchestrator AI...
+2026-06-22 01:00:04,497 [INFO] sqlalchemy.engine.Engine: BEGIN (implicit)
+2026-06-22 01:00:04,497 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("teams")
+2026-06-22 01:00:04,497 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:04,497 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("users")
+2026-06-22 01:00:04,497 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:04,499 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("audit_logs")
+2026-06-22 01:00:04,499 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:04,499 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("projects")
+2026-06-22 01:00:04,499 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:04,501 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("datasets")
+2026-06-22 01:00:04,501 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:04,501 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("experiments")
+2026-06-22 01:00:04,501 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:04,501 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("ml_models")
+2026-06-22 01:00:04,502 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:04,502 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("agent_tasks")
+2026-06-22 01:00:04,502 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:04,502 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("notifications")
+2026-06-22 01:00:04,504 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:04,504 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("alert_rules")
+2026-06-22 01:00:04,504 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:04,504 [INFO] sqlalchemy.engine.Engine: COMMIT
+2026-06-22 01:00:04,504 [INFO] ml_orchestrator: Database tables ensured.
+2026-06-22 01:00:04,862 [INFO] audit: AUDIT: method=GET path=/api/v1/auth/me status=200 ip=testclient duration=0.023s
+2026-06-22 01:00:04,864 [INFO] httpx: HTTP Request: GET http://testserver/api/v1/auth/me "HTTP/1.1 200 OK"
+2026-06-22 01:00:04,868 [INFO] ml_orchestrator: Shutting down ML Orchestrator AI.
+2026-06-22 01:00:04,894 [DEBUG] asyncio: Using proactor: IocpProactor
+2026-06-22 01:00:04,902 [INFO] ml_orchestrator: Starting ML Orchestrator AI...
+2026-06-22 01:00:04,911 [INFO] sqlalchemy.engine.Engine: BEGIN (implicit)
+2026-06-22 01:00:04,913 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("teams")
+2026-06-22 01:00:04,913 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:04,913 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("users")
+2026-06-22 01:00:04,913 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:04,915 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("audit_logs")
+2026-06-22 01:00:04,915 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:04,916 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("projects")
+2026-06-22 01:00:04,917 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:04,917 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("datasets")
+2026-06-22 01:00:04,917 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:04,919 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("experiments")
+2026-06-22 01:00:04,919 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:04,921 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("ml_models")
+2026-06-22 01:00:04,921 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:04,923 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("agent_tasks")
+2026-06-22 01:00:04,923 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:04,923 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("notifications")
+2026-06-22 01:00:04,926 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:04,926 [INFO] sqlalchemy.engine.Engine: PRAGMA main.table_info("alert_rules")
+2026-06-22 01:00:04,926 [INFO] sqlalchemy.engine.Engine: [raw sql] ()
+2026-06-22 01:00:04,926 [INFO] sqlalchemy.engine.Engine: COMMIT
+2026-06-22 01:00:04,928 [INFO] ml_orchestrator: Database tables ensured.
+2026-06-22 01:00:04,940 [INFO] audit: AUDIT: method=GET path=/api/v1/auth/me status=401 ip=testclient duration=0.008s
+2026-06-22 01:00:04,942 [INFO] httpx: HTTP Request: GET http://testserver/api/v1/auth/me "HTTP/1.1 401 Unauthorized"
+2026-06-22 01:00:04,945 [INFO] ml_orchestrator: Shutting down ML Orchestrator AI.

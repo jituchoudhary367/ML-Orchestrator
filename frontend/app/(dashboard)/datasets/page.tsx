@@ -167,7 +167,7 @@ export default function DatasetsPage() {
                 ["Rows", selected.row_count?.toLocaleString() ?? "—"],
                 ["Columns", String(selected.column_count ?? "—")],
                 ["Size", formatBytes(selected.file_size)],
-                ["Content hash", selected.content_hash?.slice(0, 16) + "…" ?? "—"],
+                ["Content hash", selected.content_hash ? selected.content_hash.slice(0, 16) + "…" : "—"],
                 ["Project ID", selected.project_id],
                 ["Uploaded", new Date(selected.created_at).toLocaleString()],
               ].map(([k, v]) => (

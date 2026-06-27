@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { api, LeaderboardResponse, BestModel } from "@/lib/api";
+import { api, MLModel } from "@/lib/api";
 import {
   Brain, ChevronLeft, Trophy, Copy, CheckCheck, ExternalLink,
   Loader2, AlertTriangle, Star, Eye, Download, Server, Award,
@@ -50,8 +50,8 @@ export default function ResultsPage() {
   const params = useParams();
   const projectId = params.id as string;
 
-  const [leaderboard, setLeaderboard] = useState<LeaderboardResponse | null>(null);
-  const [bestModel, setBestModel] = useState<BestModel | null>(null);
+  const [leaderboard, setLeaderboard] = useState<any | null>(null);
+  const [bestModel, setBestModel] = useState<MLModel | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [testResult, setTestResult] = useState<unknown | null>(null);
@@ -216,7 +216,7 @@ export default function ResultsPage() {
               Model Leaderboard
             </h2>
             <div className="space-y-2">
-              {leaderboard.leaderboard.map((entry) => (
+              {leaderboard.leaderboard.map((entry: any) => (
                 <div
                   key={entry.experiment_id}
                   className={`flex items-center gap-4 p-3 rounded-xl border transition-all ${
