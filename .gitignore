@@ -69,3 +69,7 @@ Thumbs.db
 
 # Docker
 .dockerignore
+implementation_plan.md
+implementation_planv2.md
+# Native Services
+.services/

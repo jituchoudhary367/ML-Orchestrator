@@ -38,6 +38,7 @@ class ModelExplainer:
     @staticmethod
     def _try_shap(model, X, feature_names, max_samples):
         try:
+            # pyrefly: ignore [missing-import]
             import shap
 
             X_sample = X[:max_samples] if len(X) > max_samples else X
