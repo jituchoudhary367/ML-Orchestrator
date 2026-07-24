@@ -14,8 +14,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} h-full`} data-theme="dark">
-      <body className="min-h-full antialiased font-sans" style={{ background: "var(--bg-primary)" }}>
+    <html lang="en" className={`${inter.variable} h-full`} data-theme="dark" suppressHydrationWarning>
+      <body className="min-h-full antialiased font-sans" style={{ background: "var(--bg-primary)" }} suppressHydrationWarning>
         <ThemeProvider>
           <AuthProvider>
             {children}
