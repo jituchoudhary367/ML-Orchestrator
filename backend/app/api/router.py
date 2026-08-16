@@ -13,6 +13,7 @@ from app.api.reports import router as reports_router
 from app.api.alerts import router as alerts_router
 from app.api.overrides import router as overrides_router
 from app.api.events import router as events_router
+from app.observability.health import router as health_router
 
 api_router = APIRouter()
 
@@ -35,4 +36,7 @@ api_router.include_router(overrides_router, prefix="/overrides", tags=["Reviewer
 
 # ── Real-Time Gateway (Phase 3) ────────────────────────────────────────────
 api_router.include_router(events_router, prefix="/events", tags=["Real-Time Events"])
+
+# ── Observability (Phase 3) ──────────────────────────────────────────────
+api_router.include_router(health_router, prefix="/observability", tags=["Observability"])
 
