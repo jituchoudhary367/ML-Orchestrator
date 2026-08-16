@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Brain, ArrowUpCircle, Archive, Loader2, Star } from "lucide-react";
 import { api, MLModel } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
+import { useEventStore } from "@/lib/stores/useEventStore";
 
 const STAGE_COLOR: Record<string, string> = {
   development: "text-gray-400 border-gray-500/30 bg-gray-500/10",
@@ -28,6 +29,18 @@ export default function ModelsPage() {
   };
 
   useEffect(() => { load(); }, []);
+
+  useEffect(() => {
+    const unsubRegistered = useEventStore.subscribe("model.registered", () => load());
+    const unsubPromoted = useEventStore.subscribe("model.promoted", () => load());
+    const unsubStageChanged = useEventStore.subscribe("model.stage_changed", () => load());
+    
+    return () => {
+      unsubRegistered();
+      unsubPromoted();
+      unsubStageChanged();
+    };
+  }, []);
 
   const promote = async (model: MLModel) => {
     const next = model.stage === "development" ? "staging" : "production";

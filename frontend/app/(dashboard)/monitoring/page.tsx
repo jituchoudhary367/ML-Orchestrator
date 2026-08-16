@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Activity, Plus, Trash2, Bell, AlertTriangle, TrendingDown, Loader2 } from "lucide-react";
 import { api, AlertRule } from "@/lib/api";
+import { useEventStore } from "@/lib/stores/useEventStore";
 
 export default function MonitoringPage() {
   const [projectId, setProjectId] = useState("");
@@ -27,6 +28,16 @@ export default function MonitoringPage() {
     } catch (e) { console.error(e); }
     finally { setLoadingDrift(false); }
   };
+
+  useEffect(() => {
+    if (!projectId) return;
+    const unsubDrift = useEventStore.subscribe("drift.detected", (e) => {
+      if (e.project_id === projectId) {
+        loadDrift();
+      }
+    });
+    return () => unsubDrift();
+  }, [projectId]);
 
   const addRule = async () => {
     await api.createAlertRule({

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Rocket, RotateCcw, CheckCircle2, XCircle, Loader2, ExternalLink } from "lucide-react";
 import { api, MLModel } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
+import { useEventStore } from "@/lib/stores/useEventStore";
 
 const STAGE_COLOR: Record<string, string> = {
   staging: "text-amber-400 border-amber-500/30 bg-amber-500/10",
@@ -27,6 +28,16 @@ export default function DeploymentsPage() {
   };
 
   useEffect(() => { load(); }, []);
+
+  useEffect(() => {
+    const unsubPromote = useEventStore.subscribe("model.promoted", () => load());
+    const unsubRollback = useEventStore.subscribe("deployment.rollback", () => load());
+    
+    return () => {
+      unsubPromote();
+      unsubRollback();
+    };
+  }, []);
 
   const handleRollback = async (model: MLModel) => {
     const targetId = prompt("Enter the Model ID to roll back to:");
