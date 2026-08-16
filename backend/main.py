@@ -35,8 +35,23 @@ async def lifespan(app: FastAPI):
     # Create all DB tables (idempotent)
     create_tables()
     logger.info("Database tables ensured.")
+
+    # Start the outbox publisher background task
+    from app.events.publisher import start_outbox_publisher
+    publisher_task = start_outbox_publisher()
+    logger.info("Event outbox publisher started.")
+
     yield
+
+    # Graceful shutdown
     logger.info("Shutting down ML Orchestrator AI.")
+    publisher_task.cancel()
+    try:
+        await publisher_task
+    except Exception:
+        pass
+    logger.info("Outbox publisher stopped.")
+
 
 
 # ── FastAPI app ─────────────────────────────────────────────────────────────

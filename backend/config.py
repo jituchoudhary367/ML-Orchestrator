@@ -89,6 +89,14 @@ class Settings(BaseSettings):
     PROMETHEUS_ENABLED: bool = False
     KNOWLEDGE_BASE_ENABLED: bool = True
 
+    # ── Real-Time Event Infrastructure ────────────────────────────────────
+    OUTBOX_POLL_INTERVAL: float = 0.5    # seconds between outbox polls
+    EVENT_STREAM_MAX_LEN: int = 50_000  # max Redis Stream length (approximate)
+    LOCK_DEFAULT_TTL: int = 300          # seconds for distributed lock TTL
+    LOCK_ACQUIRE_TIMEOUT: int = 30       # seconds to wait for lock
+    REALTIME_HEARTBEAT_INTERVAL: int = 20  # seconds between SSE heartbeats
+    REALTIME_RECONNECT_BACKOFF_MAX: int = 30  # seconds max SSE reconnect delay
+
     def get_storage_path(self, subdir: str) -> Path:
         path = Path(subdir)
         path.mkdir(parents=True, exist_ok=True)
