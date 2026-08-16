@@ -101,6 +101,28 @@ class PipelineExecutor:
         stages = self._get_stages(retrain_from_stage)
 
         for agent_name, agent_fn in stages:
+            # ── Check for Cancellation ────────────────────────────────────
+            self.db.refresh(project)
+            if project.status == "cancel_requested" or project.status == "cancelled":
+                self.project_service.update_status(project_id, "cancelled")
+                emit_event(
+                    self.db,
+                    DomainEvent.create(
+                        event_type=EventType.WORKFLOW_CANCELLED,
+                        entity_id=project_id,
+                        project_id=project_id,
+                        correlation_id=self._correlation_id,
+                        payload={
+                            "project_id": project_id,
+                            "cancelled_at_stage": agent_name,
+                        },
+                    ),
+                )
+                self.db.commit()
+                pipelines_active.dec()
+                logger.info(f"Pipeline cancelled for project {project_id} at stage {agent_name}")
+                return
+
             state.current_stage = agent_name
             self.project_service.update_status(project_id, "running", current_stage=agent_name)
 

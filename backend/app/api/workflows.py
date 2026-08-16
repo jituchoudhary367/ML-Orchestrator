@@ -18,6 +18,9 @@ from app.schemas.workflow import (
     PipelineStatus,
 )
 from app.services.workflow_service import WorkflowService
+from app.events.schemas import DomainEvent
+from app.events.types import EventType
+from app.events.outbox import emit_event
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -58,6 +61,34 @@ def start_workflow(
         status="started",
         message="Pipeline started. Poll /api/v1/agents/status/{project_id} for updates.",
     )
+
+
+@router.post("/cancel/{project_id}")
+def cancel_workflow(project_id: str, db: Session = Depends(get_db)):
+    """Request cancellation of a running workflow."""
+    service = WorkflowService(db)
+    project = service.get_project(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+        
+    if project.status != "running":
+        raise HTTPException(status_code=400, detail=f"Cannot cancel project in status {project.status}")
+        
+    # Update status to cancel_requested
+    service.project_service.update_status(project_id, "cancel_requested")
+    
+    emit_event(
+        db,
+        DomainEvent.create(
+            event_type=EventType.WORKFLOW_CANCEL_REQUESTED,
+            entity_id=project_id,
+            project_id=project_id,
+            payload={"project_id": project_id},
+        ),
+    )
+    db.commit()
+    
+    return {"status": "cancel_requested", "project_id": project_id}
 
 
 @router.get("/status/{project_id}", response_model=PipelineStatus)
