@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
+import { RealtimeProvider } from "@/components/RealtimeProvider";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
@@ -18,10 +19,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-full antialiased font-sans" style={{ background: "var(--bg-primary)" }} suppressHydrationWarning>
         <ThemeProvider>
           <AuthProvider>
-            {children}
+            <RealtimeProvider>
+              {children}
+            </RealtimeProvider>
           </AuthProvider>
         </ThemeProvider>
       </body>
     </html>
   );
 }
+

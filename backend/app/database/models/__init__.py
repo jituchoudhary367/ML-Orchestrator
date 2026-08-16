@@ -15,6 +15,10 @@ from app.database.models.workflow import AgentTask
 # ── Phase 2 models ─────────────────────────────────────────────────────────
 from app.database.models.notification import Notification, AlertRule
 
+# ── Real-Time Event Infrastructure (Phase 3) ───────────────────────────────
+from app.events.outbox import EventOutbox, EventLog
+from app.events.idempotency import IdempotencyKey
+
 __all__ = [
     # Phase 2
     "User",
@@ -28,4 +32,8 @@ __all__ = [
     "Experiment",
     "MLModel",
     "AgentTask",
+    # Real-Time Event Infrastructure
+    "EventOutbox",
+    "EventLog",
+    "IdempotencyKey",
 ]

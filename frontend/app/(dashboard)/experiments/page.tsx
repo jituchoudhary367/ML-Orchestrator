@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { FlaskConical, Search, Loader2, Star, TrendingUp, BarChart3, Zap } from "lucide-react";
 import { api } from "@/lib/api";
+import { useEventStore } from "@/lib/stores/useEventStore";
 
 interface Experiment {
   id: string;
@@ -26,7 +27,7 @@ export default function ExperimentsPage() {
   }[]>([]);
   const [searching, setSearching] = useState(false);
 
-  useEffect(() => {
+  const load = () => {
     setLoading(true);
     // Fetch experiments by fetching models from all projects
     api.listModels({ limit: 50 })
@@ -45,6 +46,18 @@ export default function ExperimentsPage() {
       })
       .catch(console.error)
       .finally(() => setLoading(false));
+  };
+
+  useEffect(() => { load(); }, []);
+
+  useEffect(() => {
+    const unsubExp = useEventStore.subscribe("experiment.completed", () => load());
+    const unsubModel = useEventStore.subscribe("model.registered", () => load());
+    
+    return () => {
+      unsubExp();
+      unsubModel();
+    };
   }, []);
 
   const findSimilar = async () => {

@@ -3,7 +3,8 @@
 import { useEffect, useState, useCallback } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { api, PipelineStatus, StageStatus } from "@/lib/api";
+import { api, StageStatus } from "@/lib/api";
+import { useWorkflowStore } from "@/lib/stores/useWorkflowStore";
 import {
   Brain,
   ChevronLeft,
@@ -113,31 +114,11 @@ export default function ProjectDashboard() {
   const params = useParams();
   const projectId = params.id as string;
 
-  const [status, setStatus] = useState<PipelineStatus | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const fetchStatus = useCallback(async () => {
-    try {
-      const s = await api.getPipelineStatus(projectId);
-      setStatus(s);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Failed to load status");
-    } finally {
-      setLoading(false);
-    }
-  }, [projectId]);
+  const { status, isLoading: loading, error, fetchInitialStatus } = useWorkflowStore();
 
   useEffect(() => {
-    fetchStatus();
-    // Poll every 3 seconds while running
-    const interval = setInterval(() => {
-      if (status?.overall_status === "running" || status?.overall_status === "retraining" || !status) {
-        fetchStatus();
-      }
-    }, 3000);
-    return () => clearInterval(interval);
-  }, [fetchStatus, status?.overall_status]);
+    fetchInitialStatus(projectId);
+  }, [fetchInitialStatus, projectId]);
 
   const isTerminal = status?.overall_status === "completed" || status?.overall_status === "failed";
   const doneCount = status?.stages.filter((s) => s.status === "done").length ?? 0;
@@ -179,7 +160,7 @@ export default function ProjectDashboard() {
             </>
           )}
           <button
-            onClick={fetchStatus}
+            onClick={() => fetchInitialStatus(projectId)}
             className="p-2 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-white transition-colors"
           >
             <RefreshCw className="w-4 h-4" />

@@ -18,6 +18,9 @@ from app.schemas.workflow import (
     PipelineStatus,
 )
 from app.services.workflow_service import WorkflowService
+from app.events.schemas import DomainEvent
+from app.events.types import EventType
+from app.events.outbox import emit_event
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -60,6 +63,34 @@ def start_workflow(
     )
 
 
+@router.post("/cancel/{project_id}")
+def cancel_workflow(project_id: str, db: Session = Depends(get_db)):
+    """Request cancellation of a running workflow."""
+    service = WorkflowService(db)
+    project = service.get_project(project_id)
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+        
+    if project.status != "running":
+        raise HTTPException(status_code=400, detail=f"Cannot cancel project in status {project.status}")
+        
+    # Update status to cancel_requested
+    service.project_service.update_status(project_id, "cancel_requested")
+    
+    emit_event(
+        db,
+        DomainEvent.create(
+            event_type=EventType.WORKFLOW_CANCEL_REQUESTED,
+            entity_id=project_id,
+            project_id=project_id,
+            payload={"project_id": project_id},
+        ),
+    )
+    db.commit()
+    
+    return {"status": "cancel_requested", "project_id": project_id}
+
+
 @router.get("/status/{project_id}", response_model=PipelineStatus)
 def get_pipeline_status(project_id: str, db: Session = Depends(get_db)):
     """Get the current per-stage pipeline status (polling endpoint)."""
@@ -70,32 +101,5 @@ def get_pipeline_status(project_id: str, db: Session = Depends(get_db)):
     return status
 
 
-@router.get("/stream/{project_id}")
-async def stream_pipeline_status(project_id: str, db: Session = Depends(get_db)):
-    """
-    Server-Sent Events (SSE) endpoint for real-time pipeline status updates.
-    The frontend subscribes to this to drive the live progress UI.
-    """
-    service = WorkflowService(db)
-
-    async def event_generator() -> AsyncGenerator[str, None]:
-        while True:
-            status = service.get_status(project_id)
-            if status:
-                data = json.dumps(status.model_dump(mode="json"), default=str)
-                yield f"data: {data}\n\n"
-
-                # Stop streaming when pipeline reaches a terminal state
-                if status.overall_status in ("completed", "failed"):
-                    break
-            await asyncio.sleep(1.5)
-
-    return StreamingResponse(
-        event_generator(),
-        media_type="text/event-stream",
-        headers={
-            "Cache-Control": "no-cache",
-            "Connection": "keep-alive",
-            "X-Accel-Buffering": "no",
-        },
-    )
+# Deprecated: The SSE stream endpoint has been moved to app.api.events.stream_project_events
+# and is now powered by Redis Streams instead of DB polling.

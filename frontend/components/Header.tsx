@@ -6,6 +6,7 @@ import { Bell, Moon, Sun, Search, LogOut, User, Settings, ChevronDown } from "lu
 import { useAuth } from "@/contexts/AuthContext";
 import { useTheme } from "@/contexts/ThemeContext";
 import { api } from "@/lib/api";
+import { useEventStore } from "@/lib/stores/useEventStore";
 
 export function Header() {
   const { user, logout } = useAuth();
@@ -22,9 +23,29 @@ export function Header() {
         .then(r => setUnreadCount(r.count))
         .catch(() => {});
     fetchUnread();
-    const interval = setInterval(fetchUnread, 30000);
-    return () => clearInterval(interval);
-  }, [user]);
+    
+    // Listen for real-time notifications
+    const unsub = useEventStore.subscribe("notification.created", (e) => {
+      setUnreadCount((prev) => prev + 1);
+      
+      // If notifications dropdown is open, prepend it
+      if (showNotifications) {
+        setNotifications((prev) => [
+          {
+            id: e.event_id,
+            title: e.payload.title || "New Notification",
+            message: e.payload.message || "",
+            read: false
+          },
+          ...prev
+        ]);
+      }
+    });
+
+    return () => {
+      unsub();
+    };
+  }, [user, showNotifications]);
 
   const openNotifications = async () => {
     setShowNotifications(v => !v);

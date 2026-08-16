@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import { Database, Upload, Search, FileText, ChevronRight, Clock, Loader2 } from "lucide-react";
 import { api, Dataset } from "@/lib/api";
+import { useEventStore } from "@/lib/stores/useEventStore";
 
 const FILE_TYPES: Record<string, string> = {
   csv: "bg-green-500/10 text-green-400 border-green-500/30",
@@ -35,6 +36,16 @@ export default function DatasetsPage() {
   };
 
   useEffect(() => { load(); }, []);
+
+  useEffect(() => {
+    const unsubUpload = useEventStore.subscribe("dataset.uploaded", () => load());
+    const unsubProcess = useEventStore.subscribe("dataset.processed", () => load());
+    
+    return () => {
+      unsubUpload();
+      unsubProcess();
+    };
+  }, []);
 
   const filtered = datasets.filter(d =>
     d.filename.toLowerCase().includes(search.toLowerCase())

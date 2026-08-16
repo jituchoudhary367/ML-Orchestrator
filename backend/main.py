@@ -7,6 +7,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from pythonjsonlogger import jsonlogger
 
 from config import settings
 from app.database.session import create_tables
@@ -15,15 +16,24 @@ from app.middleware.rate_limit import RateLimitMiddleware
 from app.middleware.audit import AuditMiddleware
 
 # ── Logging setup ──────────────────────────────────────────────────────────
-logging.basicConfig(
-    level=logging.DEBUG if settings.DEBUG else logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-    handlers=[
-        logging.StreamHandler(),
-        logging.FileHandler("ml_orchestrator.log"),
-    ],
-)
 logger = logging.getLogger("ml_orchestrator")
+logger.setLevel(logging.DEBUG if settings.DEBUG else logging.INFO)
+
+logHandler = logging.StreamHandler()
+formatter = jsonlogger.JsonFormatter(
+    "%(asctime)s %(levelname)s %(name)s %(message)s",
+    datefmt="%Y-%m-%dT%H:%M:%SZ"
+)
+logHandler.setFormatter(formatter)
+logger.addHandler(logHandler)
+
+# Also write JSON logs to file
+fileHandler = logging.FileHandler("ml_orchestrator.json.log")
+fileHandler.setFormatter(formatter)
+logger.addHandler(fileHandler)
+
+# Suppress overly verbose loggers
+logging.getLogger("uvicorn.access").setLevel(logging.WARNING)
 
 
 @asynccontextmanager
@@ -35,8 +45,23 @@ async def lifespan(app: FastAPI):
     # Create all DB tables (idempotent)
     create_tables()
     logger.info("Database tables ensured.")
+
+    # Start the outbox publisher background task
+    from app.events.publisher import start_outbox_publisher
+    publisher_task = start_outbox_publisher()
+    logger.info("Event outbox publisher started.")
+
     yield
+
+    # Graceful shutdown
     logger.info("Shutting down ML Orchestrator AI.")
+    publisher_task.cancel()
+    try:
+        await publisher_task
+    except Exception:
+        pass
+    logger.info("Outbox publisher stopped.")
+
 
 
 # ── FastAPI app ─────────────────────────────────────────────────────────────
@@ -52,6 +77,14 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# ── Metrics ─────────────────────────────────────────────────────────────────
+from prometheus_client import make_asgi_app
+from app.middleware.metrics import PrometheusMiddleware
+
+app.add_middleware(PrometheusMiddleware)
+metrics_app = make_asgi_app()
+app.mount("/metrics", metrics_app)
+
 # ── CORS & Middlewares ──────────────────────────────────────────────────────
 app.add_middleware(
     CORSMiddleware,
@@ -62,6 +95,7 @@ app.add_middleware(
 )
 app.add_middleware(RateLimitMiddleware)
 app.add_middleware(AuditMiddleware)
+
 
 # ── Routers ─────────────────────────────────────────────────────────────────
 app.include_router(api_router, prefix="/api/v1")
