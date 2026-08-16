@@ -13,6 +13,10 @@ from app.database.models.user import User
 from app.database.models.model import MLModel, ModelStage
 from app.database.session import get_db
 from app.api.rbac import get_current_user, require_team_lead
+from app.events.schemas import DomainEvent
+from app.events.types import EventType
+from app.events.outbox import emit_event
+from app.events.distributed_lock import acquire_lock, model_promotion_lock_key, rollback_lock_key
 
 router = APIRouter()
 
@@ -70,13 +74,35 @@ def rollback_deployment(
     if current.project_id != target.project_id:
         raise HTTPException(status_code=400, detail="Cannot rollback across projects")
 
-    # Archive current, promote target
-    current.stage = ModelStage.archived
-    target.stage = current.stage if current.stage != ModelStage.archived else ModelStage.production
-    target.promoted_by = current_user.id
-    target.promoted_at = datetime.utcnow()
-    target.rollback_from_id = current.id
-    db.commit()
+    try:
+        with acquire_lock(rollback_lock_key(current.project_id), timeout=15):
+            # Archive current, promote target
+            prev_stage = current.stage
+            current.stage = ModelStage.archived
+            target.stage = prev_stage if prev_stage != ModelStage.archived else ModelStage.production
+            target.promoted_by = current_user.id
+            target.promoted_at = datetime.utcnow()
+            target.rollback_from_id = current.id
+
+            emit_event(
+                db,
+                DomainEvent.create(
+                    event_type=EventType.DEPLOYMENT_ROLLBACK,
+                    entity_id=current.project_id,
+                    project_id=current.project_id,
+                    user_id=current_user.id,
+                    payload={
+                        "from_model_id": model_id,
+                        "from_version": current.version,
+                        "to_model_id": target_version_id,
+                        "to_version": target.version,
+                        "rolled_back_by": current_user.name,
+                    },
+                ),
+            )
+            db.commit()
+    except RuntimeError as e:
+        raise HTTPException(status_code=409, detail=str(e))
 
     return {
         "status": "rolled_back",
@@ -108,10 +134,32 @@ def promote_deployment(
     if target_stage and target_stage != next_stage:
         raise HTTPException(status_code=400, detail=f"Next valid stage is '{next_stage}'")
 
-    model.stage = next_stage
-    model.promoted_by = current_user.id
-    model.promoted_at = datetime.utcnow()
-    db.commit()
+    try:
+        with acquire_lock(model_promotion_lock_key(model_id), timeout=15):
+            prev_stage = model.stage
+            model.stage = next_stage
+            model.promoted_by = current_user.id
+            model.promoted_at = datetime.utcnow()
+
+            emit_event(
+                db,
+                DomainEvent.create(
+                    event_type=EventType.MODEL_PROMOTED,
+                    entity_id=model_id,
+                    project_id=model.project_id,
+                    user_id=current_user.id,
+                    payload={
+                        "model_id": model_id,
+                        "model_name": model.model_name,
+                        "from_stage": prev_stage,
+                        "to_stage": next_stage,
+                        "promoted_by": current_user.name,
+                    },
+                ),
+            )
+            db.commit()
+    except RuntimeError as e:
+        raise HTTPException(status_code=409, detail=str(e))
 
     return {
         "status": "promoted",

@@ -1,7 +1,10 @@
-"""Project service — CRUD operations."""
+"""Project service — CRUD operations with real-time event emission."""
 import logging
 from sqlalchemy.orm import Session
 from app.database.models.project import Project
+from app.events.schemas import DomainEvent
+from app.events.types import EventType
+from app.events.outbox import emit_event
 
 logger = logging.getLogger(__name__)
 
@@ -13,6 +16,15 @@ class ProjectService:
     def create(self, name: str, objective: str) -> Project:
         project = Project(name=name, objective=objective, status="pending")
         self.db.add(project)
+        emit_event(
+            self.db,
+            DomainEvent.create(
+                event_type=EventType.PROJECT_CREATED,
+                entity_id=project.id,
+                project_id=project.id,
+                payload={"name": name, "objective": objective, "status": "pending"},
+            ),
+        )
         self.db.commit()
         self.db.refresh(project)
         logger.info(f"Created project: {project.id} — {name}")
@@ -46,6 +58,21 @@ class ProjectService:
             project.problem_type = problem_type
         if error is not None:
             project.error = error
+
+        emit_event(
+            self.db,
+            DomainEvent.create(
+                event_type=EventType.PROJECT_UPDATED,
+                entity_id=project_id,
+                project_id=project_id,
+                payload={
+                    "status": status,
+                    "current_stage": current_stage,
+                    "problem_type": problem_type,
+                    "error": error,
+                },
+            ),
+        )
         self.db.commit()
         self.db.refresh(project)
         return project
@@ -54,6 +81,16 @@ class ProjectService:
         project = self.get(project_id)
         if not project:
             return False
+        emit_event(
+            self.db,
+            DomainEvent.create(
+                event_type=EventType.PROJECT_DELETED,
+                entity_id=project_id,
+                project_id=project_id,
+                payload={"project_id": project_id, "name": project.name},
+            ),
+        )
         self.db.delete(project)
         self.db.commit()
         return True
+

@@ -1,5 +1,6 @@
 """
 Notification Service — in-app, Slack webhook, and email (SES) delivery.
+Phase 3: Emits notification.created events via the Outbox pattern.
 """
 import json
 import logging
@@ -8,6 +9,9 @@ from typing import Optional
 from sqlalchemy.orm import Session
 
 from config import settings
+from app.events.schemas import DomainEvent
+from app.events.types import EventType
+from app.events.outbox import emit_event
 
 logger = logging.getLogger(__name__)
 
@@ -24,7 +28,7 @@ class NotificationService:
         message: str,
         link: Optional[str] = None,
     ):
-        """Create a persistent in-app notification."""
+        """Create a persistent in-app notification and emit real-time event."""
         try:
             from app.database.models.notification import Notification, NotificationType
             n = Notification(
@@ -35,6 +39,24 @@ class NotificationService:
                 link=link,
             )
             self.db.add(n)
+            # Emit real-time event alongside DB insert (same transaction)
+            emit_event(
+                self.db,
+                DomainEvent.create(
+                    event_type=EventType.NOTIFICATION_CREATED,
+                    entity_id=n.id,
+                    user_id=user_id,
+                    payload={
+                        "notification_id": n.id,
+                        "user_id": user_id,
+                        "type": notification_type,
+                        "title": title,
+                        "message": message,
+                        "link": link,
+                        "read": False,
+                    },
+                ),
+            )
             self.db.commit()
         except Exception as e:
             logger.warning(f"In-app notification failed: {e}")
