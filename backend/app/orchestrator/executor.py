@@ -26,6 +26,11 @@ from app.events.schemas import DomainEvent
 from app.events.types import EventType
 from app.events.outbox import emit_event
 from app.events.idempotency import IdempotencyService
+from app.middleware.metrics import (
+    pipelines_active,
+    pipeline_stages_completed,
+    pipeline_stage_duration_seconds,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -72,6 +77,8 @@ class PipelineExecutor:
 
         # ── Emit workflow.started ─────────────────────────────────────────
         self.project_service.update_status(project_id, "running")
+        pipelines_active.inc()
+        
         emit_event(
             self.db,
             DomainEvent.create(
@@ -202,8 +209,13 @@ class PipelineExecutor:
                     # ── Emit agent.completed ──────────────────────────────
                     duration = (
                         (task.completed_at - task.started_at).total_seconds()
-                        if task.started_at else None
+                        if task.started_at else 0
                     )
+                    
+                    # Prometheus metrics
+                    pipeline_stages_completed.labels(stage_name=agent_name, status="done").inc()
+                    pipeline_stage_duration_seconds.labels(stage_name=agent_name).observe(duration)
+                    
                     emit_event(
                         self.db,
                         DomainEvent.create(
@@ -305,6 +317,7 @@ class PipelineExecutor:
                                     },
                                 ),
                             )
+                            pipelines_active.dec()
                             self.db.commit()
                             self.project_service.update_status(
                                 project_id, "failed",
@@ -348,6 +361,7 @@ class PipelineExecutor:
                                 },
                             ),
                         )
+                        pipelines_active.dec()
                         self.db.commit()
 
             if not success:
@@ -360,6 +374,8 @@ class PipelineExecutor:
         # ── All stages complete — Emit workflow.completed ─────────────────
         state.status = "completed"
         self.project_service.update_status(project_id, "completed", current_stage=None)
+        pipelines_active.dec()
+        
         emit_event(
             self.db,
             DomainEvent.create(
