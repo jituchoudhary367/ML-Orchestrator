@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { api, Project } from "@/lib/api";
+import { useEventStore } from "@/lib/stores/useEventStore";
 import {
   Brain,
   Plus,
@@ -55,6 +56,32 @@ export default function HomePage() {
       .then((r) => setProjects(r.projects))
       .catch(console.error)
       .finally(() => setLoading(false));
+  }, []);
+
+  useEffect(() => {
+    const unsubUpdate = useEventStore.subscribe("project.updated", (e) => {
+      setProjects((prev) =>
+        prev.map((p) => (p.id === e.project_id ? { ...p, ...e.payload } : p))
+      );
+    });
+
+    const unsubCreate = useEventStore.subscribe("project.created", (e) => {
+      setProjects((prev) => {
+        // Prevent duplicates if already fetched
+        if (prev.find((p) => p.id === e.project_id)) return prev;
+        return [{ id: e.project_id, ...e.payload } as Project, ...prev];
+      });
+    });
+
+    const unsubDelete = useEventStore.subscribe("project.deleted", (e) => {
+      setProjects((prev) => prev.filter((p) => p.id !== e.project_id));
+    });
+
+    return () => {
+      unsubUpdate();
+      unsubCreate();
+      unsubDelete();
+    };
   }, []);
 
   const completed = projects.filter((p) => p.status === "completed").length;
