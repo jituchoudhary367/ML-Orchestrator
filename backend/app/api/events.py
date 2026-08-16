@@ -73,11 +73,10 @@ async def _event_generator(
                             cursors[stream_key] = msg_id
                             
                             # Construct SSE message
-                            event_type = fields.get("event_type", "message")
                             data_json = json.dumps(fields)
                             
                             yield f"id: {msg_id}\n"
-                            yield f"event: {event_type}\n"
+                            yield f"event: message\n"
                             yield f"data: {data_json}\n\n"
                             
                             # Reset heartbeat timer since we sent data
