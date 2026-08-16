@@ -70,32 +70,5 @@ def get_pipeline_status(project_id: str, db: Session = Depends(get_db)):
     return status
 
 
-@router.get("/stream/{project_id}")
-async def stream_pipeline_status(project_id: str, db: Session = Depends(get_db)):
-    """
-    Server-Sent Events (SSE) endpoint for real-time pipeline status updates.
-    The frontend subscribes to this to drive the live progress UI.
-    """
-    service = WorkflowService(db)
-
-    async def event_generator() -> AsyncGenerator[str, None]:
-        while True:
-            status = service.get_status(project_id)
-            if status:
-                data = json.dumps(status.model_dump(mode="json"), default=str)
-                yield f"data: {data}\n\n"
-
-                # Stop streaming when pipeline reaches a terminal state
-                if status.overall_status in ("completed", "failed"):
-                    break
-            await asyncio.sleep(1.5)
-
-    return StreamingResponse(
-        event_generator(),
-        media_type="text/event-stream",
-        headers={
-            "Cache-Control": "no-cache",
-            "Connection": "keep-alive",
-            "X-Accel-Buffering": "no",
-        },
-    )
+# Deprecated: The SSE stream endpoint has been moved to app.api.events.stream_project_events
+# and is now powered by Redis Streams instead of DB polling.

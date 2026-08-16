@@ -12,6 +12,7 @@ from app.api.deployments import router as deployments_router
 from app.api.reports import router as reports_router
 from app.api.alerts import router as alerts_router
 from app.api.overrides import router as overrides_router
+from app.api.events import router as events_router
 
 api_router = APIRouter()
 
@@ -31,3 +32,7 @@ api_router.include_router(deployments_router, prefix="/deployments", tags=["Depl
 api_router.include_router(reports_router, prefix="/reports", tags=["Reports"])
 api_router.include_router(alerts_router, prefix="/alerts", tags=["Alert Rules"])
 api_router.include_router(overrides_router, prefix="/overrides", tags=["Reviewer Overrides"])
+
+# ── Real-Time Gateway (Phase 3) ────────────────────────────────────────────
+api_router.include_router(events_router, prefix="/events", tags=["Real-Time Events"])
+
