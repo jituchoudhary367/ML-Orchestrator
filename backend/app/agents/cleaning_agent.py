@@ -23,6 +23,45 @@ from app.ml.preprocessing.deduplicator import Deduplicator
 logger = logging.getLogger(__name__)
 
 
+def _load_for_cleaning(state: MLState) -> pd.DataFrame:
+    """
+    Load the raw dataset for the cleaning stage.
+    Uses engine context from state; falls back to pd.read_csv.
+    For Dask, materialises to pandas (cleaning requires full mutations).
+    """
+    ctx = state.data_execution_context or {}
+    engine_name = ctx.get("engine", "pandas")
+    path = state.dataset_path
+    est_mb = ctx.get("estimated_memory_mb", 0)
+
+    if engine_name == "polars":
+        try:
+            from app.data.engine import PolarsEngine
+            return PolarsEngine().to_pandas(PolarsEngine().read_lazy(path), estimated_mb=est_mb)
+        except Exception as e:
+            logger.warning(f"[CleaningAgent] Polars load failed ({e}), falling back to pandas.")
+
+    elif engine_name == "dask":
+        try:
+            from app.data.engine import DaskEngine
+            from app.data.memory import is_safe_to_load, get_available_memory_mb
+            dask_df = DaskEngine().read(path)
+            avail = get_available_memory_mb()
+            if is_safe_to_load(est_mb, avail):
+                return dask_df.compute()
+            else:
+                # Sample down to safe limit
+                from config import settings as cfg
+                logger.warning(
+                    "[CleaningAgent] Dask materialise would exceed safe memory; sampling."
+                )
+                return dask_df.head(n=cfg.DATA_ENGINE_SAMPLE_ROWS, compute=True)
+        except Exception as e:
+            logger.warning(f"[CleaningAgent] Dask load failed ({e}), falling back to pandas.")
+
+    return pd.read_csv(path)
+
+
 class CleaningAgent:
     name = "cleaner"
 
@@ -33,8 +72,10 @@ class CleaningAgent:
         if not analysis:
             raise ValueError("Analysis result is empty. Run AnalystAgent first.")
 
-        df = pd.read_csv(state.dataset_path)
-        logger.info(f"Loaded dataset: {df.shape}")
+        ctx = state.data_execution_context or {}
+        df = _load_for_cleaning(state)
+        logger.info(f"Loaded dataset for cleaning: {df.shape} (engine={ctx.get('engine', 'pandas')})")
+
 
         # Pull schema info from analysis
         numerical_cols = analysis.get("numerical_columns", [])
