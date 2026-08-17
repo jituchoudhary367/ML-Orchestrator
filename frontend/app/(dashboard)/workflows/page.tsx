@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { GitBranch, Play, RefreshCw, AlertTriangle, CheckCircle2, Loader2, XCircle, Cpu } from "lucide-react";
+import { GitBranch, Play, RefreshCw, AlertTriangle, CheckCircle2, Loader2, XCircle, Cpu, Zap } from "lucide-react";
 import { api, PipelineStatus, StageStatus } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEventStore } from "@/lib/stores/useEventStore";

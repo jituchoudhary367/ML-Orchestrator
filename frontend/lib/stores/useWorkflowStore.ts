@@ -26,7 +26,7 @@ const STAGE_ORDER = [
   'model_selector', 'trainer', 'evaluator', 'deployer', 'monitor'
 ];
 
-export const useWorkflowStore = create<WorkflowStoreState>((set, get) => ({
+export const useWorkflowStore = create<WorkflowStoreState>()((set, get) => ({
   status: null,
   isLoading: false,
   error: null,
@@ -192,10 +192,10 @@ export const useWorkflowStore = create<WorkflowStoreState>((set, get) => ({
 }));
 
 // Hook up event store subscriptions
-useEventStore.subscribe('workflow.started', (e) => useWorkflowStore.getState().onWorkflowStarted(e));
-useEventStore.subscribe('workflow.completed', (e) => useWorkflowStore.getState().onWorkflowCompleted(e));
-useEventStore.subscribe('workflow.failed', (e) => useWorkflowStore.getState().onWorkflowFailed(e));
-useEventStore.subscribe('agent.started', (e) => useWorkflowStore.getState().onAgentStarted(e));
-useEventStore.subscribe('agent.completed', (e) => useWorkflowStore.getState().onAgentCompleted(e));
-useEventStore.subscribe('agent.failed', (e) => useWorkflowStore.getState().onAgentFailed(e));
-useEventStore.subscribe('agent.retrying', (e) => useWorkflowStore.getState().onAgentRetrying(e));
+useEventStore.getState().subscribe('workflow.started', (e) => useWorkflowStore.getState().onWorkflowStarted(e));
+useEventStore.getState().subscribe('workflow.completed', (e) => useWorkflowStore.getState().onWorkflowCompleted(e));
+useEventStore.getState().subscribe('workflow.failed', (e) => useWorkflowStore.getState().onWorkflowFailed(e));
+useEventStore.getState().subscribe('agent.started', (e) => useWorkflowStore.getState().onAgentStarted(e));
+useEventStore.getState().subscribe('agent.completed', (e) => useWorkflowStore.getState().onAgentCompleted(e));
+useEventStore.getState().subscribe('agent.failed', (e) => useWorkflowStore.getState().onAgentFailed(e));
+useEventStore.getState().subscribe('agent.retrying', (e) => useWorkflowStore.getState().onAgentRetrying(e));

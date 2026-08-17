@@ -59,13 +59,13 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
-    const unsubUpdate = useEventStore.subscribe("project.updated", (e) => {
+    const unsubUpdate = useEventStore.getState().subscribe("project.updated", (e) => {
       setProjects((prev) =>
         prev.map((p) => (p.id === e.project_id ? { ...p, ...e.payload } : p))
       );
     });
 
-    const unsubCreate = useEventStore.subscribe("project.created", (e) => {
+    const unsubCreate = useEventStore.getState().subscribe("project.created", (e) => {
       setProjects((prev) => {
         // Prevent duplicates if already fetched
         if (prev.find((p) => p.id === e.project_id)) return prev;
@@ -73,7 +73,7 @@ export default function HomePage() {
       });
     });
 
-    const unsubDelete = useEventStore.subscribe("project.deleted", (e) => {
+    const unsubDelete = useEventStore.getState().subscribe("project.deleted", (e) => {
       setProjects((prev) => prev.filter((p) => p.id !== e.project_id));
     });
 

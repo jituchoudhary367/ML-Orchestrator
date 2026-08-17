@@ -30,7 +30,7 @@ interface EventStoreState {
   clearListeners: () => void;
 }
 
-export const useEventStore = create<EventStoreState>((set, get) => ({
+export const useEventStore = create<EventStoreState>()((set, get) => ({
   connectionStatus: 'disconnected',
   lastEventId: null,
   listeners: {},

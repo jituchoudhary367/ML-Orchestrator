@@ -31,9 +31,9 @@ export default function ModelsPage() {
   useEffect(() => { load(); }, []);
 
   useEffect(() => {
-    const unsubRegistered = useEventStore.subscribe("model.registered", () => load());
-    const unsubPromoted = useEventStore.subscribe("model.promoted", () => load());
-    const unsubStageChanged = useEventStore.subscribe("model.stage_changed", () => load());
+    const unsubRegistered = useEventStore.getState().subscribe("model.registered", () => load());
+    const unsubPromoted = useEventStore.getState().subscribe("model.promoted", () => load());
+    const unsubStageChanged = useEventStore.getState().subscribe("model.stage_changed", () => load());
     
     return () => {
       unsubRegistered();

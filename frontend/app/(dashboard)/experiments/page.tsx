@@ -51,8 +51,8 @@ export default function ExperimentsPage() {
   useEffect(() => { load(); }, []);
 
   useEffect(() => {
-    const unsubExp = useEventStore.subscribe("experiment.completed", () => load());
-    const unsubModel = useEventStore.subscribe("model.registered", () => load());
+    const unsubExp = useEventStore.getState().subscribe("experiment.completed", () => load());
+    const unsubModel = useEventStore.getState().subscribe("model.registered", () => load());
     
     return () => {
       unsubExp();

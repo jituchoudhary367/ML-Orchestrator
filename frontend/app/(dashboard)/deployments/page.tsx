@@ -30,8 +30,8 @@ export default function DeploymentsPage() {
   useEffect(() => { load(); }, []);
 
   useEffect(() => {
-    const unsubPromote = useEventStore.subscribe("model.promoted", () => load());
-    const unsubRollback = useEventStore.subscribe("deployment.rollback", () => load());
+    const unsubPromote = useEventStore.getState().subscribe("model.promoted", () => load());
+    const unsubRollback = useEventStore.getState().subscribe("deployment.rollback", () => load());
     
     return () => {
       unsubPromote();

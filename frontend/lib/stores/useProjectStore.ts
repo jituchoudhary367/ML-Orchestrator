@@ -15,7 +15,7 @@ interface ProjectStoreState {
   onProjectDeleted: (event: DomainEvent) => void;
 }
 
-export const useProjectStore = create<ProjectStoreState>((set, get) => ({
+export const useProjectStore = create<ProjectStoreState>()((set, get) => ({
   project: null,
   isLoading: false,
   error: null,
@@ -53,5 +53,5 @@ export const useProjectStore = create<ProjectStoreState>((set, get) => ({
   }
 }));
 
-useEventStore.subscribe('project.updated', (e) => useProjectStore.getState().onProjectUpdated(e));
-useEventStore.subscribe('project.deleted', (e) => useProjectStore.getState().onProjectDeleted(e));
+useEventStore.getState().subscribe('project.updated', (e) => useProjectStore.getState().onProjectUpdated(e));
+useEventStore.getState().subscribe('project.deleted', (e) => useProjectStore.getState().onProjectDeleted(e));

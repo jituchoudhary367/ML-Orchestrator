@@ -25,7 +25,7 @@ export function Header() {
     fetchUnread();
     
     // Listen for real-time notifications
-    const unsub = useEventStore.subscribe("notification.created", (e) => {
+    const unsub = useEventStore.getState().subscribe("notification.created", (e) => {
       setUnreadCount((prev) => prev + 1);
       
       // If notifications dropdown is open, prepend it

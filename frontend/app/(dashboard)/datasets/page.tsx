@@ -38,8 +38,8 @@ export default function DatasetsPage() {
   useEffect(() => { load(); }, []);
 
   useEffect(() => {
-    const unsubUpload = useEventStore.subscribe("dataset.uploaded", () => load());
-    const unsubProcess = useEventStore.subscribe("dataset.processed", () => load());
+    const unsubUpload = useEventStore.getState().subscribe("dataset.uploaded", () => load());
+    const unsubProcess = useEventStore.getState().subscribe("dataset.processed", () => load());
     
     return () => {
       unsubUpload();

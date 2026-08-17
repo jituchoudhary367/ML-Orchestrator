@@ -31,7 +31,7 @@ export default function MonitoringPage() {
 
   useEffect(() => {
     if (!projectId) return;
-    const unsubDrift = useEventStore.subscribe("drift.detected", (e) => {
+    const unsubDrift = useEventStore.getState().subscribe("drift.detected", (e) => {
       if (e.project_id === projectId) {
         loadDrift();
       }
