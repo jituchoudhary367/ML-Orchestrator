@@ -1,7 +1,6 @@
 """Categorical encoding — LabelEncoder for low-cardinality, hash for high-cardinality."""
 import logging
 import pandas as pd
-import numpy as np
 from sklearn.preprocessing import LabelEncoder
 from typing import Dict
 

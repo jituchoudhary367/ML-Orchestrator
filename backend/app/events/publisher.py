@@ -20,7 +20,6 @@ from sqlalchemy.orm import Session
 from app.database.session import SessionLocal
 from app.events.outbox import EventOutbox, EventLog
 from app.events.redis_streams import redis_streams
-from app.events.schemas import DomainEvent
 
 logger = logging.getLogger(__name__)
 

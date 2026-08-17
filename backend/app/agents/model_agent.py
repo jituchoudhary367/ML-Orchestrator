@@ -79,7 +79,7 @@ class ModelAgent:
         # Get dataset size for candidate filtering
         if state.feature_set_path:
             try:
-                df = pd.read_csv(state.feature_set_path, nrows=1)
+                pd.read_csv(state.feature_set_path, nrows=1)
                 # Approximate row count
                 with open(state.feature_set_path) as f:
                     n_rows = sum(1 for _ in f) - 1

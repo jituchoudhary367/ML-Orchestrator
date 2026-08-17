@@ -3,7 +3,7 @@ import uuid
 from datetime import datetime
 from sqlalchemy import (
     Column, String, DateTime, Text, Boolean,
-    ForeignKey, Integer, Enum as SAEnum
+    ForeignKey, Enum as SAEnum
 )
 from sqlalchemy.orm import relationship
 import enum

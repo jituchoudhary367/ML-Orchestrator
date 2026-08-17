@@ -30,7 +30,7 @@ class NotificationService:
     ):
         """Create a persistent in-app notification and emit real-time event."""
         try:
-            from app.database.models.notification import Notification, NotificationType
+            from app.database.models.notification import Notification
             n = Notification(
                 user_id=user_id,
                 type=notification_type,
@@ -117,7 +117,7 @@ class NotificationService:
                 .filter(
                     AlertRule.project_id == project_id,
                     AlertRule.metric_name == metric_name,
-                    AlertRule.enabled == True,
+                    AlertRule.enabled,
                 )
                 .all()
             )

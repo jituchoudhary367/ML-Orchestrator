@@ -1,12 +1,10 @@
 """Dataset service — file upload, storage, analysis retrieval."""
 import json
 import logging
-import shutil
 import hashlib
 from pathlib import Path
-from datetime import datetime
 
-from fastapi import UploadFile, HTTPException
+from fastapi import UploadFile
 from sqlalchemy.orm import Session
 
 from config import settings

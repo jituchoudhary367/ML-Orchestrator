@@ -3,10 +3,8 @@ Reviewer Agent — QA layer that runs at two checkpoints:
   1. Pre-deployment: checks evaluation metrics against quality gates.
   2. Post-deployment: checks the running model API is healthy.
 """
-import json
 import logging
 import time
-from typing import Optional
 
 from app.orchestrator.state import MLState
 

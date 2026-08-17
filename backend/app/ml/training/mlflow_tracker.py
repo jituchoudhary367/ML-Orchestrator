@@ -1,6 +1,5 @@
 """MLflow experiment tracking integration."""
 import logging
-import json
 from typing import Optional
 
 logger = logging.getLogger(__name__)

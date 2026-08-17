@@ -4,7 +4,6 @@ Falls back to sklearn feature_importances_ when SHAP fails.
 """
 import logging
 import numpy as np
-import pandas as pd
 from typing import Any
 
 logger = logging.getLogger(__name__)

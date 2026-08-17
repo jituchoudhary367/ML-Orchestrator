@@ -2,13 +2,9 @@
 Workflows / Orchestrator API routes.
 Provides SSE endpoint for real-time status streaming.
 """
-import asyncio
-import json
 import logging
-from typing import AsyncGenerator
 
 from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
-from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db

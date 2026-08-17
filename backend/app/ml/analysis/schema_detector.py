@@ -44,7 +44,7 @@ class SchemaDetector:
                 else:
                     numerical.append(col)
 
-            elif pd.api.types.is_string_dtype(dtype) or dtype == object:
+            elif pd.api.types.is_string_dtype(dtype) or pd.api.types.is_object_dtype(dtype):
                 # Try to parse as datetime
                 sample = df[col].dropna().head(50).astype(str)
                 is_dt = False

@@ -6,13 +6,11 @@ Training Agent (Stage 7)
 - Saves model artifact to disk
 - Persists leaderboard to DB
 """
-import json
 import logging
 from pathlib import Path
 from typing import Optional
 
 import joblib
-import numpy as np
 import pandas as pd
 from sklearn.model_selection import train_test_split
 from sqlalchemy.orm import Session

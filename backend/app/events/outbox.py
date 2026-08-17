@@ -24,7 +24,6 @@ Usage:
 import json
 import uuid
 from datetime import datetime, timezone
-from typing import Optional
 
 from sqlalchemy import Column, String, DateTime, Text, Integer, Index
 from sqlalchemy.orm import Session

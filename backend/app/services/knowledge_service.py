@@ -1,10 +1,8 @@
 """
 Knowledge Service — embeds completed runs into Qdrant for RAG-enhanced planning.
 """
-import json
 import logging
 import hashlib
-from typing import Optional
 
 from sqlalchemy.orm import Session
 

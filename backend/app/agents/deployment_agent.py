@@ -9,11 +9,9 @@ Deployment Agent (Stage 9)
 MVP scope: local Docker only.
 TODO (cloud deploy): AWS SageMaker / GCP Vertex / Azure ML endpoint.
 """
-import json
 import logging
 import subprocess
 import time
-import uuid
 from pathlib import Path
 from typing import Optional
 
@@ -40,7 +38,6 @@ class DeploymentAgent:
             raise ValueError("No best model path found. Run TrainingAgent first.")
 
         project_id = state.project_id
-        model_name = state.best_model_name or "best_model"
         model_path = state.best_model_path
         feature_names = state.selected_features or []
         problem_type = state.problem_type or "classification"
@@ -71,7 +68,6 @@ class DeploymentAgent:
 
         # ── 4. Build Docker image ─────────────────────────────────────────
         image_tag = f"ml-orchestrator-{project_id[:8]}:latest"
-        docker_available = False
         build_success = False
 
         try:
@@ -84,7 +80,6 @@ class DeploymentAgent:
             )
             if result.returncode == 0:
                 build_success = True
-                docker_available = True
                 logger.info(f"Docker image built: {image_tag}")
             else:
                 logger.warning(f"Docker build failed: {result.stderr[:500]}")

@@ -6,7 +6,6 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
 from pythonjsonlogger import jsonlogger
 
 from config import settings
@@ -14,6 +13,8 @@ from app.database.session import create_tables
 from app.api.router import api_router
 from app.middleware.rate_limit import RateLimitMiddleware
 from app.middleware.audit import AuditMiddleware
+from app.middleware.metrics import PrometheusMiddleware
+from prometheus_client import make_asgi_app
 
 # ── Logging setup ──────────────────────────────────────────────────────────
 logger = logging.getLogger("ml_orchestrator")
@@ -78,8 +79,6 @@ app = FastAPI(
 )
 
 # ── Metrics ─────────────────────────────────────────────────────────────────
-from prometheus_client import make_asgi_app
-from app.middleware.metrics import PrometheusMiddleware
 
 app.add_middleware(PrometheusMiddleware)
 metrics_app = make_asgi_app()

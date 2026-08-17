@@ -5,9 +5,8 @@ returns a ranked leaderboard.
 import logging
 import time
 import numpy as np
-import pandas as pd
-from sklearn.model_selection import cross_val_score, RandomizedSearchCV, StratifiedKFold, KFold
-from sklearn.linear_model import LogisticRegression, LinearRegression, Ridge
+from sklearn.model_selection import RandomizedSearchCV, StratifiedKFold, KFold
+from sklearn.linear_model import LogisticRegression, Ridge
 from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 from typing import Optional
 

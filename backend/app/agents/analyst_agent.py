@@ -7,7 +7,6 @@ Data Analyst Agent (Stage 3)
 import logging
 from pathlib import Path
 import pandas as pd
-import numpy as np
 
 from app.ml.analysis.profiler import DatasetProfiler
 from app.ml.analysis.schema_detector import SchemaDetector

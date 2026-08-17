@@ -4,7 +4,7 @@ For production, this would be backed by Celery + Redis.
 """
 import logging
 import threading
-from typing import Dict, Optional
+from typing import Dict
 
 logger = logging.getLogger(__name__)
 
