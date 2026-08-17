@@ -19,7 +19,6 @@ import logging
 from typing import Dict, List, Optional, Tuple
 
 import redis
-
 from config import settings
 
 logger = logging.getLogger(__name__)
@@ -49,7 +48,7 @@ class RedisStreamsClient:
     """
 
     def __init__(self):
-        self._client: Optional[redis.Redis] = None
+        self._client: redis.Redis | None = None
         self._connect()
 
     def _connect(self):
@@ -71,14 +70,14 @@ class RedisStreamsClient:
     def available(self) -> bool:
         return self._client is not None
 
-    def _ensure_client(self) -> Optional[redis.Redis]:
+    def _ensure_client(self) -> redis.Redis | None:
         if not self._client:
             self._connect()
         return self._client
 
     # ── Publishing ───────────────────────────────────────────────────────────
 
-    def xadd(self, stream_key: str, fields: Dict[str, str]) -> Optional[str]:
+    def xadd(self, stream_key: str, fields: dict[str, str]) -> str | None:
         """
         Publish an event to a Redis Stream.
         Returns the stream entry ID (e.g. "1234567890123-0") or None on failure.
@@ -93,7 +92,7 @@ class RedisStreamsClient:
             logger.error(f"XADD to {stream_key} failed: {e}")
             return None
 
-    def publish_event(self, event_dict: Dict[str, str], project_id: Optional[str] = None) -> bool:
+    def publish_event(self, event_dict: dict[str, str], project_id: str | None = None) -> bool:
         """
         Publish an event to:
           - events:global (always)
@@ -131,8 +130,8 @@ class RedisStreamsClient:
         stream_key: str,
         last_id: str = "0",
         count: int = 100,
-        block_ms: Optional[int] = None,
-    ) -> List[Tuple[str, Dict[str, str]]]:
+        block_ms: int | None = None,
+    ) -> list[tuple[str, dict[str, str]]]:
         """
         Read events from a stream starting after `last_id`.
         Returns list of (entry_id, fields) tuples.
@@ -141,7 +140,7 @@ class RedisStreamsClient:
         if not r:
             return []
         try:
-            kwargs: Dict = {"count": count}
+            kwargs: dict = {"count": count}
             if block_ms is not None:
                 kwargs["block"] = block_ms
             result = r.xread({stream_key: last_id}, **kwargs)
@@ -162,7 +161,7 @@ class RedisStreamsClient:
         start: str = "-",
         end: str = "+",
         count: int = 1000,
-    ) -> List[Tuple[str, Dict[str, str]]]:
+    ) -> list[tuple[str, dict[str, str]]]:
         """
         Read a range of events from a stream (for replay).
         Use `start="(last_id"` for exclusive start.
@@ -209,7 +208,7 @@ class RedisStreamsClient:
         stream_key: str,
         count: int = 10,
         block_ms: int = 1000,
-    ) -> List[Tuple[str, Dict[str, str]]]:
+    ) -> list[tuple[str, dict[str, str]]]:
         """Read undelivered messages from a consumer group."""
         r = self._ensure_client()
         if not r:
@@ -261,7 +260,7 @@ class RedisStreamsClient:
             logger.error(f"Redis publish failed: {e}")
             return 0
 
-    def get_stream_info(self, stream_key: str) -> Dict:
+    def get_stream_info(self, stream_key: str) -> dict:
         """Get stream metadata."""
         r = self._ensure_client()
         if not r:

@@ -11,9 +11,9 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
+from app.api.rbac import get_current_user
 from app.database.models.user import User
 from app.database.session import get_db
-from app.api.rbac import get_current_user
 
 router = APIRouter()
 
@@ -26,7 +26,7 @@ class ScheduleReportRequest(BaseModel):
 
 @router.get("")
 def list_reports(
-    project_id: Optional[str] = None,
+    project_id: str | None = None,
     skip: int = 0,
     limit: int = 20,
     current_user: User = Depends(get_current_user),
@@ -110,8 +110,8 @@ def schedule_report(
 def _generate_report_task(project_id: str, db: Session):
     """Background task to generate a project report."""
     try:
-        from app.services.report_service import ReportService
         from app.database.session import SessionLocal
+        from app.services.report_service import ReportService
         bg_db = SessionLocal()
         try:
             svc = ReportService(bg_db)

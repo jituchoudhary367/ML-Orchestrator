@@ -12,20 +12,21 @@ Supports:
 import asyncio
 import json
 import logging
-from typing import AsyncGenerator, Optional
+from collections.abc import AsyncGenerator
+from typing import Optional
 
-from fastapi import APIRouter, Depends, Header, Request, Query
+from config import settings
+from fastapi import APIRouter, Depends, Header, Query, Request
 from fastapi.responses import StreamingResponse
 
 from app.api.rbac import get_current_user
 from app.database.models.user import User
 from app.events.redis_streams import (
-    redis_streams,
     GLOBAL_STREAM,
-    project_stream_key,
     notification_stream_key,
+    project_stream_key,
+    redis_streams,
 )
-from config import settings
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
@@ -102,7 +103,7 @@ async def _event_generator(
 @router.get("/stream")
 async def stream_global_events(
     request: Request,
-    last_event_id: Optional[str] = Header(None, alias="Last-Event-ID"),
+    last_event_id: str | None = Header(None, alias="Last-Event-ID"),
     cursor: str = Query("$", description="Start cursor. Use 0 for replay, $ for new only."),
     current_user: User = Depends(get_current_user),
 ):
@@ -127,7 +128,7 @@ async def stream_global_events(
 async def stream_project_events(
     project_id: str,
     request: Request,
-    last_event_id: Optional[str] = Header(None, alias="Last-Event-ID"),
+    last_event_id: str | None = Header(None, alias="Last-Event-ID"),
     cursor: str = Query("0", description="Start cursor. Default 0 to get full history."),
     current_user: User = Depends(get_current_user),
 ):

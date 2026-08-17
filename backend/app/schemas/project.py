@@ -1,6 +1,7 @@
 """Pydantic schemas for Project API."""
 from datetime import datetime
 from typing import Optional
+
 from pydantic import BaseModel
 
 
@@ -14,11 +15,11 @@ class ProjectResponse(BaseModel):
     name: str
     objective: str
     status: str
-    current_stage: Optional[str] = None
-    problem_type: Optional[str] = None
-    error: Optional[str] = None
+    current_stage: str | None = None
+    problem_type: str | None = None
+    error: str | None = None
     created_at: datetime
-    updated_at: Optional[datetime] = None
+    updated_at: datetime | None = None
 
     model_config = {"from_attributes": True}
 

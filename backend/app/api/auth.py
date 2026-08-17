@@ -8,11 +8,10 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, EmailStr
 from sqlalchemy.orm import Session
 
-from app.database.models.user import UserRole
+from app.api.rbac import get_current_user, require_admin, require_team_lead
+from app.database.models.user import User, UserRole
 from app.database.session import get_db
 from app.services.auth_service import AuthService, create_access_token
-from app.api.rbac import get_current_user, require_admin, require_team_lead
-from app.database.models.user import User
 
 router = APIRouter()
 
@@ -35,8 +34,8 @@ class OAuthRequest(BaseModel):
 
 
 class UpdateProfileRequest(BaseModel):
-    name: Optional[str] = None
-    notification_prefs: Optional[dict] = None
+    name: str | None = None
+    notification_prefs: dict | None = None
 
 
 class UpdateRoleRequest(BaseModel):
@@ -54,8 +53,8 @@ class UserResponse(BaseModel):
     email: str
     name: str
     role: str
-    team_id: Optional[str] = None
-    avatar_url: Optional[str] = None
+    team_id: str | None = None
+    avatar_url: str | None = None
     created_at: datetime
 
     model_config = {"from_attributes": True}

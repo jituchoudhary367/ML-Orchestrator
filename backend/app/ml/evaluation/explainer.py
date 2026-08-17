@@ -3,8 +3,9 @@ SHAP-based feature importance and explainability.
 Falls back to sklearn feature_importances_ when SHAP fails.
 """
 import logging
-import numpy as np
 from typing import Any
+
+import numpy as np
 
 logger = logging.getLogger(__name__)
 
@@ -94,7 +95,7 @@ class ModelExplainer:
     def _format_importances(values, feature_names, source: str):
         total = float(np.sum(np.abs(values))) or 1.0
         result = []
-        for name, val in zip(feature_names, values):
+        for name, val in zip(feature_names, values, strict=False):
             result.append({
                 "feature": name,
                 "importance": round(float(val), 6),

@@ -7,22 +7,26 @@ from typing import Optional
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from app.database.models.user import User
-from app.database.models.model import MLModel, ModelStage
-from app.database.session import get_db
 from app.api.rbac import get_current_user, require_team_lead
+from app.database.models.model import MLModel, ModelStage
+from app.database.models.user import User
+from app.database.session import get_db
+from app.events.distributed_lock import (
+    acquire_lock,
+    model_promotion_lock_key,
+    rollback_lock_key,
+)
+from app.events.outbox import emit_event
 from app.events.schemas import DomainEvent
 from app.events.types import EventType
-from app.events.outbox import emit_event
-from app.events.distributed_lock import acquire_lock, model_promotion_lock_key, rollback_lock_key
 
 router = APIRouter()
 
 
 @router.get("")
 def list_deployments(
-    environment: Optional[str] = None,
-    project_id: Optional[str] = None,
+    environment: str | None = None,
+    project_id: str | None = None,
     skip: int = 0,
     limit: int = 20,
     current_user: User = Depends(get_current_user),

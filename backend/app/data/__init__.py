@@ -11,12 +11,12 @@ Public surface:
     DataEngineFactory  — builds the correct engine from a plan
 """
 
-from app.data.models import DatasetProfile, ExecutionPlan, DataExecutionContext
 from app.data.factory import DataEngineFactory
+from app.data.models import DataExecutionContext, DatasetProfile, ExecutionPlan
 
 __all__ = [
+    "DataEngineFactory",
+    "DataExecutionContext",
     "DatasetProfile",
     "ExecutionPlan",
-    "DataExecutionContext",
-    "DataEngineFactory",
 ]

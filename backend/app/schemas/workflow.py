@@ -1,6 +1,7 @@
 """Pydantic schemas for workflow / pipeline status API."""
 from datetime import datetime
-from typing import Optional, Any, Dict
+from typing import Any, Dict, Optional
+
 from pydantic import BaseModel
 
 
@@ -8,26 +9,26 @@ class StageStatus(BaseModel):
     agent_name: str
     display_name: str
     status: str   # pending | running | done | failed | skipped
-    output: Optional[Dict[str, Any]] = None
-    logs: Optional[str] = None
-    error: Optional[str] = None
-    started_at: Optional[datetime] = None
-    completed_at: Optional[datetime] = None
-    duration_seconds: Optional[float] = None
+    output: dict[str, Any] | None = None
+    logs: str | None = None
+    error: str | None = None
+    started_at: datetime | None = None
+    completed_at: datetime | None = None
+    duration_seconds: float | None = None
 
 
 class PipelineStatus(BaseModel):
     project_id: str
     overall_status: str
-    current_stage: Optional[str] = None
+    current_stage: str | None = None
     stages: list[StageStatus]
-    started_at: Optional[datetime] = None
-    completed_at: Optional[datetime] = None
+    started_at: datetime | None = None
+    completed_at: datetime | None = None
 
 
 class StartWorkflowRequest(BaseModel):
     project_id: str
-    retrain_from_stage: Optional[str] = None   # for feedback loop retraining
+    retrain_from_stage: str | None = None   # for feedback loop retraining
 
 
 class StartWorkflowResponse(BaseModel):
@@ -41,10 +42,10 @@ class MonitoringReport(BaseModel):
     drift_detected: bool
     drift_score: float
     drift_threshold: float
-    feature_drifts: Dict[str, float]
-    performance_baseline: Optional[float] = None
-    performance_current: Optional[float] = None
-    performance_drop: Optional[float] = None
+    feature_drifts: dict[str, float]
+    performance_baseline: float | None = None
+    performance_current: float | None = None
+    performance_drop: float | None = None
     retrain_recommended: bool
-    retrain_reason: Optional[str] = None
+    retrain_reason: str | None = None
     generated_at: datetime

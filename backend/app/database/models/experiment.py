@@ -1,10 +1,10 @@
 """Experiment ORM model (MLflow run tracking in our DB)."""
 import uuid
 from datetime import datetime
-from sqlalchemy import Column, String, DateTime, Text, Float, ForeignKey
-from sqlalchemy.orm import relationship
 
 from app.database.base import Base
+from sqlalchemy import Column, DateTime, Float, ForeignKey, String, Text
+from sqlalchemy.orm import relationship
 
 
 class Experiment(Base):

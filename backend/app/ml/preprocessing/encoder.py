@@ -1,8 +1,9 @@
 """Categorical encoding — LabelEncoder for low-cardinality, hash for high-cardinality."""
 import logging
+from typing import Dict
+
 import pandas as pd
 from sklearn.preprocessing import LabelEncoder
-from typing import Dict
 
 logger = logging.getLogger(__name__)
 
@@ -11,9 +12,9 @@ HIGH_CARDINALITY_THRESHOLD = 20   # columns with more than this many unique valu
 
 class CategoricalEncoder:
     def __init__(self):
-        self.label_encoders: Dict[str, LabelEncoder] = {}
+        self.label_encoders: dict[str, LabelEncoder] = {}
         self.high_cardinality_cols: list[str] = []
-        self.encoding_summary: Dict[str, str] = {}
+        self.encoding_summary: dict[str, str] = {}
 
     def fit_transform(
         self, df: pd.DataFrame, categorical_cols: list[str], target_col: str | None = None
@@ -23,7 +24,7 @@ class CategoricalEncoder:
         # Convert object dtype text columns that should be categorical
         for col in df.select_dtypes(include=["object"]).columns:
             if col not in categorical_cols and col != target_col:
-                categorical_cols = list(categorical_cols) + [col]
+                categorical_cols = [*list(categorical_cols), col]
 
         changes = {}
 

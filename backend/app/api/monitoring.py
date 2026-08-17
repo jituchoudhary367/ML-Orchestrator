@@ -1,6 +1,7 @@
 """Monitoring API routes — drift, performance, retrain trigger."""
 import logging
-from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
+
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db

@@ -2,11 +2,11 @@
 Database session management.
 Supports both SQLite (dev) and PostgreSQL (production via Docker).
 """
-from sqlalchemy import create_engine, event
-from sqlalchemy.orm import sessionmaker, Session
-from typing import Generator
+from collections.abc import Generator
 
 from config import settings
+from sqlalchemy import create_engine, event
+from sqlalchemy.orm import Session, sessionmaker
 
 # SQLite needs check_same_thread=False for FastAPI
 connect_args = {}
@@ -42,6 +42,6 @@ def get_db() -> Generator[Session, None, None]:
 def create_tables():
     """Create all tables (called on app startup)."""
     # Import all models so Base knows about them
-    from app.database.models import __all__  # noqa: F401
     from app.database.base import Base
+    from app.database.models import __all__
     Base.metadata.create_all(bind=engine)

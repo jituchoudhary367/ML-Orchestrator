@@ -6,12 +6,12 @@ import json
 import logging
 from typing import Optional
 
+from config import settings
 from sqlalchemy.orm import Session
 
-from config import settings
+from app.events.outbox import emit_event
 from app.events.schemas import DomainEvent
 from app.events.types import EventType
-from app.events.outbox import emit_event
 
 logger = logging.getLogger(__name__)
 
@@ -26,7 +26,7 @@ class NotificationService:
         notification_type: str,
         title: str,
         message: str,
-        link: Optional[str] = None,
+        link: str | None = None,
     ):
         """Create a persistent in-app notification and emit real-time event."""
         try:
@@ -61,7 +61,7 @@ class NotificationService:
         except Exception as e:
             logger.warning(f"In-app notification failed: {e}")
 
-    def send_slack(self, message: str, webhook_url: Optional[str] = None):
+    def send_slack(self, message: str, webhook_url: str | None = None):
         """Post message to a Slack incoming webhook."""
         url = webhook_url or settings.SLACK_WEBHOOK_URL
         if not url:

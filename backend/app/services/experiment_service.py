@@ -1,15 +1,16 @@
 """Experiment service — leaderboard queries, model registry."""
 import json
 import logging
+
 from sqlalchemy.orm import Session
 
 from app.database.models.experiment import Experiment
 from app.database.models.model import MLModel
 from app.database.models.project import Project
 from app.schemas.experiment import (
-    LeaderboardResponse,
-    LeaderboardEntry,
     DeployResponse,
+    LeaderboardEntry,
+    LeaderboardResponse,
 )
 
 logger = logging.getLogger(__name__)

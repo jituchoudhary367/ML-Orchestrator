@@ -23,9 +23,9 @@ from pathlib import Path
 from typing import List, Optional
 
 import pandas as pd
+from config import settings
 
 from app.data.models import ColumnProfile, DatasetProfile
-from config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -60,7 +60,7 @@ class DatasetProfiler:
     def profile(
         cls,
         file_path: str,
-        sample_rows: Optional[int] = None,
+        sample_rows: int | None = None,
     ) -> DatasetProfile:
         """
         Profile *file_path* and return a DatasetProfile.
@@ -138,7 +138,7 @@ class DatasetProfiler:
             col_profiles = []
             num_count = cat_count = dt_count = 0
 
-            for i, field in enumerate(schema):
+            for _i, field in enumerate(schema):
                 dtype_str = str(field.type)
                 is_num = "int" in dtype_str or "float" in dtype_str or "double" in dtype_str
                 is_dt = "timestamp" in dtype_str or "date" in dtype_str
@@ -344,8 +344,8 @@ class DatasetProfiler:
     @staticmethod
     def _build_column_profiles(
         df: pd.DataFrame,
-    ) -> tuple[List[ColumnProfile], int, int, int, int]:
-        col_profiles: List[ColumnProfile] = []
+    ) -> tuple[list[ColumnProfile], int, int, int, int]:
+        col_profiles: list[ColumnProfile] = []
         num_count = cat_count = dt_count = 0
         total_nulls = 0
         sample_size = len(df)
@@ -395,7 +395,7 @@ class DatasetProfiler:
         return col_profiles, num_count, cat_count, dt_count, total_nulls
 
     @staticmethod
-    def _estimate_memory(col_profiles: List[ColumnProfile], row_count: int) -> float:
+    def _estimate_memory(col_profiles: list[ColumnProfile], row_count: int) -> float:
         """Estimate in-memory size in MB based on column dtypes and row count."""
         total_bytes = 0
         for col in col_profiles:

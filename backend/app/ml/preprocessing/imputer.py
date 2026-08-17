@@ -1,7 +1,8 @@
 """Smart imputation for missing values."""
 import logging
+from typing import Any, Dict
+
 import pandas as pd
-from typing import Dict, Any
 
 logger = logging.getLogger(__name__)
 
@@ -14,7 +15,7 @@ class SmartImputer:
     """
 
     def __init__(self):
-        self.fill_values: Dict[str, Any] = {}
+        self.fill_values: dict[str, Any] = {}
 
     def fit(self, df: pd.DataFrame, numerical_cols: list[str], categorical_cols: list[str]):
         for col in numerical_cols:

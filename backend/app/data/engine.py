@@ -22,9 +22,9 @@ from pathlib import Path
 from typing import Any, Optional
 
 import pandas as pd
+from config import settings
 
 from app.data.memory import get_available_memory_mb, is_safe_to_load
-from config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -116,7 +116,7 @@ class DaskEngine:
 
     name = "dask"
 
-    def __init__(self, partition_size_mb: Optional[float] = None) -> None:
+    def __init__(self, partition_size_mb: float | None = None) -> None:
         try:
             import dask.dataframe as dd
             self._dd = dd
@@ -142,7 +142,7 @@ class DaskEngine:
         self,
         df,
         estimated_mb: float = 0.0,
-        max_partitions: Optional[int] = None,
+        max_partitions: int | None = None,
     ) -> pd.DataFrame:
         """
         Materialise a Dask DataFrame to Pandas.

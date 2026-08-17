@@ -17,7 +17,7 @@ class TaskManager:
     """
 
     def __init__(self):
-        self._running_tasks: Dict[str, threading.Thread] = {}
+        self._running_tasks: dict[str, threading.Thread] = {}
         self._lock = threading.Lock()
 
     def register(self, project_id: str, thread: threading.Thread):

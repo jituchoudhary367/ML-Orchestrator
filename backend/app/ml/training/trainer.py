@@ -4,19 +4,20 @@ returns a ranked leaderboard.
 """
 import logging
 import time
-import numpy as np
-from sklearn.model_selection import RandomizedSearchCV, StratifiedKFold, KFold
-from sklearn.linear_model import LogisticRegression, Ridge
-from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
 from typing import Optional
+
+import numpy as np
+from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
+from sklearn.linear_model import LogisticRegression, Ridge
+from sklearn.model_selection import KFold, RandomizedSearchCV, StratifiedKFold
 
 logger = logging.getLogger(__name__)
 
 # ── Candidate model factories ───────────────────────────────────────────────
 
 def get_classification_candidates():
-    from xgboost import XGBClassifier
     from lightgbm import LGBMClassifier
+    from xgboost import XGBClassifier
 
     return {
         "LogisticRegression": (
@@ -39,8 +40,8 @@ def get_classification_candidates():
 
 
 def get_regression_candidates():
-    from xgboost import XGBRegressor
     from lightgbm import LGBMRegressor
+    from xgboost import XGBRegressor
 
     return {
         "LinearRegression": (
@@ -72,7 +73,7 @@ class ModelTrainer:
         self,
         X: np.ndarray,
         y: np.ndarray,
-        candidate_names: Optional[list[str]] = None,
+        candidate_names: list[str] | None = None,
     ) -> list[dict]:
         """
         Train all candidate models with hyperparameter search.

@@ -6,12 +6,11 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from app.database.models.user import User
-from app.database.models.workflow import AgentTask
-from app.database.models.project import Project
-from app.database.models.user import AuditLog
-from app.database.session import get_db
 from app.api.rbac import require_team_lead
+from app.database.models.project import Project
+from app.database.models.user import AuditLog, User
+from app.database.models.workflow import AgentTask
+from app.database.session import get_db
 
 router = APIRouter()
 

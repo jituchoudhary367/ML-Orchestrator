@@ -1,18 +1,18 @@
 """Master API router — aggregates all v1 routes."""
 from fastapi import APIRouter
 
-from app.api.projects import router as projects_router
+from app.api.alerts import router as alerts_router
+from app.api.auth import router as auth_router
 from app.api.datasets import router as datasets_router
-from app.api.workflows import router as workflows_router
+from app.api.deployments import router as deployments_router
+from app.api.events import router as events_router
 from app.api.experiments import router as experiments_router
 from app.api.monitoring import router as monitoring_router
-from app.api.auth import router as auth_router
 from app.api.notifications import router as notifications_router
-from app.api.deployments import router as deployments_router
-from app.api.reports import router as reports_router
-from app.api.alerts import router as alerts_router
 from app.api.overrides import router as overrides_router
-from app.api.events import router as events_router
+from app.api.projects import router as projects_router
+from app.api.reports import router as reports_router
+from app.api.workflows import router as workflows_router
 from app.observability.health import router as health_router
 
 api_router = APIRouter()

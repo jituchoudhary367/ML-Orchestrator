@@ -16,23 +16,23 @@ from typing import Optional
 
 from sqlalchemy.orm import Session
 
-from app.orchestrator.state import MLState
-from app.orchestrator.self_healer import SelfHealer, MAX_SELF_HEAL_RETRIES
-from app.services.project_service import ProjectService
-from app.database.models.workflow import AgentTask
-from app.database.models.dataset import Dataset
-from app.events.schemas import DomainEvent
-from app.events.types import EventType
-from app.events.outbox import emit_event
-from app.events.idempotency import IdempotencyService
-from app.middleware.metrics import (
-    pipelines_active,
-    pipeline_stages_completed,
-    pipeline_stage_duration_seconds,
-)
-from app.data.profiler import DatasetProfiler
 from app.data.factory import DataEngineFactory
 from app.data.memory import log_memory_summary
+from app.data.profiler import DatasetProfiler
+from app.database.models.dataset import Dataset
+from app.database.models.workflow import AgentTask
+from app.events.idempotency import IdempotencyService
+from app.events.outbox import emit_event
+from app.events.schemas import DomainEvent
+from app.events.types import EventType
+from app.middleware.metrics import (
+    pipeline_stage_duration_seconds,
+    pipeline_stages_completed,
+    pipelines_active,
+)
+from app.orchestrator.self_healer import MAX_SELF_HEAL_RETRIES, SelfHealer
+from app.orchestrator.state import MLState
+from app.services.project_service import ProjectService
 
 logger = logging.getLogger(__name__)
 
@@ -48,8 +48,8 @@ class PipelineExecutor:
     def execute(
         self,
         project_id: str,
-        retrain_from_stage: Optional[str] = None,
-        triggered_by_user_id: Optional[str] = None,
+        retrain_from_stage: str | None = None,
+        triggered_by_user_id: str | None = None,
     ):
         """
         Run the full pipeline (or partial retrain).
@@ -537,16 +537,16 @@ class PipelineExecutor:
             task.output_json = json.dumps(state.agent_outputs.get("reviewer_post", {}), default=str)
         self.db.commit()
 
-    def _get_stages(self, retrain_from_stage: Optional[str]):
-        from app.agents.planner_agent import PlannerAgent
+    def _get_stages(self, retrain_from_stage: str | None):
         from app.agents.analyst_agent import AnalystAgent
         from app.agents.cleaning_agent import CleaningAgent
+        from app.agents.deployment_agent import DeploymentAgent
+        from app.agents.evaluation_agent import EvaluationAgent
         from app.agents.feature_agent import FeatureAgent
         from app.agents.model_agent import ModelAgent
-        from app.agents.training_agent import TrainingAgent
-        from app.agents.evaluation_agent import EvaluationAgent
-        from app.agents.deployment_agent import DeploymentAgent
         from app.agents.monitoring_agent import MonitoringAgent
+        from app.agents.planner_agent import PlannerAgent
+        from app.agents.training_agent import TrainingAgent
 
         all_stages = [
             ("planner", PlannerAgent().run),

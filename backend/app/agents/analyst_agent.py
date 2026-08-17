@@ -6,12 +6,13 @@ Data Analyst Agent (Stage 3)
 """
 import logging
 from pathlib import Path
+
 import pandas as pd
 
+from app.ml.analysis.outlier_detector import OutlierDetector
 from app.ml.analysis.profiler import DatasetProfiler
 from app.ml.analysis.schema_detector import SchemaDetector
 from app.ml.analysis.target_detector import TargetDetector
-from app.ml.analysis.outlier_detector import OutlierDetector
 from app.orchestrator.state import MLState
 
 logger = logging.getLogger(__name__)
@@ -37,8 +38,9 @@ def _load_for_analysis(state: MLState) -> pd.DataFrame:
 
     elif engine_name == "dask":
         try:
-            from app.data.engine import DaskEngine
             from config import settings
+
+            from app.data.engine import DaskEngine
             dask_df = DaskEngine().read(path)
             # For analysis, use a representative sample
             sample_rows = settings.DATA_ENGINE_SAMPLE_ROWS

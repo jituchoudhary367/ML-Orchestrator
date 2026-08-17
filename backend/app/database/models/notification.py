@@ -1,14 +1,15 @@
 """Notification and AlertRule ORM models."""
+import enum
 import uuid
 from datetime import datetime
-from sqlalchemy import Column, String, DateTime, Text, Boolean, ForeignKey, Enum as SAEnum
-from sqlalchemy.orm import relationship
-import enum
 
 from app.database.base import Base
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, String, Text
+from sqlalchemy import Enum as SAEnum
+from sqlalchemy.orm import relationship
 
 
-class NotificationType(str, enum.Enum):
+class NotificationType(enum.StrEnum):
     pipeline_complete = "pipeline_complete"
     pipeline_failed = "pipeline_failed"
     stage_complete = "stage_complete"

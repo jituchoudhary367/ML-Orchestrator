@@ -1,15 +1,15 @@
 """Alert rules API routes."""
 import json
+from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
-from typing import Optional
 
-from app.database.models.user import User
-from app.database.models.notification import AlertRule
-from app.database.session import get_db
 from app.api.rbac import get_current_user
+from app.database.models.notification import AlertRule
+from app.database.models.user import User
+from app.database.session import get_db
 
 router = APIRouter()
 
@@ -75,7 +75,7 @@ def create_alert_rule(
 @router.put("/{rule_id}")
 def update_alert_rule(
     rule_id: str,
-    enabled: Optional[bool] = None,
+    enabled: bool | None = None,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):

@@ -8,12 +8,12 @@ from datetime import datetime, timedelta
 from typing import Optional
 
 import httpx
+from config import settings
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 from sqlalchemy.orm import Session
 
-from app.database.models.user import User, Team, UserRole
-from config import settings
+from app.database.models.user import Team, User, UserRole
 
 logger = logging.getLogger(__name__)
 
@@ -32,7 +32,7 @@ def verify_password(plain: str, hashed: str) -> bool:
 
 # ── JWT helpers ────────────────────────────────────────────────────────────
 
-def create_access_token(user_id: str, role: str, expires_hours: int = None) -> str:
+def create_access_token(user_id: str, role: str, expires_hours: int | None = None) -> str:
     expires = timedelta(hours=expires_hours or settings.JWT_EXPIRY_HOURS)
     data = {
         "sub": user_id,
@@ -43,7 +43,7 @@ def create_access_token(user_id: str, role: str, expires_hours: int = None) -> s
     return jwt.encode(data, settings.JWT_SECRET, algorithm=settings.JWT_ALGORITHM)
 
 
-def decode_access_token(token: str) -> Optional[dict]:
+def decode_access_token(token: str) -> dict | None:
     try:
         return jwt.decode(token, settings.JWT_SECRET, algorithms=[settings.JWT_ALGORITHM])
     except JWTError:
@@ -69,13 +69,13 @@ class AuthService:
     def __init__(self, db: Session):
         self.db = db
 
-    def get_user_by_id(self, user_id: str) -> Optional[User]:
+    def get_user_by_id(self, user_id: str) -> User | None:
         return self.db.query(User).filter(User.id == user_id).first()
 
-    def get_user_by_email(self, email: str) -> Optional[User]:
+    def get_user_by_email(self, email: str) -> User | None:
         return self.db.query(User).filter(User.email == email).first()
 
-    def get_user_by_api_key(self, api_key: str) -> Optional[User]:
+    def get_user_by_api_key(self, api_key: str) -> User | None:
         """Linear scan — acceptable for small user counts; index on api_key_hash for scale."""
         key_hash = hashlib.sha256(api_key.encode()).hexdigest()
         return self.db.query(User).filter(
@@ -87,11 +87,11 @@ class AuthService:
         self,
         email: str,
         name: str,
-        password: Optional[str] = None,
+        password: str | None = None,
         role: UserRole = UserRole.data_scientist,
-        oauth_provider: Optional[str] = None,
-        oauth_id: Optional[str] = None,
-        avatar_url: Optional[str] = None,
+        oauth_provider: str | None = None,
+        oauth_id: str | None = None,
+        avatar_url: str | None = None,
     ) -> User:
         user = User(
             email=email,
@@ -107,7 +107,7 @@ class AuthService:
         self.db.refresh(user)
         return user
 
-    def authenticate_email_password(self, email: str, password: str) -> Optional[User]:
+    def authenticate_email_password(self, email: str, password: str) -> User | None:
         user = self.get_user_by_email(email)
         if not user or not user.hashed_password:
             return None
@@ -120,7 +120,7 @@ class AuthService:
     def list_users(self, skip: int = 0, limit: int = 50) -> list[User]:
         return self.db.query(User).offset(skip).limit(limit).all()
 
-    def update_user(self, user_id: str, **fields) -> Optional[User]:
+    def update_user(self, user_id: str, **fields) -> User | None:
         user = self.get_user_by_id(user_id)
         if not user:
             return None
@@ -146,7 +146,7 @@ class AuthService:
 
     # ── OAuth flows ────────────────────────────────────────────────────────
 
-    async def google_login(self, code: str) -> Optional[User]:
+    async def google_login(self, code: str) -> User | None:
         """Exchange Google OAuth code for user info and upsert user."""
         try:
             async with httpx.AsyncClient() as client:
@@ -184,7 +184,7 @@ class AuthService:
             logger.error(f"Google OAuth error: {e}")
             return None
 
-    async def github_login(self, code: str) -> Optional[User]:
+    async def github_login(self, code: str) -> User | None:
         """Exchange GitHub OAuth code for user info and upsert user."""
         try:
             async with httpx.AsyncClient() as client:
@@ -240,7 +240,7 @@ class AuthService:
         name: str,
         provider: str,
         provider_id: str,
-        avatar_url: Optional[str],
+        avatar_url: str | None,
     ) -> User:
         user = self.get_user_by_email(email)
         if user:

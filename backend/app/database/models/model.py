@@ -1,14 +1,15 @@
 """MLModel ORM model — extended with staging, versioning, and rollback."""
+import enum
 import uuid
 from datetime import datetime
-from sqlalchemy import Column, String, DateTime, Text, Integer, Float, ForeignKey, Enum as SAEnum
-from sqlalchemy.orm import relationship
-import enum
 
 from app.database.base import Base
+from sqlalchemy import Column, DateTime, Float, ForeignKey, Integer, String, Text
+from sqlalchemy import Enum as SAEnum
+from sqlalchemy.orm import relationship
 
 
-class ModelStage(str, enum.Enum):
+class ModelStage(enum.StrEnum):
     development = "development"
     staging = "staging"
     production = "production"

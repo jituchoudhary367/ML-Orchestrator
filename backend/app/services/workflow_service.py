@@ -9,10 +9,10 @@ from typing import Optional
 
 from sqlalchemy.orm import Session
 
+from app.database.models.model import MLModel
 from app.database.models.project import Project
 from app.database.models.workflow import AgentTask
-from app.database.models.model import MLModel
-from app.schemas.workflow import PipelineStatus, StageStatus, MonitoringReport
+from app.schemas.workflow import MonitoringReport, PipelineStatus, StageStatus
 from app.services.project_service import ProjectService
 
 logger = logging.getLogger(__name__)
@@ -44,15 +44,15 @@ class WorkflowService:
     def run_pipeline(
         self,
         project_id: str,
-        retrain_from_stage: Optional[str] = None,
+        retrain_from_stage: str | None = None,
     ):
         """
         Run the full ML pipeline (or partial retraining) in a background thread.
         Called by FastAPI's BackgroundTasks — runs synchronously in a thread pool.
         """
         # Import here to avoid circular imports at module load time
-        from app.orchestrator.executor import PipelineExecutor
         from app.database.session import SessionLocal
+        from app.orchestrator.executor import PipelineExecutor
 
         # Create a fresh DB session for background thread
         bg_db = SessionLocal()

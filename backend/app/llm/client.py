@@ -56,7 +56,7 @@ class LLMClient:
         user_message: str,
         temperature: float = 0.2,
         max_tokens: int = 1024,
-    ) -> Optional[str]:
+    ) -> str | None:
         """Make a completion call. Returns text or None if unavailable."""
         if not self._available or not self._client:
             return None
@@ -81,7 +81,7 @@ class LLMClient:
         system_prompt: str,
         user_message: str,
         temperature: float = 0.1,
-    ) -> Optional[dict]:
+    ) -> dict | None:
         """Make a completion call and parse the response as JSON."""
         text = self.complete(
             system_prompt,

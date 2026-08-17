@@ -1,10 +1,12 @@
 """Project service — CRUD operations with real-time event emission."""
 import logging
+
 from sqlalchemy.orm import Session
+
 from app.database.models.project import Project
+from app.events.outbox import emit_event
 from app.events.schemas import DomainEvent
 from app.events.types import EventType
-from app.events.outbox import emit_event
 
 logger = logging.getLogger(__name__)
 

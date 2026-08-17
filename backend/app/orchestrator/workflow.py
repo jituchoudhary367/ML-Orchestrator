@@ -5,10 +5,10 @@ The executor.py uses this graph to run stages; alternatively the graph can be
 invoked directly for testing.
 """
 from typing import Literal
-from langgraph.graph import StateGraph, END
+
+from langgraph.graph import END, StateGraph
 
 from app.orchestrator.state import MLState
-
 
 # ── Node functions (import agents lazily to avoid circular imports) ──────────
 

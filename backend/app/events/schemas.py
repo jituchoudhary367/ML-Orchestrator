@@ -5,14 +5,14 @@ Every real-time event MUST conform to this schema.
 Events are immutable once created.
 """
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timezone
 from typing import Any, Dict, Optional
 
 from pydantic import BaseModel, Field
 
 
 def _now_utc() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _new_event_id() -> str:
@@ -38,18 +38,18 @@ class DomainEvent(BaseModel):
 
     # --- Scoping ---
     tenant_id: str = Field(default="default")  # future multi-tenancy
-    user_id: Optional[str] = None
-    project_id: Optional[str] = None
-    workflow_id: Optional[str] = None
+    user_id: str | None = None
+    project_id: str | None = None
+    workflow_id: str | None = None
     entity_id: str  # primary entity this event is about
 
     # --- Ordering / tracing ---
     sequence: int = Field(default=0)  # assigned by publisher
-    correlation_id: Optional[str] = None  # request/session group
-    causation_id: Optional[str] = None  # event_id of the cause event
+    correlation_id: str | None = None  # request/session group
+    causation_id: str | None = None  # event_id of the cause event
 
     # --- Data ---
-    payload: Dict[str, Any] = Field(default_factory=dict)
+    payload: dict[str, Any] = Field(default_factory=dict)
 
     model_config = {"frozen": True}  # Events are immutable
 
@@ -58,7 +58,7 @@ class DomainEvent(BaseModel):
         cls,
         event_type: str,
         entity_id: str,
-        payload: Dict[str, Any] | None = None,
+        payload: dict[str, Any] | None = None,
         project_id: str | None = None,
         user_id: str | None = None,
         workflow_id: str | None = None,
@@ -78,7 +78,7 @@ class DomainEvent(BaseModel):
             tenant_id=tenant_id,
         )
 
-    def to_redis_dict(self) -> Dict[str, str]:
+    def to_redis_dict(self) -> dict[str, str]:
         """Serialize for XADD — Redis requires str values."""
         import json
         return {
@@ -98,7 +98,7 @@ class DomainEvent(BaseModel):
         }
 
     @classmethod
-    def from_redis_dict(cls, data: Dict[str, str]) -> "DomainEvent":
+    def from_redis_dict(cls, data: dict[str, str]) -> "DomainEvent":
         import json
         return cls(
             event_id=data["event_id"],

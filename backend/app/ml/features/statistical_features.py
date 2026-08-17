@@ -1,8 +1,9 @@
 """Statistical and interaction feature engineering."""
 import logging
-import pandas as pd
-import numpy as np
 from itertools import combinations
+
+import numpy as np
+import pandas as pd
 
 logger = logging.getLogger(__name__)
 

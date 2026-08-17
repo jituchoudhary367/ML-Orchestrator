@@ -1,6 +1,7 @@
 """Celery app initialization and tasks."""
-import os
 import logging
+import os
+
 from celery import Celery
 
 # Load configuration via Celery from config module or env

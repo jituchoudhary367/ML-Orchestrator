@@ -1,15 +1,16 @@
 """Models & Experiments API routes."""
 import logging
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db
-from app.services.experiment_service import ExperimentService
 from app.schemas.experiment import (
+    DeployResponse,
     LeaderboardResponse,
     ModelResponse,
-    DeployResponse,
 )
+from app.services.experiment_service import ExperimentService
 
 logger = logging.getLogger(__name__)
 router = APIRouter()

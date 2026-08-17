@@ -15,9 +15,9 @@ import time
 from pathlib import Path
 from typing import Optional
 
+from config import settings
 from sqlalchemy.orm import Session
 
-from config import settings
 from app.orchestrator.state import MLState
 
 logger = logging.getLogger(__name__)
@@ -28,7 +28,7 @@ DEPLOY_PORT_BASE = 8100   # Model servers start at 8100, increment per project
 class DeploymentAgent:
     name = "deployer"
 
-    def __init__(self, db: Optional[Session] = None):
+    def __init__(self, db: Session | None = None):
         self.db = db
 
     def run(self, state: MLState) -> MLState:

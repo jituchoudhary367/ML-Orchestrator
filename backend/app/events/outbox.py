@@ -23,9 +23,9 @@ Usage:
 """
 import json
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timezone
 
-from sqlalchemy import Column, String, DateTime, Text, Integer, Index
+from sqlalchemy import Column, DateTime, Index, Integer, String, Text
 from sqlalchemy.orm import Session
 
 from app.database.base import Base
@@ -48,7 +48,7 @@ class EventOutbox(Base):
     tenant_id = Column(String(50), nullable=False, default="default", index=True)
     project_id = Column(String(36), nullable=True, index=True)
     payload = Column(Text, nullable=False, default="{}")
-    created_at = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
+    created_at = Column(DateTime, nullable=False, default=lambda: datetime.now(UTC))
     published_at = Column(DateTime, nullable=True)
     attempt_count = Column(Integer, nullable=False, default=0)
     last_error = Column(Text, nullable=True)

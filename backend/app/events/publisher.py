@@ -13,12 +13,12 @@ Design:
 import asyncio
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime, timezone
 
 from sqlalchemy.orm import Session
 
 from app.database.session import SessionLocal
-from app.events.outbox import EventOutbox, EventLog
+from app.events.outbox import EventLog, EventOutbox
 from app.events.redis_streams import redis_streams
 
 logger = logging.getLogger(__name__)
@@ -81,7 +81,7 @@ async def _publish_entry(db: Session, entry: EventOutbox):
             "aggregate_type": entry.aggregate_type or "",
             "aggregate_id": entry.aggregate_id or "",
             "payload": json.dumps(payload_dict.get("payload", {})),
-            "timestamp": payload_dict.get("timestamp", datetime.now(timezone.utc).isoformat()),
+            "timestamp": payload_dict.get("timestamp", datetime.now(UTC).isoformat()),
             "correlation_id": payload_dict.get("correlation_id", ""),
             "causation_id": payload_dict.get("causation_id", ""),
             "user_id": payload_dict.get("user_id", ""),
@@ -94,7 +94,7 @@ async def _publish_entry(db: Session, entry: EventOutbox):
         entry.attempt_count = (entry.attempt_count or 0) + 1
         success = redis_streams.publish_event(event_fields, project_id=entry.project_id)
 
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
 
         if success:
             entry.status = "published"

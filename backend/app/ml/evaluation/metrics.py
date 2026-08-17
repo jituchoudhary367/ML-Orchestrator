@@ -2,12 +2,20 @@
 Evaluation metrics — classification and regression.
 """
 import logging
+from typing import Any
+
 import numpy as np
 from sklearn.metrics import (
-    accuracy_score, precision_score, recall_score, f1_score, roc_auc_score,
-    confusion_matrix, mean_squared_error, mean_absolute_error, r2_score,
+    accuracy_score,
+    confusion_matrix,
+    f1_score,
+    mean_absolute_error,
+    mean_squared_error,
+    precision_score,
+    r2_score,
+    recall_score,
+    roc_auc_score,
 )
-from typing import Any
 
 logger = logging.getLogger(__name__)
 

@@ -6,9 +6,10 @@ Planner Agent (Stage 2)
 - Uses LLM if available, falls back to keyword heuristics
 """
 import logging
-from app.orchestrator.state import MLState
+
 from app.llm.client import llm_client
 from app.llm.prompts.planner import PLANNER_SYSTEM_PROMPT
+from app.orchestrator.state import MLState
 
 logger = logging.getLogger(__name__)
 

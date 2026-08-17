@@ -6,21 +6,20 @@ and the unified execution context passed to pipeline agents.
 """
 from __future__ import annotations
 
-from enum import Enum
+from enum import Enum, StrEnum
 from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel, Field
 
-
 # ── Engine / mode enumerations ───────────────────────────────────────────────
 
-class DataEngine(str, Enum):
+class DataEngine(StrEnum):
     POLARS = "polars"
     DASK = "dask"
     PANDAS = "pandas"
 
 
-class ExecutionMode(str, Enum):
+class ExecutionMode(StrEnum):
     EAGER = "eager"         # full materialise (small datasets)
     LAZY = "lazy"           # Polars lazy frame
     PARTITIONED = "partitioned"  # Dask partitions
@@ -33,11 +32,11 @@ class ColumnProfile(BaseModel):
     dtype: str
     null_count: int = 0
     null_pct: float = 0.0
-    unique_count: Optional[int] = None
+    unique_count: int | None = None
     is_numeric: bool = False
     is_categorical: bool = False
     is_datetime: bool = False
-    sample_values: List[Any] = Field(default_factory=list)
+    sample_values: list[Any] = Field(default_factory=list)
 
 
 class DatasetProfile(BaseModel):
@@ -57,7 +56,7 @@ class DatasetProfile(BaseModel):
     is_row_count_exact: bool = True  # False when estimated from sample
 
     # Column-level profiles (collected from sample)
-    columns: List[ColumnProfile] = Field(default_factory=list)
+    columns: list[ColumnProfile] = Field(default_factory=list)
 
     # Aggregate statistics
     numeric_column_count: int = 0
@@ -75,8 +74,8 @@ class DatasetProfile(BaseModel):
     profiling_method: str = "full"     # full | sampled | metadata_only
 
     # Source hashing for reproducibility
-    source_hash: Optional[str] = None
-    schema_hash: Optional[str] = None
+    source_hash: str | None = None
+    schema_hash: str | None = None
 
 
 # ── Execution Plan ────────────────────────────────────────────────────────────
@@ -99,19 +98,19 @@ class ExecutionPlan(BaseModel):
     safe_memory_limit_mb: float
 
     # Engine-specific
-    partition_count: Optional[int] = None      # Dask only
-    partition_size_mb: Optional[float] = None  # Dask only
+    partition_count: int | None = None      # Dask only
+    partition_size_mb: float | None = None  # Dask only
     sampling_required: bool = False
-    sample_fraction: Optional[float] = None
+    sample_fraction: float | None = None
 
     # Decision metadata
     reason: str
     selection_source: str = "adaptive"  # adaptive | override | fallback
 
     # Versions for reproducibility
-    engine_version: Optional[str] = None
+    engine_version: str | None = None
 
-    def to_dict(self) -> Dict[str, Any]:
+    def to_dict(self) -> dict[str, Any]:
         return self.model_dump()
 
 
@@ -129,7 +128,7 @@ class DataExecutionContext(BaseModel):
     engine_initialised: bool = False
     engine_name: str = ""
 
-    def summary(self) -> Dict[str, Any]:
+    def summary(self) -> dict[str, Any]:
         """Return a concise summary for logging/UI display."""
         return {
             "engine": self.plan.engine.value,

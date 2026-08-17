@@ -20,6 +20,8 @@ from __future__ import annotations
 import logging
 from typing import Optional
 
+from config import settings
+
 from app.data.engine import DaskEngine, PandasEngine, PolarsEngine
 from app.data.memory import get_available_memory_mb, safe_limit_mb
 from app.data.models import (
@@ -28,12 +30,11 @@ from app.data.models import (
     ExecutionMode,
     ExecutionPlan,
 )
-from config import settings
 
 logger = logging.getLogger(__name__)
 
 # Attempt to read installed engine versions for reproducibility metadata
-def _polars_version() -> Optional[str]:
+def _polars_version() -> str | None:
     try:
         import polars as pl
         return pl.__version__
@@ -41,7 +42,7 @@ def _polars_version() -> Optional[str]:
         return None
 
 
-def _dask_version() -> Optional[str]:
+def _dask_version() -> str | None:
     try:
         import dask
         return dask.__version__
@@ -64,7 +65,7 @@ class DataEngineFactory:
     def plan(
         cls,
         profile: DatasetProfile,
-        engine_override: Optional[str] = None,
+        engine_override: str | None = None,
     ) -> ExecutionPlan:
         """
         Produce an ExecutionPlan without instantiating the engine.
@@ -226,7 +227,7 @@ class DataEngineFactory:
     def plan_and_build(
         cls,
         profile: DatasetProfile,
-        engine_override: Optional[str] = None,
+        engine_override: str | None = None,
     ) -> tuple[ExecutionPlan, object]:
         """
         Convenience method: plan + instantiate engine.
@@ -255,9 +256,9 @@ class DataEngineFactory:
         profile: DatasetProfile,
         reason: str,
         source: str = "adaptive",
-        engine_version: Optional[str] = None,
+        engine_version: str | None = None,
         sampling_required: bool = False,
-        sample_fraction: Optional[float] = None,
+        sample_fraction: float | None = None,
     ) -> ExecutionPlan:
         return ExecutionPlan(
             engine=engine,
@@ -283,7 +284,7 @@ class DataEngineFactory:
         profile: DatasetProfile,
         reason: str,
         source: str = "adaptive",
-        engine_version: Optional[str] = None,
+        engine_version: str | None = None,
     ) -> ExecutionPlan:
         target_partition_mb = settings.DATA_ENGINE_DASK_PARTITION_MB
         partition_count = max(1, int(dataset_mb / target_partition_mb))

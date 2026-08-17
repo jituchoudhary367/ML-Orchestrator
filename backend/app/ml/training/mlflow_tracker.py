@@ -36,8 +36,8 @@ class MLflowTracker:
         params: dict,
         metrics: dict,
         model=None,
-        tags: Optional[dict] = None,
-    ) -> Optional[str]:
+        tags: dict | None = None,
+    ) -> str | None:
         """Log a training run. Returns the MLflow run_id or None."""
         if not self._available:
             return None

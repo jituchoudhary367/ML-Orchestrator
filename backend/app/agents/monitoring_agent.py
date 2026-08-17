@@ -16,10 +16,10 @@ from typing import Optional
 import joblib
 import numpy as np
 import pandas as pd
+from config import settings
 from scipy import stats
 from sqlalchemy.orm import Session
 
-from config import settings
 from app.orchestrator.state import MLState
 
 logger = logging.getLogger(__name__)
@@ -28,7 +28,7 @@ logger = logging.getLogger(__name__)
 class MonitoringAgent:
     name = "monitor"
 
-    def __init__(self, db: Optional[Session] = None):
+    def __init__(self, db: Session | None = None):
         self.db = db
 
     def run(self, state: MLState) -> MLState:
@@ -56,7 +56,7 @@ class MonitoringAgent:
                 prod_vals = df_prod[col].dropna().values
                 if len(train_vals) < 5 or len(prod_vals) < 5:
                     continue
-                ks_stat, p_value = stats.ks_2samp(train_vals, prod_vals)
+                ks_stat, _p_value = stats.ks_2samp(train_vals, prod_vals)
                 feature_drifts[col] = round(float(ks_stat), 4)
             except Exception as e:
                 logger.debug(f"KS test failed for {col}: {e}")

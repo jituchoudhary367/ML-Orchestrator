@@ -1,10 +1,10 @@
 """Project ORM model — extended with owner, team, archived flag."""
 import uuid
 from datetime import datetime
-from sqlalchemy import Column, String, DateTime, Text, ForeignKey, Boolean
-from sqlalchemy.orm import relationship
 
 from app.database.base import Base
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, String, Text
+from sqlalchemy.orm import relationship
 
 
 class Project(Base):

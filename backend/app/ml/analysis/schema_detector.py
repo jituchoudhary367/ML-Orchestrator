@@ -3,6 +3,7 @@ Schema detector — infers column types from pandas dtypes and cardinality.
 Correctly distinguishes low-cardinality numeric columns as categorical.
 """
 from dataclasses import dataclass
+
 import pandas as pd
 
 HIGH_CARDINALITY_TEXT_THRESHOLD = 50   # unique values > this → text column

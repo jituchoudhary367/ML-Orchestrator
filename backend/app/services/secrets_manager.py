@@ -1,6 +1,7 @@
 """AWS Secrets Manager service."""
-import logging
 import json
+import logging
+
 import boto3
 from botocore.exceptions import ClientError
 from config import settings

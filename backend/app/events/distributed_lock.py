@@ -47,10 +47,10 @@ class DistributedLock:
     ):
         self.lock_key = lock_key
         self.ttl_ms = ttl_seconds * 1000
-        self._owner_token: Optional[str] = None
+        self._owner_token: str | None = None
 
     @property
-    def owner_token(self) -> Optional[str]:
+    def owner_token(self) -> str | None:
         return self._owner_token
 
     def acquire(

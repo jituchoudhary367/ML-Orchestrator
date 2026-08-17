@@ -14,18 +14,16 @@ from unittest.mock import patch
 
 import pandas as pd
 import pytest
-
-from app.data.models import DataEngine, DatasetProfile
+from app.data.factory import DataEngineFactory
 from app.data.memory import (
     get_available_memory_mb,
     is_safe_to_load,
     safe_limit_mb,
 )
+from app.data.models import DataEngine, DatasetProfile
 from app.data.profiler import DatasetProfiler
-from app.data.factory import DataEngineFactory
-from app.orchestrator.self_healer import SelfHealer, ALLOWED_FIX_IDS
+from app.orchestrator.self_healer import ALLOWED_FIX_IDS, SelfHealer
 from app.orchestrator.state import MLState
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Helpers
@@ -403,7 +401,7 @@ class TestAgentEngineIntegration:
     def test_analyst_agent_runs_with_polars_context(self, tmp_path):
         """AnalystAgent uses Polars engine when context says polars."""
         try:
-            import polars  # noqa: F401
+            import polars
         except ImportError:
             pytest.skip("Polars not installed")
 

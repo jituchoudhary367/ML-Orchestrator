@@ -5,7 +5,7 @@ import logging
 from typing import Optional
 
 from fastapi import Depends, HTTPException, Security, status
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer, APIKeyHeader
+from fastapi.security import APIKeyHeader, HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
 from app.database.models.user import User, UserRole
@@ -21,8 +21,8 @@ api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 # ── Core user extraction ───────────────────────────────────────────────────
 
 async def get_current_user(
-    credentials: Optional[HTTPAuthorizationCredentials] = Security(bearer_scheme),
-    api_key: Optional[str] = Security(api_key_header),
+    credentials: HTTPAuthorizationCredentials | None = Security(bearer_scheme),
+    api_key: str | None = Security(api_key_header),
     db: Session = Depends(get_db),
 ) -> User:
     """
@@ -53,10 +53,10 @@ async def get_current_user(
 
 
 async def get_optional_user(
-    credentials: Optional[HTTPAuthorizationCredentials] = Security(bearer_scheme),
-    api_key: Optional[str] = Security(api_key_header),
+    credentials: HTTPAuthorizationCredentials | None = Security(bearer_scheme),
+    api_key: str | None = Security(api_key_header),
     db: Session = Depends(get_db),
-) -> Optional[User]:
+) -> User | None:
     """Like get_current_user but returns None instead of raising 401."""
     try:
         return await get_current_user(credentials, api_key, db)

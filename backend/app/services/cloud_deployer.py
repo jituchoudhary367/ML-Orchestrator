@@ -103,7 +103,7 @@ class AWSDeployer:
         model_path: str,
         project_id: str,
         version: int,
-    ) -> Optional[str]:
+    ) -> str | None:
         """Build Docker image and push to ECR. Returns image URI or None."""
         if not self.is_configured():
             logger.info("AWS not configured — skipping ECR push")
@@ -147,7 +147,7 @@ class AWSDeployer:
         service_name: str,
         project_id: str,
         version: int,
-    ) -> Optional[str]:
+    ) -> str | None:
         """Create/update ECS Fargate service. Returns service ARN or None."""
         if not self.is_configured():
             return None

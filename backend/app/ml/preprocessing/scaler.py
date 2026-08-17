@@ -1,5 +1,6 @@
 """Feature scaling — StandardScaler for numerical columns."""
 import logging
+
 import pandas as pd
 from sklearn.preprocessing import StandardScaler
 

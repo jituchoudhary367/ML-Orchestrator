@@ -12,13 +12,13 @@ from typing import Optional
 
 import joblib
 import pandas as pd
+from config import settings
 from sklearn.model_selection import train_test_split
 from sqlalchemy.orm import Session
 
-from config import settings
-from app.orchestrator.state import MLState
-from app.ml.training.trainer import ModelTrainer
 from app.ml.training.mlflow_tracker import MLflowTracker
+from app.ml.training.trainer import ModelTrainer
+from app.orchestrator.state import MLState
 from app.services.experiment_service import ExperimentService
 
 logger = logging.getLogger(__name__)
@@ -27,7 +27,7 @@ logger = logging.getLogger(__name__)
 class TrainingAgent:
     name = "trainer"
 
-    def __init__(self, db: Optional[Session] = None):
+    def __init__(self, db: Session | None = None):
         self.db = db
 
     def run(self, state: MLState) -> MLState:

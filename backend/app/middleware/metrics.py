@@ -4,9 +4,10 @@ Prometheus Metrics Middleware for ML Orchestrator.
 Exports HTTP request metrics and ML pipeline metrics to /metrics.
 """
 import time
+
 from fastapi import Request
+from prometheus_client import Counter, Gauge, Histogram
 from starlette.middleware.base import BaseHTTPMiddleware
-from prometheus_client import Counter, Histogram, Gauge
 
 # ── HTTP Metrics ───────────────────────────────────────────────────────────
 http_requests_total = Counter(

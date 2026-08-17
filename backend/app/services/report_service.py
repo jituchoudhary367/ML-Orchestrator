@@ -6,10 +6,9 @@ import logging
 import os
 from datetime import datetime
 
+from config import settings
 from jinja2 import Template
 from sqlalchemy.orm import Session
-
-from config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -169,9 +168,9 @@ class ReportService:
 
     def generate_html_report(self, project_id: str) -> str:
         """Generate and save an HTML report. Returns the file path."""
-        from app.database.models.project import Project
         from app.database.models.dataset import Dataset
         from app.database.models.model import MLModel
+        from app.database.models.project import Project
         from app.database.models.workflow import AgentTask
 
         project = self.db.query(Project).filter(Project.id == project_id).first()

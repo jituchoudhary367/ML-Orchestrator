@@ -4,19 +4,19 @@ Provides SSE endpoint for real-time status streaming.
 """
 import logging
 
-from fastapi import APIRouter, Depends, HTTPException, BackgroundTasks
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db
-from app.schemas.workflow import (
-    StartWorkflowRequest,
-    StartWorkflowResponse,
-    PipelineStatus,
-)
-from app.services.workflow_service import WorkflowService
+from app.events.outbox import emit_event
 from app.events.schemas import DomainEvent
 from app.events.types import EventType
-from app.events.outbox import emit_event
+from app.schemas.workflow import (
+    PipelineStatus,
+    StartWorkflowRequest,
+    StartWorkflowResponse,
+)
+from app.services.workflow_service import WorkflowService
 
 logger = logging.getLogger(__name__)
 router = APIRouter()

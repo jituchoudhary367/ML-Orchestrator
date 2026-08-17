@@ -16,10 +16,10 @@ Usage:
 """
 import json
 import uuid
-from datetime import datetime, timezone, timedelta
+from datetime import UTC, datetime, timedelta, timezone
 from typing import Any, Dict, Optional
 
-from sqlalchemy import Column, String, DateTime, Text, Index
+from sqlalchemy import Column, DateTime, Index, String, Text
 from sqlalchemy.orm import Session
 
 from app.database.base import Base
@@ -36,7 +36,7 @@ class IdempotencyKey(Base):
     status = Column(String(20), nullable=False, default="pending")  # pending | completed | failed
     request_hash = Column(String(64), nullable=True)  # SHA-256 of request body
     response_json = Column(Text, nullable=True)
-    created_at = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc), index=True)
+    created_at = Column(DateTime, nullable=False, default=lambda: datetime.now(UTC), index=True)
     completed_at = Column(DateTime, nullable=True)
     expires_at = Column(DateTime, nullable=True, index=True)
 
@@ -49,7 +49,7 @@ class IdempotencyResult:
     def __init__(self, record: IdempotencyKey, already_exists: bool):
         self.record = record
         self.already_exists = already_exists
-        self.cached_response: Optional[Dict[str, Any]] = None
+        self.cached_response: dict[str, Any] | None = None
         if already_exists and record.response_json:
             try:
                 self.cached_response = json.loads(record.response_json)
@@ -69,15 +69,15 @@ class IdempotencyService:
         self,
         key: str,
         operation: str,
-        user_id: Optional[str] = None,
-        request_hash: Optional[str] = None,
+        user_id: str | None = None,
+        request_hash: str | None = None,
     ) -> IdempotencyResult:
         """
         Check if an idempotency key already exists.
         If not, create it and return result with already_exists=False.
         If yes, return the existing record with already_exists=True.
         """
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
 
         existing = (
             self.db.query(IdempotencyKey)
@@ -108,7 +108,7 @@ class IdempotencyService:
     def complete(
         self,
         record_id: str,
-        response: Dict[str, Any],
+        response: dict[str, Any],
     ) -> bool:
         """Mark an idempotency key as completed with the response."""
         record = self.db.query(IdempotencyKey).filter(IdempotencyKey.id == record_id).first()
@@ -116,7 +116,7 @@ class IdempotencyService:
             return False
         record.status = "completed"
         record.response_json = json.dumps(response, default=str)
-        record.completed_at = datetime.now(timezone.utc)
+        record.completed_at = datetime.now(UTC)
         self.db.commit()
         return True
 
@@ -127,13 +127,13 @@ class IdempotencyService:
             return False
         record.status = "failed"
         record.response_json = json.dumps({"error": error})
-        record.completed_at = datetime.now(timezone.utc)
+        record.completed_at = datetime.now(UTC)
         self.db.commit()
         return True
 
     def cleanup_expired(self) -> int:
         """Remove expired keys. Call periodically."""
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         count = (
             self.db.query(IdempotencyKey)
             .filter(IdempotencyKey.expires_at < now)

@@ -13,9 +13,9 @@ from typing import Optional
 import joblib
 from sqlalchemy.orm import Session
 
-from app.orchestrator.state import MLState
-from app.ml.evaluation.metrics import MetricsCalculator
 from app.ml.evaluation.explainer import ModelExplainer
+from app.ml.evaluation.metrics import MetricsCalculator
+from app.orchestrator.state import MLState
 
 logger = logging.getLogger(__name__)
 
@@ -23,7 +23,7 @@ logger = logging.getLogger(__name__)
 class EvaluationAgent:
     name = "evaluator"
 
-    def __init__(self, db: Optional[Session] = None):
+    def __init__(self, db: Session | None = None):
         self.db = db
 
     def run(self, state: MLState) -> MLState:

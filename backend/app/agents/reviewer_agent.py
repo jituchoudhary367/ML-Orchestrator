@@ -101,8 +101,8 @@ class ReviewerAgent:
             return state
 
         try:
-            import urllib.request
             import urllib.error
+            import urllib.request
 
             start = time.time()
             # Health endpoint

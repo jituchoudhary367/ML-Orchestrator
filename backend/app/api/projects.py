@@ -1,11 +1,12 @@
 """Projects API routes."""
 import logging
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db
+from app.schemas.project import ProjectCreate, ProjectListResponse, ProjectResponse
 from app.services.project_service import ProjectService
-from app.schemas.project import ProjectCreate, ProjectResponse, ProjectListResponse
 
 logger = logging.getLogger(__name__)
 router = APIRouter()

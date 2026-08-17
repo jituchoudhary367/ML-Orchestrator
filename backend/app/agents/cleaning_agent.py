@@ -11,13 +11,13 @@ from pathlib import Path
 
 import joblib
 import pandas as pd
-
 from config import settings
-from app.orchestrator.state import MLState
-from app.ml.preprocessing.imputer import SmartImputer
-from app.ml.preprocessing.encoder import CategoricalEncoder
-from app.ml.preprocessing.scaler import FeatureScaler
+
 from app.ml.preprocessing.deduplicator import Deduplicator
+from app.ml.preprocessing.encoder import CategoricalEncoder
+from app.ml.preprocessing.imputer import SmartImputer
+from app.ml.preprocessing.scaler import FeatureScaler
+from app.orchestrator.state import MLState
 
 logger = logging.getLogger(__name__)
 
@@ -43,7 +43,7 @@ def _load_for_cleaning(state: MLState) -> pd.DataFrame:
     elif engine_name == "dask":
         try:
             from app.data.engine import DaskEngine
-            from app.data.memory import is_safe_to_load, get_available_memory_mb
+            from app.data.memory import get_available_memory_mb, is_safe_to_load
             dask_df = DaskEngine().read(path)
             avail = get_available_memory_mb()
             if is_safe_to_load(est_mb, avail):

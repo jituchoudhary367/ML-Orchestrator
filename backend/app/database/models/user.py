@@ -1,17 +1,15 @@
 """User, Team, and AuditLog ORM models."""
+import enum
 import uuid
 from datetime import datetime
-from sqlalchemy import (
-    Column, String, DateTime, Text, Boolean,
-    ForeignKey, Enum as SAEnum
-)
-from sqlalchemy.orm import relationship
-import enum
 
 from app.database.base import Base
+from sqlalchemy import Boolean, Column, DateTime, ForeignKey, String, Text
+from sqlalchemy import Enum as SAEnum
+from sqlalchemy.orm import relationship
 
 
-class UserRole(str, enum.Enum):
+class UserRole(enum.StrEnum):
     admin = "admin"
     team_lead = "team_lead"
     data_scientist = "data_scientist"

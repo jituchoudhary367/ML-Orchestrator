@@ -1,10 +1,10 @@
 """Redis caching service."""
 import json
 import logging
-import redis
+from collections.abc import Callable
 from functools import wraps
-from typing import Callable
 
+import redis
 from config import settings
 
 logger = logging.getLogger(__name__)

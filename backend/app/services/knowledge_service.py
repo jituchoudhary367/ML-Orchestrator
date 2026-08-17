@@ -1,12 +1,11 @@
 """
 Knowledge Service — embeds completed runs into Qdrant for RAG-enhanced planning.
 """
-import logging
 import hashlib
-
-from sqlalchemy.orm import Session
+import logging
 
 from config import settings
+from sqlalchemy.orm import Session
 
 logger = logging.getLogger(__name__)
 
@@ -36,7 +35,7 @@ class KnowledgeService:
 
     def _ensure_collection(self, client):
         try:
-            from qdrant_client.models import VectorParams, Distance
+            from qdrant_client.models import Distance, VectorParams
             collections = [c.name for c in client.get_collections().collections]
             if self.COLLECTION not in collections:
                 client.create_collection(
