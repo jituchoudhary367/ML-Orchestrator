@@ -4,8 +4,9 @@ Knowledge Service — embeds completed runs into Qdrant for RAG-enhanced plannin
 import hashlib
 import logging
 
-from config import settings
 from sqlalchemy.orm import Session
+
+from config import settings
 
 logger = logging.getLogger(__name__)
 

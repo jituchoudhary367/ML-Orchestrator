@@ -5,7 +5,6 @@ Falls back gracefully if AWS credentials are not configured.
 import logging
 import subprocess
 from pathlib import Path
-from typing import Optional
 
 from config import settings
 

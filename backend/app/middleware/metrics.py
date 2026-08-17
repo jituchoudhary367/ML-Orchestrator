@@ -56,10 +56,10 @@ class PrometheusMiddleware(BaseHTTPMiddleware):
         try:
             response = await call_next(request)
             status_code = response.status_code
-        except Exception as e:
+        except Exception:
             status_code = 500
             http_requests_total.labels(method=method, endpoint=endpoint, status_code=status_code).inc()
-            raise e
+            raise
             
         duration = time.time() - start_time
         

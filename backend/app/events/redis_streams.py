@@ -16,9 +16,9 @@ Stream key conventions:
 Max stream length: 50,000 entries per stream (MAXLEN ~).
 """
 import logging
-from typing import Dict, List, Optional, Tuple
 
 import redis
+
 from config import settings
 
 logger = logging.getLogger(__name__)

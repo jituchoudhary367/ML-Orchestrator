@@ -4,7 +4,6 @@ Falls back gracefully when no API key is configured.
 """
 import json
 import logging
-from typing import Optional
 
 logger = logging.getLogger(__name__)
 
@@ -18,8 +17,9 @@ class LLMClient:
 
     def _try_init(self):
         try:
-            from config import settings
             from openai import OpenAI
+
+            from config import settings
 
             api_key = None
             base_url = settings.LLM_BASE_URL

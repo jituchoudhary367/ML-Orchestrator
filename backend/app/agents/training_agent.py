@@ -8,11 +8,9 @@ Training Agent (Stage 7)
 """
 import logging
 from pathlib import Path
-from typing import Optional
 
 import joblib
 import pandas as pd
-from config import settings
 from sklearn.model_selection import train_test_split
 from sqlalchemy.orm import Session
 
@@ -20,6 +18,7 @@ from app.ml.training.mlflow_tracker import MLflowTracker
 from app.ml.training.trainer import ModelTrainer
 from app.orchestrator.state import MLState
 from app.services.experiment_service import ExperimentService
+from config import settings
 
 logger = logging.getLogger(__name__)
 

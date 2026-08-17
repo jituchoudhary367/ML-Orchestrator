@@ -19,12 +19,12 @@ from __future__ import annotations
 
 import logging
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 import pandas as pd
-from config import settings
 
 from app.data.memory import get_available_memory_mb, is_safe_to_load
+from config import settings
 
 logger = logging.getLogger(__name__)
 

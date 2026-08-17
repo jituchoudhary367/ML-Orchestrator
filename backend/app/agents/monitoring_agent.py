@@ -11,16 +11,15 @@ Production TODO: wire to real prediction log ingestion endpoint.
 """
 import logging
 from pathlib import Path
-from typing import Optional
 
 import joblib
 import numpy as np
 import pandas as pd
-from config import settings
 from scipy import stats
 from sqlalchemy.orm import Session
 
 from app.orchestrator.state import MLState
+from config import settings
 
 logger = logging.getLogger(__name__)
 

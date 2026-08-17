@@ -9,13 +9,13 @@ import logging
 from pathlib import Path
 
 import pandas as pd
-from config import settings
 
 from app.ml.analysis.schema_detector import SchemaDetector
 from app.ml.features.datetime_features import DatetimeFeatureExtractor
 from app.ml.features.selector import FeatureSelector
 from app.ml.features.statistical_features import StatisticalFeatureEngineer
 from app.orchestrator.state import MLState
+from config import settings
 
 logger = logging.getLogger(__name__)
 

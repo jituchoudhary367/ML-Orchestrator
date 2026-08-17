@@ -11,13 +11,13 @@ from pathlib import Path
 
 import joblib
 import pandas as pd
-from config import settings
 
 from app.ml.preprocessing.deduplicator import Deduplicator
 from app.ml.preprocessing.encoder import CategoricalEncoder
 from app.ml.preprocessing.imputer import SmartImputer
 from app.ml.preprocessing.scaler import FeatureScaler
 from app.orchestrator.state import MLState
+from config import settings
 
 logger = logging.getLogger(__name__)
 

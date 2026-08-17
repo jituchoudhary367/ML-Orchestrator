@@ -2,7 +2,6 @@
 RBAC middleware — FastAPI dependencies for authentication and role enforcement.
 """
 import logging
-from typing import Optional
 
 from fastapi import Depends, HTTPException, Security, status
 from fastapi.security import APIKeyHeader, HTTPAuthorizationCredentials, HTTPBearer

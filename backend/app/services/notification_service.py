@@ -4,14 +4,13 @@ Phase 3: Emits notification.created events via the Outbox pattern.
 """
 import json
 import logging
-from typing import Optional
 
-from config import settings
 from sqlalchemy.orm import Session
 
 from app.events.outbox import emit_event
 from app.events.schemas import DomainEvent
 from app.events.types import EventType
+from config import settings
 
 logger = logging.getLogger(__name__)
 

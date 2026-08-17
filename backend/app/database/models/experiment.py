@@ -2,9 +2,10 @@
 import uuid
 from datetime import datetime
 
-from app.database.base import Base
 from sqlalchemy import Column, DateTime, Float, ForeignKey, String, Text
 from sqlalchemy.orm import relationship
+
+from app.database.base import Base
 
 
 class Experiment(Base):

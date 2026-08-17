@@ -1,12 +1,12 @@
 import logging
 
 import redis
-from config import settings
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db
+from config import settings
 
 logger = logging.getLogger(__name__)
 

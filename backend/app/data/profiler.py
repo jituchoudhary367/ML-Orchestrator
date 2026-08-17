@@ -20,12 +20,11 @@ import hashlib
 import logging
 import os
 from pathlib import Path
-from typing import List, Optional
 
 import pandas as pd
-from config import settings
 
 from app.data.models import ColumnProfile, DatasetProfile
+from config import settings
 
 logger = logging.getLogger(__name__)
 

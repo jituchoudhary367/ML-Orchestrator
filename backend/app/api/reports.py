@@ -4,7 +4,6 @@ Reports API — generate, list, download, and schedule recurring reports.
 import json
 import os
 from datetime import datetime
-from typing import Optional
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from fastapi.responses import FileResponse

@@ -3,10 +3,11 @@ import enum
 import uuid
 from datetime import datetime
 
-from app.database.base import Base
 from sqlalchemy import Column, DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy import Enum as SAEnum
 from sqlalchemy.orm import relationship
+
+from app.database.base import Base
 
 
 class ModelStage(enum.StrEnum):

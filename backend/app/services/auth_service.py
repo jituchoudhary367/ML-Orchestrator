@@ -5,15 +5,14 @@ import hashlib
 import logging
 import secrets
 from datetime import datetime, timedelta
-from typing import Optional
 
 import httpx
-from config import settings
 from jose import JWTError, jwt
 from passlib.context import CryptContext
 from sqlalchemy.orm import Session
 
 from app.database.models.user import Team, User, UserRole
+from config import settings
 
 logger = logging.getLogger(__name__)
 

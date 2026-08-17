@@ -4,16 +4,17 @@ ML Orchestrator AI — FastAPI Application Entry Point
 import logging
 from contextlib import asynccontextmanager
 
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from prometheus_client import make_asgi_app
+from pythonjsonlogger import jsonlogger
+
 from app.api.router import api_router
 from app.database.session import create_tables
 from app.middleware.audit import AuditMiddleware
 from app.middleware.metrics import PrometheusMiddleware
 from app.middleware.rate_limit import RateLimitMiddleware
 from config import settings
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from prometheus_client import make_asgi_app
-from pythonjsonlogger import jsonlogger
 
 # ── Logging setup ──────────────────────────────────────────────────────────
 logger = logging.getLogger("ml_orchestrator")

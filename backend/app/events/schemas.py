@@ -5,8 +5,8 @@ Every real-time event MUST conform to this schema.
 Events are immutable once created.
 """
 import uuid
-from datetime import UTC, datetime, timezone
-from typing import Any, Dict, Optional
+from datetime import UTC, datetime
+from typing import Any
 
 from pydantic import BaseModel, Field
 

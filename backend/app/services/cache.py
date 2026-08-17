@@ -5,6 +5,7 @@ from collections.abc import Callable
 from functools import wraps
 
 import redis
+
 from config import settings
 
 logger = logging.getLogger(__name__)

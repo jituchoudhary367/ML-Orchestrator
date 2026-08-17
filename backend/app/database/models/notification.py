@@ -3,10 +3,11 @@ import enum
 import uuid
 from datetime import datetime
 
-from app.database.base import Base
 from sqlalchemy import Boolean, Column, DateTime, ForeignKey, String, Text
 from sqlalchemy import Enum as SAEnum
 from sqlalchemy.orm import relationship
+
+from app.database.base import Base
 
 
 class NotificationType(enum.StrEnum):

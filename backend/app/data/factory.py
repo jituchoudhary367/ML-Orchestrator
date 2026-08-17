@@ -18,9 +18,6 @@ intermediate copies, etc.).  The factor is configurable in config.py.
 from __future__ import annotations
 
 import logging
-from typing import Optional
-
-from config import settings
 
 from app.data.engine import DaskEngine, PandasEngine, PolarsEngine
 from app.data.memory import get_available_memory_mb, safe_limit_mb
@@ -30,6 +27,7 @@ from app.data.models import (
     ExecutionMode,
     ExecutionPlan,
 )
+from config import settings
 
 logger = logging.getLogger(__name__)
 

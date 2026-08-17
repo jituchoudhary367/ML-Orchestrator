@@ -13,9 +13,7 @@ import asyncio
 import json
 import logging
 from collections.abc import AsyncGenerator
-from typing import Optional
 
-from config import settings
 from fastapi import APIRouter, Depends, Header, Query, Request
 from fastapi.responses import StreamingResponse
 
@@ -27,6 +25,7 @@ from app.events.redis_streams import (
     project_stream_key,
     redis_streams,
 )
+from config import settings
 
 logger = logging.getLogger(__name__)
 router = APIRouter()

@@ -4,14 +4,15 @@ import sys
 sys.path.insert(0, os.path.abspath(os.path.dirname(os.path.dirname(__file__))))
 
 import pytest
-from app.database.base import Base
-from app.database.session import get_db
-from app.services.auth_service import AuthService
 from fastapi.testclient import TestClient
-from main import app
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
+
+from app.database.base import Base
+from app.database.session import get_db
+from app.services.auth_service import AuthService
+from main import app
 
 # Use an in-memory SQLite database for tests
 SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
@@ -25,7 +26,6 @@ TestingSessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engin
 
 @pytest.fixture(scope="module")
 def setup_database():
-    from app.database.models import __all__
     Base.metadata.create_all(bind=engine)
     yield
     Base.metadata.drop_all(bind=engine)

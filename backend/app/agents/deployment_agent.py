@@ -13,12 +13,11 @@ import logging
 import subprocess
 import time
 from pathlib import Path
-from typing import Optional
 
-from config import settings
 from sqlalchemy.orm import Session
 
 from app.orchestrator.state import MLState
+from config import settings
 
 logger = logging.getLogger(__name__)
 

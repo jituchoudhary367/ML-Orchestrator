@@ -6,9 +6,10 @@ import logging
 import os
 from datetime import datetime
 
-from config import settings
 from jinja2 import Template
 from sqlalchemy.orm import Session
+
+from config import settings
 
 logger = logging.getLogger(__name__)
 

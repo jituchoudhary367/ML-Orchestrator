@@ -1,8 +1,9 @@
 """Rate limiting middleware using Redis."""
-from app.services.cache import cache
 from fastapi import Request
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import JSONResponse
+
+from app.services.cache import cache
 
 # Basic fixed-window rate limiting
 RATE_LIMIT_REQUESTS = 100  # max requests

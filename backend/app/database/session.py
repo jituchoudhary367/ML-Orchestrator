@@ -4,9 +4,10 @@ Supports both SQLite (dev) and PostgreSQL (production via Docker).
 """
 from collections.abc import Generator
 
-from config import settings
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker
+
+from config import settings
 
 # SQLite needs check_same_thread=False for FastAPI
 connect_args = {}
@@ -43,5 +44,4 @@ def create_tables():
     """Create all tables (called on app startup)."""
     # Import all models so Base knows about them
     from app.database.base import Base
-    from app.database.models import __all__
     Base.metadata.create_all(bind=engine)

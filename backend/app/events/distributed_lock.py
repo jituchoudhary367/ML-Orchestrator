@@ -16,7 +16,6 @@ import contextlib
 import logging
 import time
 import uuid
-from typing import Optional
 
 from app.events.redis_streams import redis_streams
 

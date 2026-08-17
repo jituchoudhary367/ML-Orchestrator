@@ -38,9 +38,8 @@ def _load_for_analysis(state: MLState) -> pd.DataFrame:
 
     elif engine_name == "dask":
         try:
-            from config import settings
-
             from app.data.engine import DaskEngine
+            from config import settings
             dask_df = DaskEngine().read(path)
             # For analysis, use a representative sample
             sample_rows = settings.DATA_ENGINE_SAMPLE_ROWS

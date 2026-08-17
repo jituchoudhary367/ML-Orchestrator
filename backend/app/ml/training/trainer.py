@@ -4,7 +4,6 @@ returns a ranked leaderboard.
 """
 import logging
 import time
-from typing import Optional
 
 import numpy as np
 from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor

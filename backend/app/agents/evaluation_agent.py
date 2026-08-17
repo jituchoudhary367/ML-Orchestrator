@@ -8,7 +8,6 @@ Evaluation Agent (Stage 8)
 import json
 import logging
 from pathlib import Path
-from typing import Optional
 
 import joblib
 from sqlalchemy.orm import Session
