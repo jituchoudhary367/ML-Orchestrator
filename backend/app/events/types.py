@@ -38,6 +38,18 @@ class EventType:
     DATASET_FAILED = "dataset.failed"
     DATASET_DELETED = "dataset.deleted"
 
+    # ── Data Engine / Profiling ────────────────────────────────────────────
+    DATA_PROFILING_STARTED = "data_engine.profiling_started"
+    DATA_PROFILING_COMPLETED = "data_engine.profiling_completed"
+    DATA_ENGINE_SELECTED = "data_engine.selected"
+    DATA_ENGINE_FALLBACK = "data_engine.fallback"
+    DATA_ENGINE_SWITCHED = "data_engine.switched"
+    DATA_PROCESSING_STARTED = "data_engine.processing_started"
+    DATA_PROCESSING_PROGRESS = "data_engine.processing_progress"
+    DATA_PROCESSING_COMPLETED = "data_engine.processing_completed"
+    MEMORY_WARNING = "data_engine.memory_warning"
+    MEMORY_LIMIT_DETECTED = "data_engine.memory_limit_detected"
+
     # ── Analysis ───────────────────────────────────────────────────────────
     ANALYSIS_STARTED = "analysis.started"
     ANALYSIS_PROGRESS = "analysis.progress"
