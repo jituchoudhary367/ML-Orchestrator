@@ -56,9 +56,12 @@ async def lifespan(app: FastAPI):
 
     # Graceful shutdown
     logger.info("Shutting down ML Orchestrator AI.")
+    import asyncio
     publisher_task.cancel()
     try:
         await publisher_task
+    except asyncio.CancelledError:
+        pass
     except Exception:
         pass
     logger.info("Outbox publisher stopped.")
