@@ -18,6 +18,39 @@ from app.orchestrator.state import MLState
 logger = logging.getLogger(__name__)
 
 
+def _load_for_analysis(state: MLState) -> pd.DataFrame:
+    """
+    Load dataset for analysis using the execution context from state.
+    For Dask, use a head sample to avoid full materialisation during analysis.
+    For Polars, collect eagerly (analysis requires full scan for stats).
+    Falls back to pd.read_csv when no context is set.
+    """
+    ctx = state.data_execution_context or {}
+    engine_name = ctx.get("engine", "pandas")
+    path = state.dataset_path
+
+    if engine_name == "polars":
+        try:
+            from app.data.engine import PolarsEngine
+            return PolarsEngine().read(path).to_pandas()
+        except Exception as e:
+            logger.warning(f"[AnalystAgent] Polars load failed ({e}), falling back to pandas.")
+
+    elif engine_name == "dask":
+        try:
+            from app.data.engine import DaskEngine
+            from config import settings
+            dask_df = DaskEngine().read(path)
+            # For analysis, use a representative sample
+            sample_rows = settings.DATA_ENGINE_SAMPLE_ROWS
+            return dask_df.head(n=sample_rows, compute=True)
+        except Exception as e:
+            logger.warning(f"[AnalystAgent] Dask sample failed ({e}), falling back to pandas.")
+
+    # Pandas fallback
+    return pd.read_csv(path)
+
+
 class AnalystAgent:
     name = "analyst"
 
@@ -28,8 +61,15 @@ class AnalystAgent:
         if not dataset_path.exists():
             raise FileNotFoundError(f"Dataset not found: {dataset_path}")
 
-        df = pd.read_csv(dataset_path)
-        logger.info(f"Loaded dataset: {df.shape[0]} rows × {df.shape[1]} cols")
+        ctx = state.data_execution_context or {}
+        df = _load_for_analysis(state)
+        engine_used = ctx.get("engine", "pandas")
+        sampling_applied = ctx.get("sampling_required", False) or engine_used == "dask"
+
+        logger.info(
+            f"Loaded dataset for analysis: {df.shape[0]} rows × {df.shape[1]} cols "
+            f"(engine={engine_used}, sampled={sampling_applied})"
+        )
 
         # ── Schema detection ───────────────────────────────────────────────
         schema = SchemaDetector.detect(df)
@@ -85,6 +125,9 @@ class AnalystAgent:
             "class_distribution": {str(k): v for k, v in class_distribution.items()},
             "correlations_with_target": correlations,
             "recommendations": recommendations,
+            # Engine context for transparency
+            "engine_used": ctx.get("engine", "pandas"),
+            "analysis_sampled": sampling_applied,
         }
 
         state.analysis_result = result

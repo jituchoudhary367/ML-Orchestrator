@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { GitBranch, Play, StopCircle, RefreshCw, AlertTriangle, CheckCircle2, Loader2, XCircle, Zap } from "lucide-react";
+import { GitBranch, Play, RefreshCw, AlertTriangle, CheckCircle2, Loader2, XCircle, Cpu } from "lucide-react";
 import { api, PipelineStatus, StageStatus } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
+import { useEventStore } from "@/lib/stores/useEventStore";
 
 const STAGE_DISPLAY: Record<string, string> = {
   planner: "📋 Planner",
@@ -41,6 +42,7 @@ const STATUS_ICON: Record<string, React.ReactNode> = {
 
 export default function WorkflowsPage() {
   const { isTeamLead } = useAuth();
+  const { subscribe } = useEventStore();
   const [projectId, setProjectId] = useState("");
   const [status, setStatus] = useState<PipelineStatus | null>(null);
   const [loading, setLoading] = useState(false);
@@ -48,6 +50,17 @@ export default function WorkflowsPage() {
   const [overriding, setOverriding] = useState(false);
   const [overrideJustification, setOverrideJustification] = useState("");
   const [expandedStage, setExpandedStage] = useState<string | null>(null);
+
+  // Data engine context — populated in real-time from events
+  const [dataEngineCtx, setDataEngineCtx] = useState<{
+    engine?: string;
+    mode?: string;
+    estimated_memory_mb?: number;
+    partition_count?: number;
+    reason?: string;
+    sampling_required?: boolean;
+  } | null>(null);
+  const [memoryWarning, setMemoryWarning] = useState(false);
 
   const loadStatus = async () => {
     if (!projectId) return;
@@ -88,6 +101,51 @@ export default function WorkflowsPage() {
     const interval = setInterval(loadStatus, 3000);
     return () => clearInterval(interval);
   }, [status, projectId]);
+
+  // Subscribe to data engine events for real-time engine context display
+  useEffect(() => {
+    const unsubEngine = subscribe("data_engine.selected", (ev) => {
+      const p = ev.payload as any;
+      if (!projectId || p.project_id === projectId || ev.project_id === projectId) {
+        setDataEngineCtx({
+          engine: p.engine,
+          mode: p.mode,
+          estimated_memory_mb: p.estimated_memory_mb,
+          partition_count: p.partition_count,
+          reason: p.reason,
+          sampling_required: p.sampling_required,
+        });
+      }
+    });
+    const unsubMemWarn = subscribe("data_engine.memory_warning", (ev) => {
+      if (!projectId || ev.project_id === projectId) {
+        setMemoryWarning(true);
+      }
+    });
+    const unsubSwitch = subscribe("data_engine.switched", (ev) => {
+      const p = ev.payload as any;
+      if (!projectId || ev.project_id === projectId) {
+        setDataEngineCtx((prev) => ({
+          ...prev,
+          engine: p.engine,
+          mode: p.mode,
+          reason: p.reason,
+        }));
+      }
+    });
+    return () => { unsubEngine(); unsubMemWarn(); unsubSwitch(); };
+  }, [subscribe, projectId]);
+
+  // Reset engine context when a new pipeline run starts
+  useEffect(() => {
+    const unsub = subscribe("workflow.started", (ev) => {
+      if (!projectId || ev.project_id === projectId) {
+        setDataEngineCtx(null);
+        setMemoryWarning(false);
+      }
+    });
+    return unsub;
+  }, [subscribe, projectId]);
 
   const completed = status?.stages.filter(s => s.status === "done").length ?? 0;
   const total = status?.stages.length ?? 0;
@@ -154,7 +212,51 @@ export default function WorkflowsPage() {
                 style={{ width: `${progress}%`, background: "var(--gradient-accent)" }}
               />
             </div>
+
+            {/* Data Engine Context — populated in real-time after profiling */}
+            {dataEngineCtx?.engine && (
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-500/10 border border-blue-500/20">
+                  <Cpu className="w-3.5 h-3.5 text-blue-400" />
+                  <span className="text-blue-300 font-medium capitalize">
+                    {dataEngineCtx.engine}
+                  </span>
+                  <span className="text-blue-400/60">·</span>
+                  <span className="text-blue-400/80 capitalize">{dataEngineCtx.mode}</span>
+                </div>
+
+                {dataEngineCtx.estimated_memory_mb != null && (
+                  <div className="flex items-center gap-1 px-2 py-1 rounded-md"
+                    style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                    <span className="text-[var(--text-muted)]">Est. memory:</span>
+                    <span className="text-white font-medium">{dataEngineCtx.estimated_memory_mb?.toFixed(0)} MB</span>
+                  </div>
+                )}
+
+                {dataEngineCtx.partition_count != null && (
+                  <div className="flex items-center gap-1 px-2 py-1 rounded-md"
+                    style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                    <span className="text-[var(--text-muted)]">Partitions:</span>
+                    <span className="text-white font-medium">{dataEngineCtx.partition_count}</span>
+                  </div>
+                )}
+
+                {dataEngineCtx.sampling_required && (
+                  <div className="px-2 py-1 rounded-md bg-amber-500/10 border border-amber-500/20">
+                    <span className="text-amber-300">Sampling active</span>
+                  </div>
+                )}
+
+                {memoryWarning && (
+                  <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-red-500/10 border border-red-500/20">
+                    <AlertTriangle className="w-3 h-3 text-red-400" />
+                    <span className="text-red-300">Memory warning</span>
+                  </div>
+                )}
+              </div>
+            )}
           </div>
+
 
           {/* Reviewer override (blocked only) */}
           {status.overall_status === "blocked" && isTeamLead && (

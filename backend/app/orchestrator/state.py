@@ -22,6 +22,12 @@ class MLState(BaseModel):
     execution_plan: List[str] = Field(default_factory=list)
     retrain_from_stage: Optional[str] = None
 
+    # ── Adaptive Data Engine (Phase 3) ─────────────────────────────────────
+    # Serialised DataExecutionContext summary dict — set by executor before
+    # any agent runs.  Agents read engine/mode from here instead of deciding
+    # individually how to load data.
+    data_execution_context: Optional[Dict[str, Any]] = None
+
     # ── Research suggestions (Phase 2) ─────────────────────────────────────
     research_suggestions: List[Dict[str, Any]] = Field(default_factory=list)
 

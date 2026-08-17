@@ -27,6 +27,12 @@ scipy>=1.11.0
 openpyxl>=3.1.0          # Excel (.xlsx) support
 pyarrow>=14.0.0           # Parquet support
 
+# ── Adaptive Data Engine ───────────────────────────────────────────────────
+polars>=1.0.0             # High-performance lazy dataframe engine
+dask[dataframe]>=2024.1.0 # Out-of-core / partitioned processing
+psutil>=5.9.0             # System memory introspection for engine selection
+
+
 # ── Hyperparameter tuning ──────────────────────────────────────────────────
 optuna>=3.5.0
 

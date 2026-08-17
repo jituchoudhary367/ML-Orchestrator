@@ -1,48 +1,79 @@
 @import "tailwindcss";
 
 :root {
-  /* ── Brand palette ───────────────────────────────────────────────── */
-  --bg-base: #080c14;
-  --bg-card: #0d1320;
-  --bg-card-hover: #111929;
-  --bg-surface: #131c2e;
-  --border: #1e2d45;
-  --border-subtle: #16243a;
+  /* ── Brand palette (Skeuomorphic) ───────────────────────────────────────────────── */
+  --bg-base: #E8D8B8;
+  --bg-card: #F1E4C8;
+  --bg-card-hover: #F8EFE0;
+  --bg-surface: #E8D8B8;
+  --border: #D2B98D;
+  --border-subtle: #DCD0B6;
 
   /* ── Phase 2 aliases (used by Sidebar/Header/pages) ─────────────── */
-  --bg-primary: #080c14;
-  --surface: #0d1320;
-  --text-muted: #4b5563;
+  --bg-primary: #E8D8B8;
+  --surface: #F1E4C8;
+  --text-muted: #5A402B;
 
   /* ── Accent colours ──────────────────────────────────────────────── */
-  --accent-primary: #3b82f6;       /* blue-500 */
-  --accent-primary-glow: rgba(59, 130, 246, 0.25);
-  --accent-green: #22c55e;
-  --accent-green-glow: rgba(34, 197, 94, 0.2);
-  --accent-amber: #f59e0b;
-  --accent-red: #ef4444;
-  --accent-purple: #a855f7;
+  --accent-primary: #A88655;       
+  --accent-primary-glow: rgba(168, 134, 85, 0.4);
+  --accent-green: #4a5d23;
+  --accent-green-glow: rgba(74, 93, 35, 0.3);
+  --accent-amber: #b87a2a;
+  --accent-red: #8b3a3a;
+  --accent-purple: #B89568;
 
   /* ── Text ────────────────────────────────────────────────────────── */
-  --text-primary: #f1f5f9;
-  --text-secondary: #94a3b8;
+  --text-primary: #3A2A1D;
+  --text-secondary: #5A402B;
 
   /* ── Status colours ──────────────────────────────────────────────── */
-  --status-pending: #4b5563;
-  --status-running: #3b82f6;
-  --status-done: #22c55e;
-  --status-failed: #ef4444;
+  --status-pending: #5A402B;
+  --status-running: #A88655;
+  --status-done: #4a5d23;
+  --status-failed: #8b3a3a;
 
   /* ── Gradients ───────────────────────────────────────────────────── */
-  --gradient-hero: linear-gradient(135deg, #0d1320 0%, #0a1628 50%, #080c14 100%);
-  --gradient-accent: linear-gradient(135deg, #1d4ed8, #7c3aed);
-  --gradient-card: linear-gradient(135deg, #0d1320, #111929);
+  --gradient-hero: linear-gradient(135deg, #F1E4C8 0%, #E8D8B8 100%);
+  --gradient-accent: linear-gradient(135deg, #5A402B, #3A2A1D);
+  --gradient-card: linear-gradient(135deg, #F8EFE0, #F1E4C8);
 }
 
 @theme inline {
   --color-background: var(--bg-base);
   --color-foreground: var(--text-primary);
   --font-sans: var(--font-inter), system-ui, sans-serif;
+  
+  /* OVERRIDES: Flip dark mode classes to skeuomorphic colors */
+  --color-white: #3A2A1D;       /* White text becomes Dark Brown */
+  --color-black: #F4EBDD;       /* Black becomes Off-White */
+  
+  /* Blues -> Muted Gold / Leather */
+  --color-blue-400: #A88655;
+  --color-blue-500: #886a3e;
+  --color-blue-900: #D2B98D;
+  
+  /* Purples -> Tan / Warm Beige */
+  --color-purple-400: #B89568;
+  --color-purple-500: #9e7f56;
+  --color-purple-800: #5A402B;
+  --color-purple-900: #D2B98D;
+  
+  /* Grays -> Warm Browns / Beiges */
+  --color-gray-400: #5A402B;
+  --color-gray-500: #8a6c4c;
+  --color-gray-600: #D2B98D;
+  --color-gray-800: #E8D8B8;
+  --color-gray-900: #F1E4C8;
+  
+  /* Status overrides */
+  --color-green-400: #4a5d23;
+  --color-green-500: #3b4a1c;
+  --color-red-400: #8b3a3a;
+  --color-red-500: #6e2c2c;
+  --color-amber-300: #b87a2a;
+  --color-amber-400: #9e6924;
+  --color-amber-500: #85581e;
 }
 
 /* ── Base ─────────────────────────────────────────────────────────────── */
@@ -51,62 +82,128 @@ body {
   background: var(--bg-base);
   color: var(--text-primary);
   font-family: var(--font-sans);
+  
+  /* Subtle grain/noise over entire body */
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
 }
 
 /* ── Scrollbar ─────────────────────────────────────────────────────────── */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: var(--bg-base); }
-::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { 
+  background: var(--bg-base);
+  box-shadow: inset 1px 0 3px rgba(0,0,0,0.1);
+}
+::-webkit-scrollbar-thumb { 
+  background: var(--border); 
+  border-radius: 4px; 
+  border: 1px solid rgba(255,255,255,0.2);
+}
 ::-webkit-scrollbar-thumb:hover { background: var(--accent-primary); }
 
-/* ── Glass card ───────────────────────────────────────────────────────── */
+/* ── Glass card -> Skeuomorphic Panel ─────────────────────────────────── */
 .glass-card {
-  background: var(--gradient-card);
+  background: var(--bg-card);
   border: 1px solid var(--border);
-  border-radius: 12px;
-  backdrop-filter: blur(12px);
+  border-radius: 4px;
+  /* Physical shadow and bevel */
+  box-shadow: 
+    0 4px 6px rgba(36, 26, 19, 0.05),
+    0 1px 3px rgba(36, 26, 19, 0.1),
+    inset 0 1px 1px rgba(255, 255, 255, 0.4),
+    inset 1px 0 1px rgba(255, 255, 255, 0.2),
+    inset -1px -1px 2px rgba(90, 64, 43, 0.05);
+  backdrop-filter: none;
+  
+  /* Subtle texture */
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.02'/%3E%3C/svg%3E");
 }
 
-/* ── Glow effects ────────────────────────────────────────────────────── */
-.glow-blue { box-shadow: 0 0 20px var(--accent-primary-glow); }
-.glow-green { box-shadow: 0 0 20px var(--accent-green-glow); }
+.glass-card:hover {
+  border-color: #B89568;
+}
 
-/* ── Status badge colours ─────────────────────────────────────────────── */
-.badge-pending  { background: rgba(75,85,99,0.2);  color: #9ca3af; border-color: #374151; }
-.badge-running  { background: rgba(59,130,246,0.15); color: #60a5fa; border-color: #1d4ed8; }
-.badge-done     { background: rgba(34,197,94,0.15);  color: #4ade80; border-color: #16a34a; }
-.badge-failed   { background: rgba(239,68,68,0.15);  color: #f87171; border-color: #dc2626; }
-.badge-retraining { background: rgba(168,85,247,0.15); color: #c084fc; border-color: #9333ea; }
+/* ── Glow effects -> Bevels ───────────────────────────────────────────── */
+.glow-blue { 
+  box-shadow: inset 0 0 10px rgba(168, 134, 85, 0.2), 0 2px 5px rgba(0,0,0,0.1); 
+}
+.glow-green { 
+  box-shadow: inset 0 0 10px rgba(74, 93, 35, 0.2), 0 2px 5px rgba(0,0,0,0.1); 
+}
+
+/* ── Status badge colours -> Stamped Labels ───────────────────────────── */
+[class*="badge-"] {
+  box-shadow: inset 0 1px 2px rgba(0,0,0,0.1), 0 1px 0 rgba(255,255,255,0.4);
+  border-radius: 3px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-size: 0.7rem !important;
+}
+
+.badge-pending  { background: #DCD0B6; color: #5A402B; border-color: #D2B98D; }
+.badge-running  { background: #F1E4C8; color: #886a3e; border-color: #A88655; }
+.badge-done     { background: #E2E8DA; color: #3b4a1c; border-color: #4a5d23; }
+.badge-failed   { background: #F0D5D5; color: #6e2c2c; border-color: #8b3a3a; }
+.badge-retraining { background: #EAE0D1; color: #9e7f56; border-color: #B89568; }
 
 /* ── Pulse animation for running state ────────────────────────────────── */
 @keyframes pulse-dot {
   0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.5; transform: scale(0.8); }
+  50% { opacity: 0.7; transform: scale(0.9); }
 }
 .pulse-dot { animation: pulse-dot 1.5s ease-in-out infinite; }
 
-/* ── Gradient text ────────────────────────────────────────────────────── */
+/* ── Gradient text -> Engraved text ───────────────────────────────────── */
 .gradient-text {
-  background: var(--gradient-accent);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  background: none;
+  -webkit-text-fill-color: var(--text-primary);
+  color: var(--text-primary);
+  text-shadow: 0 1px 0 rgba(255,255,255,0.4);
 }
 
 /* ── Slide-in animation ────────────────────────────────────────────────── */
 @keyframes slide-up {
-  from { opacity: 0; transform: translateY(16px); }
+  from { opacity: 0; transform: translateY(8px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-.slide-up { animation: slide-up 0.4s ease-out forwards; }
+.slide-up { animation: slide-up 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
 
 /* ── Pipeline stage connector line ────────────────────────────────────── */
 .stage-connector {
-  width: 2px;
+  width: 4px;
   min-height: 24px;
-  background: var(--border);
+  background: #D2B98D;
   margin: 0 auto;
   transition: background 0.3s;
+  box-shadow: inset 1px 0 2px rgba(0,0,0,0.1), inset -1px 0 1px rgba(255,255,255,0.4);
+  border-radius: 2px;
 }
 .stage-connector.done { background: var(--accent-green); }
 .stage-connector.running { background: var(--accent-primary); }
+
+/* ── Physical overrides ─────────────────────────────────── */
+.rounded-xl, .rounded-2xl {
+  border-radius: 6px !important;
+}
+.rounded-lg {
+  border-radius: 4px !important;
+}
+
+/* Make inputs look recessed */
+input, textarea, select {
+  background: #E8D8B8 !important;
+  border: 1px solid #D2B98D !important;
+  box-shadow: inset 0 2px 4px rgba(58, 42, 29, 0.08), 0 1px 0 rgba(255, 255, 255, 0.3) !important;
+  color: #3A2A1D !important;
+  border-radius: 3px !important;
+}
+
+input:focus, textarea:focus, select:focus {
+  border-color: #A88655 !important;
+  outline: none !important;
+  box-shadow: inset 0 2px 4px rgba(58, 42, 29, 0.1), 0 0 0 2px rgba(168, 134, 85, 0.2) !important;
+}
+
+button:active:not([disabled]) {
+  transform: translateY(1px);
+}

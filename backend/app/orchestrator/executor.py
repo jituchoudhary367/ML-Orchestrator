@@ -31,6 +31,9 @@ from app.middleware.metrics import (
     pipeline_stages_completed,
     pipeline_stage_duration_seconds,
 )
+from app.data.profiler import DatasetProfiler
+from app.data.factory import DataEngineFactory
+from app.data.memory import log_memory_summary
 
 logger = logging.getLogger(__name__)
 
@@ -97,6 +100,103 @@ class PipelineExecutor:
             ),
         )
         self.db.commit()
+
+        # ── Phase 3: Profile dataset + select execution engine ────────────────
+        try:
+            emit_event(
+                self.db,
+                DomainEvent.create(
+                    event_type=EventType.DATA_PROFILING_STARTED,
+                    entity_id=project_id,
+                    project_id=project_id,
+                    correlation_id=self._correlation_id,
+                    payload={"dataset_id": dataset.id, "file_path": dataset.file_path},
+                ),
+            )
+            self.db.commit()
+
+            profile = DatasetProfiler.profile(dataset.file_path)
+            mem_summary = log_memory_summary(profile.estimated_working_memory_mb)
+
+            emit_event(
+                self.db,
+                DomainEvent.create(
+                    event_type=EventType.DATA_PROFILING_COMPLETED,
+                    entity_id=project_id,
+                    project_id=project_id,
+                    correlation_id=self._correlation_id,
+                    payload={
+                        "dataset_id": dataset.id,
+                        "file_format": profile.file_format,
+                        "estimated_rows": profile.estimated_rows,
+                        "column_count": profile.column_count,
+                        "file_size_mb": round(profile.file_size_mb, 1),
+                        "estimated_memory_mb": round(profile.estimated_memory_mb, 1),
+                        "profiling_method": profile.profiling_method,
+                        **mem_summary,
+                    },
+                ),
+            )
+            self.db.commit()
+
+            exec_plan, _engine = DataEngineFactory.plan_and_build(profile)
+            state.data_execution_context = exec_plan.to_dict()
+
+            emit_event(
+                self.db,
+                DomainEvent.create(
+                    event_type=EventType.DATA_ENGINE_SELECTED,
+                    entity_id=project_id,
+                    project_id=project_id,
+                    correlation_id=self._correlation_id,
+                    payload=exec_plan.to_dict(),
+                ),
+            )
+            self.db.commit()
+
+            logger.info(
+                f"[Executor] Engine selected: {exec_plan.engine.value} | "
+                f"{exec_plan.reason}"
+            )
+
+            # Warn if memory is tight
+            if not mem_summary["fits_in_memory"]:
+                emit_event(
+                    self.db,
+                    DomainEvent.create(
+                        event_type=EventType.MEMORY_WARNING,
+                        entity_id=project_id,
+                        project_id=project_id,
+                        correlation_id=self._correlation_id,
+                        payload=mem_summary,
+                    ),
+                )
+                self.db.commit()
+
+        except MemoryError as me:
+            # Dataset is too large and no safe fallback is available
+            self.project_service.update_status(project_id, "failed", error=str(me))
+            pipelines_active.dec()
+            emit_event(
+                self.db,
+                DomainEvent.create(
+                    event_type=EventType.MEMORY_LIMIT_DETECTED,
+                    entity_id=project_id,
+                    project_id=project_id,
+                    correlation_id=self._correlation_id,
+                    payload={"error": str(me)},
+                ),
+            )
+            self.db.commit()
+            raise
+        except Exception as profile_err:
+            # Non-fatal: log and continue without engine context
+            logger.warning(
+                f"[Executor] Dataset profiling failed (non-fatal): {profile_err}. "
+                "Pipeline will continue with Pandas fallback."
+            )
+            state.data_execution_context = {"engine": "pandas", "mode": "eager",
+                                             "reason": "profiling_failed"}
 
         stages = self._get_stages(retrain_from_stage)
 

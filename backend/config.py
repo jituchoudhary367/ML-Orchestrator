@@ -89,6 +89,31 @@ class Settings(BaseSettings):
     PROMETHEUS_ENABLED: bool = False
     KNOWLEDGE_BASE_ENABLED: bool = True
 
+    # ── Adaptive Data Engine ───────────────────────────────────────────────
+    # Maximum fraction of available RAM the engine may safely use (0.0–1.0).
+    # Default 0.80 leaves headroom for the OS and other processes.
+    DATA_ENGINE_MEMORY_THRESHOLD: float = 0.80
+
+    # Datasets whose estimated in-memory size exceeds this MB threshold will
+    # be processed with Dask instead of Polars.  Default: 2 GB.
+    DATA_ENGINE_DASK_MIN_MB: float = 2048.0
+
+    # Rows sampled during lightweight profiling.  Increasing this improves
+    # cardinality/null estimates but also increases profile time.
+    DATA_ENGINE_SAMPLE_ROWS: int = 10_000
+
+    # Target partition size for Dask dataframes (MB).
+    DATA_ENGINE_DASK_PARTITION_MB: float = 128.0
+
+    # Overhead multiplier applied to raw memory estimate to account for
+    # intermediate copies during transformations (e.g. encoding, scaling).
+    DATA_ENGINE_OVERHEAD_FACTOR: float = 2.5
+
+    # When True, allow the engine to downsample the dataset to
+    # DATA_ENGINE_SAMPLE_ROWS before passing to agents (for very large files
+    # where Dask is also impractical in the current environment).
+    DATA_ENGINE_ALLOW_SAMPLING: bool = True
+
     # ── Real-Time Event Infrastructure ────────────────────────────────────
     OUTBOX_POLL_INTERVAL: float = 0.5    # seconds between outbox polls
     EVENT_STREAM_MAX_LEN: int = 50_000  # max Redis Stream length (approximate)

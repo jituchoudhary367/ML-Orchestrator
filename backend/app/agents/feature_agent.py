@@ -20,6 +20,28 @@ from app.ml.analysis.schema_detector import SchemaDetector
 logger = logging.getLogger(__name__)
 
 
+def _load_for_features(state: MLState) -> pd.DataFrame:
+    """
+    Load the cleaned dataset for feature engineering.
+    Uses Polars for performance when available; falls back to Pandas.
+    The cleaned dataset is already sized correctly, so Dask is rarely needed here.
+    """
+    ctx = state.data_execution_context or {}
+    engine_name = ctx.get("engine", "pandas")
+    path = state.cleaned_dataset_path or state.feature_set_path
+    est_mb = ctx.get("estimated_memory_mb", 0)
+
+    if engine_name == "polars":
+        try:
+            from app.data.engine import PolarsEngine
+            return PolarsEngine().to_pandas(PolarsEngine().read_lazy(path), estimated_mb=est_mb)
+        except Exception as e:
+            logger.warning(f"[FeatureAgent] Polars load failed ({e}), falling back to pandas.")
+
+    # Always safe to use pandas for the cleaned (already processed) file
+    return pd.read_csv(path)
+
+
 class FeatureAgent:
     name = "feature_engineer"
 
@@ -29,8 +51,11 @@ class FeatureAgent:
         if not state.cleaned_dataset_path:
             raise ValueError("No cleaned dataset path. Run CleaningAgent first.")
 
-        df = pd.read_csv(state.cleaned_dataset_path)
+        ctx = state.data_execution_context or {}
+        df = _load_for_features(state)
+        logger.info(f"Loaded cleaned dataset for features: {df.shape} (engine={ctx.get('engine', 'pandas')})")
         target_col = state.target_column
+
         all_new_features = []
 
         # Re-detect schema on cleaned data
