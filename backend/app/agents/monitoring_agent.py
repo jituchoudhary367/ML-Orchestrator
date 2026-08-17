@@ -9,9 +9,7 @@ Monitoring Agent (Stage 10)
 MVP: production data is simulated by sampling from test set with small perturbations.
 Production TODO: wire to real prediction log ingestion endpoint.
 """
-import json
 import logging
-import random
 from pathlib import Path
 from typing import Optional
 
@@ -42,7 +40,6 @@ class MonitoringAgent:
 
         df_train = pd.read_csv(feature_path)
         target_col = state.target_column
-        problem_type = state.problem_type or "classification"
 
         feature_cols = [c for c in df_train.columns if c != target_col]
 

@@ -9,7 +9,6 @@ from app.database.models.project import Project
 from app.schemas.experiment import (
     LeaderboardResponse,
     LeaderboardEntry,
-    ModelResponse,
     DeployResponse,
 )
 

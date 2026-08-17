@@ -2,9 +2,7 @@
 Cloud Deployer — AWS ECS/Fargate deployment with rollback support.
 Falls back gracefully if AWS credentials are not configured.
 """
-import json
 import logging
-import os
 import subprocess
 from pathlib import Path
 from typing import Optional
@@ -119,7 +117,7 @@ class AWSDeployer:
             # Get ECR login token
             ecr = boto3.client("ecr", region_name=settings.AWS_REGION)
             token = ecr.get_authorization_token()
-            registry = token["authorizationData"][0]["proxyEndpoint"]
+            token["authorizationData"][0]["proxyEndpoint"]
 
             logger.info(f"Building Docker image: {image_uri}")
             # Docker build (assumes Dockerfile exists in DEPLOYMENTS_DIR)

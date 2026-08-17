@@ -11,12 +11,11 @@ from main import app
 from app.database.session import get_db
 from app.database.base import Base
 from app.services.auth_service import AuthService
-from config import settings
+
+from sqlalchemy.pool import StaticPool
 
 # Use an in-memory SQLite database for tests
 SQLALCHEMY_DATABASE_URL = "sqlite:///:memory:"
-
-from sqlalchemy.pool import StaticPool
 
 engine = create_engine(
     SQLALCHEMY_DATABASE_URL,
@@ -54,10 +53,9 @@ def client(db_session):
 
 @pytest.fixture(scope="function")
 def test_user_token(db_session):
-    from app.services.auth_service import AuthService, create_access_token
+    from app.services.auth_service import create_access_token
     auth_service = AuthService(db_session)
     # Register test user
-    from app.database.models.user import UserRole
     user = auth_service.create_user("test@example.com", "Test User", "testpass")
     
     # Generate token

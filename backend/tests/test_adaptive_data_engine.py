@@ -8,9 +8,6 @@ Tests for:
   • Self-Healing      — new fix IDs
   • Agent integration — engine context consumed correctly
 """
-import csv
-import io
-import os
 import tempfile
 from pathlib import Path
 from unittest.mock import patch
@@ -18,7 +15,7 @@ from unittest.mock import patch
 import pandas as pd
 import pytest
 
-from app.data.models import DataEngine, DatasetProfile, ExecutionMode
+from app.data.models import DataEngine, DatasetProfile
 from app.data.memory import (
     get_available_memory_mb,
     is_safe_to_load,
@@ -375,7 +372,7 @@ class TestSelfHealerDataEngineFixes:
 
     def test_allowed_fix_ids_complete(self):
         """Ensure all fix IDs in ALLOWED_FIX_IDS have implementations."""
-        healer = SelfHealer()
+        SelfHealer()
         expected_ids = {
             "re_impute", "drop_unknown_cols", "reduce_model_complexity",
             "force_utf8", "skip_feature_eng", "reset_dataset_path",

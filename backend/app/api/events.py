@@ -76,7 +76,7 @@ async def _event_generator(
                             data_json = json.dumps(fields)
                             
                             yield f"id: {msg_id}\n"
-                            yield f"event: message\n"
+                            yield "event: message\n"
                             yield f"data: {data_json}\n\n"
                             
                             # Reset heartbeat timer since we sent data

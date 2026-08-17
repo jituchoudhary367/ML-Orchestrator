@@ -4,9 +4,7 @@ safe automated fixes or pauses for user approval.
 """
 import json
 import logging
-import traceback
 from datetime import datetime
-from typing import Optional
 
 from app.orchestrator.state import MLState
 from app.llm.client import llm_client

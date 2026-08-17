@@ -24,7 +24,6 @@ from app.data.engine import DaskEngine, PandasEngine, PolarsEngine
 from app.data.memory import get_available_memory_mb, safe_limit_mb
 from app.data.models import (
     DataEngine,
-    DataExecutionContext,
     DatasetProfile,
     ExecutionMode,
     ExecutionPlan,
@@ -97,7 +96,7 @@ class DataEngineFactory:
                     available_mb=available_mb,
                     limit_mb=limit_mb,
                     profile=profile,
-                    reason=f"User-requested engine override: pandas",
+                    reason="User-requested engine override: pandas",
                     source="override",
                 )
             elif eng_key == "dask" and dask_ver:

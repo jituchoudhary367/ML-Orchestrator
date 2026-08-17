@@ -5,7 +5,6 @@ import json
 import logging
 import os
 from datetime import datetime
-from typing import Optional
 
 from jinja2 import Template
 from sqlalchemy.orm import Session

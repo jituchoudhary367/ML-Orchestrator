@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from app.database.models.user import User, UserRole
+from app.database.models.user import User
 from app.database.models.workflow import AgentTask
 from app.database.models.project import Project
 from app.database.models.user import AuditLog
@@ -75,8 +75,6 @@ def override_reviewer_block(
     db.commit()
 
     # Trigger pipeline resume in background
-    from fastapi import BackgroundTasks
-    from app.services.workflow_service import WorkflowService
     import threading
 
     def resume():

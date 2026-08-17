@@ -6,7 +6,6 @@ Data Cleaning Agent (Stage 4)
 - Scales numeric columns
 - Saves cleaned dataset to disk
 """
-import json
 import logging
 from pathlib import Path
 

@@ -11,7 +11,6 @@ from pathlib import Path
 from typing import Optional
 
 import joblib
-import numpy as np
 from sqlalchemy.orm import Session
 
 from app.orchestrator.state import MLState
@@ -38,7 +37,6 @@ class EvaluationAgent:
 
         # Test data saved by training agent
         from config import settings
-        from pathlib import Path
         test_data_path = Path(settings.MODELS_DIR) / state.project_id / "test_data.joblib"
         test_data = joblib.load(test_data_path)
         X_test = test_data["X_test"]

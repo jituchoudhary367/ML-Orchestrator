@@ -1,7 +1,6 @@
 """AgentTask ORM model — extended with self-heal tracking and reviewer state."""
 import uuid
-from datetime import datetime
-from sqlalchemy import Column, String, DateTime, Text, Integer, ForeignKey
+from sqlalchemy import Column, String, DateTime, Text, ForeignKey
 from sqlalchemy.orm import relationship
 
 from app.database.base import Base

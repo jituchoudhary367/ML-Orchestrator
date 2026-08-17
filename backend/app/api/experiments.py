@@ -8,7 +8,6 @@ from app.services.experiment_service import ExperimentService
 from app.schemas.experiment import (
     LeaderboardResponse,
     ModelResponse,
-    DeployRequest,
     DeployResponse,
 )
 

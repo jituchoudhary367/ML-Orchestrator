@@ -2,10 +2,8 @@
 Auth Service — handles JWT, OAuth, password hashing, API keys, and user CRUD.
 """
 import hashlib
-import json
 import logging
 import secrets
-import uuid
 from datetime import datetime, timedelta
 from typing import Optional
 
@@ -82,7 +80,7 @@ class AuthService:
         key_hash = hashlib.sha256(api_key.encode()).hexdigest()
         return self.db.query(User).filter(
             User.api_key_hash == key_hash,
-            User.is_active == True,
+            User.is_active,
         ).first()
 
     def create_user(

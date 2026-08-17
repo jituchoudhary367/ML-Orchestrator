@@ -1,5 +1,4 @@
 """Notifications API routes."""
-from typing import Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
@@ -22,7 +21,7 @@ def list_notifications(
 ):
     q = db.query(Notification).filter(Notification.user_id == current_user.id)
     if unread_only:
-        q = q.filter(Notification.read == False)
+        q = q.filter(not Notification.read)
     q = q.order_by(Notification.created_at.desc())
     total = q.count()
     items = q.offset(skip).limit(limit).all()
@@ -50,7 +49,7 @@ def unread_count(
 ):
     count = (
         db.query(Notification)
-        .filter(Notification.user_id == current_user.id, Notification.read == False)
+        .filter(Notification.user_id == current_user.id, not Notification.read)
         .count()
     )
     return {"count": count}
@@ -80,7 +79,7 @@ def mark_all_read(
 ):
     db.query(Notification).filter(
         Notification.user_id == current_user.id,
-        Notification.read == False,
+        not Notification.read,
     ).update({"read": True})
     db.commit()
     return {"status": "ok"}

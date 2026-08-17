@@ -15,10 +15,8 @@ Stream key conventions:
 
 Max stream length: 50,000 entries per stream (MAXLEN ~).
 """
-import json
 import logging
-import time
-from typing import Dict, Generator, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import redis
 

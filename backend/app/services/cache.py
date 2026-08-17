@@ -3,7 +3,7 @@ import json
 import logging
 import redis
 from functools import wraps
-from typing import Any, Callable
+from typing import Callable
 
 from config import settings
 
