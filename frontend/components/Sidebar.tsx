@@ -31,25 +31,19 @@ function NavGroup({ items }: { items: typeof NAV_PRIMARY }) {
   const pathname = usePathname();
   return (
     <>
-      {items.map(({ label, href, icon: Icon }) => {
+      {items.map(({ label, href }) => {
         const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
         return (
           <Link
             key={href}
             href={href}
             className={cn(
-              "group flex items-center gap-3 px-3 py-1.5 rounded-md text-sm transition-all duration-150 border-l-2",
+              "group flex items-center px-3 py-1.5 rounded-md text-sm transition-all duration-150 border-l-2",
               active 
                 ? "bg-orange-500/10 border-orange-500 text-white" 
                 : "border-transparent text-white/50 hover:bg-white/5 hover:text-white/80"
             )}
           >
-            <Icon
-              className={cn(
-                "w-4 h-4 shrink-0 transition-colors duration-150",
-                active ? "text-orange-500" : "text-white/40 group-hover:text-white/70"
-              )}
-            />
             <span className="font-medium">{label}</span>
           </Link>
         );
