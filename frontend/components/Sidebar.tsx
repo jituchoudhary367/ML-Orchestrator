@@ -38,7 +38,7 @@ function NavGroup({ items }: { items: typeof NAV_PRIMARY }) {
             key={href}
             href={href}
             className={cn(
-              "group flex items-center gap-3 px-3 py-2 rounded-md text-sm transition-all duration-150 border-l-2",
+              "group flex items-center gap-3 px-3 py-1.5 rounded-md text-sm transition-all duration-150 border-l-2",
               active 
                 ? "bg-orange-500/10 border-orange-500 text-white" 
                 : "border-transparent text-white/50 hover:bg-white/5 hover:text-white/80"
@@ -62,7 +62,7 @@ export function Sidebar() {
   return (
     <aside className="w-64 shrink-0 flex flex-col bg-[#0A0A0A] border-r border-white/10 min-h-screen">
       {/* Brand */}
-      <div className="px-6 py-5 flex items-center gap-3 border-b border-white/10 shrink-0">
+      <div className="px-6 py-4 flex items-center gap-3 border-b border-white/10 shrink-0">
         {/* Mark */}
         <div className="w-8 h-8 flex items-center justify-center shrink-0 overflow-hidden">
           <img src="/logo.png" alt="Logo" className="w-full h-full object-contain" />
@@ -78,16 +78,16 @@ export function Sidebar() {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-3 py-4 overflow-y-auto space-y-1">
-        <div className="px-3 pb-2 text-[0.65rem] font-mono uppercase tracking-widest text-white/30">Workspace</div>
+      <nav className="flex-1 px-3 py-4 overflow-y-auto space-y-0.5">
+        <div className="px-3 pb-1 text-[0.65rem] font-mono uppercase tracking-widest text-white/30">Workspace</div>
         <NavGroup items={NAV_PRIMARY} />
 
-        <div className="my-4 border-t border-white/5 mx-2" />
-        <div className="px-3 pb-2 text-[0.65rem] font-mono uppercase tracking-widest text-white/30">Lifecycle</div>
+        <div className="my-2 border-t border-white/5 mx-2" />
+        <div className="px-3 pb-1 text-[0.65rem] font-mono uppercase tracking-widest text-white/30">Lifecycle</div>
         <NavGroup items={NAV_MODELS} />
 
-        <div className="my-4 border-t border-white/5 mx-2" />
-        <div className="px-3 pb-2 text-[0.65rem] font-mono uppercase tracking-widest text-white/30">System</div>
+        <div className="my-2 border-t border-white/5 mx-2" />
+        <div className="px-3 pb-1 text-[0.65rem] font-mono uppercase tracking-widest text-white/30">System</div>
         <NavGroup items={NAV_SYSTEM} />
       </nav>
 
