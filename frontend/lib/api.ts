@@ -186,6 +186,15 @@ export const api = {
 
   listTeams: () => request<{ id: string; name: string; description: string }[]>("/auth/teams"),
 
+  // ── BYOK Settings ──
+  getLLMSettings: () => request<Record<string, unknown>>("/auth/me/llm-settings"),
+
+  updateLLMSettings: (llm_provider: string, llm_api_key?: string) =>
+    request<Record<string, unknown>>("/auth/me/llm-settings", {
+      method: "PUT",
+      body: JSON.stringify({ llm_provider, llm_api_key }),
+    }),
+
   // ── Projects ─────────────────────────────────────────────────────────────
   createProject: (name: string, objective: string) =>
     request<Project>("/projects", { method: "POST", body: JSON.stringify({ name, objective }) }),

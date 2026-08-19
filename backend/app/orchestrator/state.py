@@ -11,6 +11,7 @@ class MLState(BaseModel):
 
     # ── Project identifiers ────────────────────────────────────────────────
     project_id: str
+    user_id: str | None = None
     dataset_id: str | None = None
     dataset_path: str
     objective: str

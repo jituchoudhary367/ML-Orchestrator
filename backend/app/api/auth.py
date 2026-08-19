@@ -165,6 +165,41 @@ def generate_api_key(
     }
 
 
+# ── BYOK LLM Settings ──────────────────────────────────────────────────────
+
+@router.get("/me/llm-settings")
+def get_llm_settings(current_user: User = Depends(get_current_user)):
+    has_key = bool(current_user.encrypted_llm_api_key)
+    return {
+        "llm_provider": current_user.llm_provider,
+        "has_key": has_key,
+    }
+
+
+class UpdateLLMSettingsRequest(BaseModel):
+    llm_provider: str
+    llm_api_key: str | None = None
+
+
+@router.put("/me/llm-settings")
+def update_llm_settings(
+    req: UpdateLLMSettingsRequest,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    from app.services.security import encrypt_api_key
+    
+    current_user.llm_provider = req.llm_provider
+    if req.llm_api_key:
+        if req.llm_provider == "ollama":
+            current_user.encrypted_llm_api_key = encrypt_api_key("ollama")
+        else:
+            current_user.encrypted_llm_api_key = encrypt_api_key(req.llm_api_key)
+            
+    db.commit()
+    return {"status": "ok", "message": "LLM Settings updated successfully"}
+
+
 # ── User management (admin only) ───────────────────────────────────────────
 
 @router.get("/users")

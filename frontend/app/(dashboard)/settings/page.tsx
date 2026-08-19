@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { User, Key, Bell, Shield, Copy, Check, Loader2, Users } from "lucide-react";
+import { User, Key, Bell, Shield, Copy, Check, Loader2, Users, Brain } from "lucide-react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import React from "react";
 
-type Tab = "profile" | "team" | "api" | "notifications";
+type Tab = "profile" | "team" | "api" | "llm" | "notifications";
 
 export default function SettingsPage() {
   const { user, isAdmin, isTeamLead } = useAuth();
@@ -14,9 +14,19 @@ export default function SettingsPage() {
   const [name, setName] = useState(user?.name ?? "");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  
+  // API Key tab state
   const [apiKey, setApiKey] = useState<string | null>(null);
   const [generatingKey, setGeneratingKey] = useState(false);
   const [copied, setCopied] = useState(false);
+  
+  // LLM Settings tab state
+  const [llmProvider, setLlmProvider] = useState("groq");
+  const [llmApiKey, setLlmApiKey] = useState("");
+  const [hasLlmKey, setHasLlmKey] = useState(false);
+  const [llmSaving, setLlmSaving] = useState(false);
+  const [llmMessage, setLlmMessage] = useState<{type: "success" | "error", text: string} | null>(null);
+
   const [teamMembers, setTeamMembers] = useState<{id: string; name: string; email: string; role: string}[]>([]);
   const [notifPrefs, setNotifPrefs] = useState({ in_app: true, email: false, slack: false });
   const [slackWebhook, setSlackWebhook] = useState("");
@@ -25,6 +35,11 @@ export default function SettingsPage() {
     if (isAdmin || isTeamLead) {
       api.listUsers().then(users => setTeamMembers(users as typeof teamMembers)).catch(() => {});
     }
+    // Load LLM settings
+    api.getLLMSettings().then(data => {
+      if (data.llm_provider) setLlmProvider(data.llm_provider as string);
+      setHasLlmKey(!!data.has_key);
+    }).catch(console.error);
   }, [isAdmin, isTeamLead]);
 
   const saveProfile = async () => {
@@ -34,6 +49,24 @@ export default function SettingsPage() {
       setSaved(true); setTimeout(() => setSaved(false), 2000);
     } catch (e) { alert(String(e)); }
     finally { setSaving(false); }
+  };
+
+  const saveLlmSettings = async () => {
+    setLlmSaving(true);
+    setLlmMessage(null);
+    try {
+      if (llmProvider !== "ollama" && !llmApiKey && !hasLlmKey) {
+        throw new Error("API Key is required for cloud providers.");
+      }
+      await api.updateLLMSettings(llmProvider, llmApiKey || undefined);
+      setHasLlmKey(true);
+      setLlmApiKey("");
+      setLlmMessage({ type: "success", text: "LLM Settings updated successfully!" });
+    } catch (e: any) {
+      setLlmMessage({ type: "error", text: e.message || "Failed to update LLM Settings" });
+    } finally {
+      setLlmSaving(false);
+    }
   };
 
   const generateKey = async () => {
@@ -51,6 +84,7 @@ export default function SettingsPage() {
     { id: "profile",       label: "Profile",       icon: <User className="w-3.5 h-3.5" /> },
     { id: "team",          label: "Team",           icon: <Users className="w-3.5 h-3.5" /> },
     { id: "api",           label: "API Keys",       icon: <Key className="w-3.5 h-3.5" /> },
+    { id: "llm",           label: "AI Models",      icon: <Brain className="w-3.5 h-3.5" /> },
     { id: "notifications", label: "Notifications",  icon: <Bell className="w-3.5 h-3.5" /> },
   ];
 
@@ -200,6 +234,82 @@ export default function SettingsPage() {
                   Generate New API Key
                 </button>
               )}
+            </div>
+          )}
+
+          {/* LLM / AI Models */}
+          {tab === "llm" && (
+            <div className="rounded border p-5 space-y-5" style={{ background: "var(--bg-surface)", borderColor: "var(--border)" }}>
+              <div>
+                <h2 className="text-sm font-semibold" style={{ color: "var(--text-primary)" }}>AI Provider Settings</h2>
+                <p className="text-xs mt-1" style={{ color: "var(--text-muted)" }}>
+                  Configure your "Bring Your Own Key" (BYOK) settings to power the ML pipeline.
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <label className="block text-xs" style={{ color: "var(--text-muted)" }}>Provider</label>
+                <div className="grid grid-cols-3 gap-3">
+                  {["groq", "openai", "ollama"].map((p) => (
+                    <button
+                      key={p}
+                      type="button"
+                      onClick={() => setLlmProvider(p)}
+                      className="py-2.5 px-3 rounded text-xs font-medium border transition-colors duration-150"
+                      style={{
+                        borderColor: llmProvider === p ? "var(--accent)" : "var(--border)",
+                        background: llmProvider === p ? "var(--accent-dim)" : "var(--bg-input)",
+                        color: llmProvider === p ? "var(--accent)" : "var(--text-muted)",
+                      }}
+                    >
+                      {p === "groq" ? "Groq (Llama)" : p === "openai" ? "OpenAI (GPT)" : "Ollama (Local)"}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {llmProvider !== "ollama" && (
+                <div>
+                  <label className="flex items-center justify-between block text-xs mb-1.5">
+                    <span style={{ color: "var(--text-muted)" }}>API Key</span>
+                    {hasLlmKey && <span className="flex items-center gap-1" style={{ color: "var(--status-done)" }}><Check className="w-3 h-3" /> Configured</span>}
+                  </label>
+                  <input
+                    type="password"
+                    value={llmApiKey}
+                    onChange={(e) => setLlmApiKey(e.target.value)}
+                    placeholder={hasLlmKey ? "Enter new key to overwrite existing..." : "sk-..."}
+                    className="w-full px-3 py-2 rounded text-sm outline-none"
+                    style={{ background: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text-primary)" }}
+                  />
+                  <p className="text-[0.65rem] mt-1.5" style={{ color: "var(--text-faint)" }}>
+                    Your key is securely encrypted at rest. It is never shared.
+                  </p>
+                </div>
+              )}
+
+              {llmMessage && (
+                <div
+                  className="p-3 rounded border text-xs"
+                  style={{
+                    borderColor: llmMessage.type === "success" ? "rgba(16,185,129,0.2)" : "rgba(239,68,68,0.2)",
+                    background: llmMessage.type === "success" ? "rgba(16,185,129,0.05)" : "rgba(239,68,68,0.05)",
+                    color: llmMessage.type === "success" ? "var(--status-done)" : "var(--status-blocked)",
+                  }}
+                >
+                  {llmMessage.text}
+                </div>
+              )}
+
+              <button
+                onClick={saveLlmSettings}
+                disabled={llmSaving || (llmProvider !== "ollama" && !hasLlmKey && !llmApiKey)}
+                className="flex items-center gap-2 px-4 py-2 rounded text-xs font-semibold transition-all disabled:opacity-50 hover:opacity-90"
+                style={{ background: "var(--accent)", color: "#0e0e0f" }}
+              >
+                {llmSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Brain className="w-3.5 h-3.5" />}
+                Save Configuration
+              </button>
             </div>
           )}
 

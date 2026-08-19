@@ -6,7 +6,7 @@ import json
 import logging
 from datetime import datetime
 
-from app.llm.client import llm_client
+from app.llm.client import get_llm_client
 from app.orchestrator.state import MLState
 
 logger = logging.getLogger(__name__)
@@ -105,6 +105,7 @@ class SelfHealer:
                 }
 
         # ── LLM-assisted diagnosis ─────────────────────────────────────────
+        llm_client = get_llm_client(state.user_id)
         if llm_client.available:
             try:
                 system = (

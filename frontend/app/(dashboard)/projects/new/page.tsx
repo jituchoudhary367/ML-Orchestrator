@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useCallback } from "react";
+import { useState, useRef, useCallback, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { api } from "@/lib/api";
@@ -31,6 +31,14 @@ export default function NewProjectPage() {
   const [dragging, setDragging] = useState(false);
   const [step, setStep] = useState<"form" | "creating" | "uploading" | "starting">("form");
   const [error, setError] = useState<string | null>(null);
+
+  const [hasLlmKey, setHasLlmKey] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    api.getLLMSettings().then(res => {
+      setHasLlmKey(!!res.has_key);
+    }).catch(console.error);
+  }, []);
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -212,14 +220,30 @@ export default function NewProjectPage() {
             </div>
           )}
 
+          {/* LLM Key Warning */}
+          {hasLlmKey === false && (
+            <div className="flex items-center justify-between p-4 rounded-xl border border-orange-500/30 bg-orange-500/5">
+              <div className="flex items-center gap-3 text-orange-500">
+                <AlertCircle className="w-5 h-5 flex-shrink-0" />
+                <div>
+                  <p className="text-sm font-medium">LLM Configuration Required</p>
+                  <p className="text-xs text-orange-500/70 mt-0.5">You must configure an AI Provider to run the ML Agent.</p>
+                </div>
+              </div>
+              <Link href="/settings" className="px-3 py-1.5 rounded-md text-xs font-medium bg-orange-500/20 hover:bg-orange-500/30 text-orange-500 transition-colors">
+                Settings
+              </Link>
+            </div>
+          )}
+
           {/* Submit */}
           <button
             id="run-ml-agent"
             type="submit"
-            disabled={isLoading}
+            disabled={isLoading || hasLlmKey === false}
             className={`w-full py-6 rounded-xl text-sm font-semibold tracking-wide transition-all ${
-              isLoading 
-                ? "bg-white/5 text-white/40" 
+              isLoading || hasLlmKey === false
+                ? "bg-white/5 text-white/40 cursor-not-allowed" 
                 : "bg-orange-500 hover:bg-orange-600 text-[#0a0a0a] shadow-[0_0_20px_rgba(249,115,22,0.3)]"
             }`}
           >

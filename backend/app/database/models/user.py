@@ -54,6 +54,10 @@ class User(Base):
     # API key (hashed; plain key shown once at creation)
     api_key_hash = Column(String(255), nullable=True)
 
+    # Bring Your Own Key (BYOK) settings
+    llm_provider = Column(String(50), nullable=True, default="groq")
+    encrypted_llm_api_key = Column(Text, nullable=True)
+
     # Notification preferences (JSON stored as text)
     notification_prefs = Column(Text, nullable=True, default='{"in_app": true, "email": false, "slack": false}')
 

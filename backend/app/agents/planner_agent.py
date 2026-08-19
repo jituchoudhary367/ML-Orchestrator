@@ -7,7 +7,7 @@ Planner Agent (Stage 2)
 """
 import logging
 
-from app.llm.client import llm_client
+from app.llm.client import get_llm_client
 from app.llm.prompts.planner import PLANNER_SYSTEM_PROMPT
 from app.orchestrator.state import MLState
 
@@ -53,9 +53,10 @@ class PlannerAgent:
     def run(self, state: MLState) -> MLState:
         logger.info("[PlannerAgent] Analyzing objective and planning pipeline...")
         objective = state.objective
+        llm_client = get_llm_client(state.user_id)
 
         # Try LLM first; fall back to keyword heuristics
-        problem_type = self._detect_with_llm(objective)
+        problem_type = self._detect_with_llm(objective, llm_client)
         if not problem_type:
             problem_type = self._detect_with_keywords(objective)
 
@@ -73,7 +74,7 @@ class PlannerAgent:
         logger.info(f"[PlannerAgent] Problem type: {problem_type} | Plan: {execution_plan}")
         return state
 
-    def _detect_with_llm(self, objective: str) -> str | None:
+    def _detect_with_llm(self, objective: str, llm_client) -> str | None:
         if not llm_client.available:
             return None
         result = llm_client.complete_json(

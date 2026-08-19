@@ -1,38 +1,63 @@
-"""
-LLM client — supports OpenAI-compatible APIs (GPT-4o-mini, Ollama).
-Falls back gracefully when no API key is configured.
-"""
 import json
 import logging
+from sqlalchemy.orm import Session
+from app.database.session import SessionLocal
+from app.database.models.user import User
+from app.services.security import decrypt_api_key
 
 logger = logging.getLogger(__name__)
 
 
 class LLMClient:
-    def __init__(self):
+    def __init__(self, user_id: str | None = None):
         self._client = None
         self._available = False
         self._model = None
-        self._try_init()
+        self._try_init(user_id)
 
-    def _try_init(self):
+    def _try_init(self, user_id: str | None):
         try:
             from openai import OpenAI
-
             from config import settings
 
             api_key = None
             base_url = settings.LLM_BASE_URL
+            self._model = settings.LLM_MODEL
 
-            if base_url and "groq.com" in base_url and settings.GROQ_API_KEY:
-                api_key = settings.GROQ_API_KEY
-            elif base_url and "openrouter.ai" in base_url and settings.OPENROUTER_API_KEY:
-                api_key = settings.OPENROUTER_API_KEY
-            elif base_url and "openai.com" in base_url and settings.OPENAI_API_KEY:
-                api_key = settings.OPENAI_API_KEY
-            elif base_url and "localhost" in base_url:
-                api_key = "ollama"
-            else:
+            # 1. Check user-provided BYOK settings first
+            if user_id:
+                try:
+                    db: Session = SessionLocal()
+                    user = db.query(User).filter(User.id == user_id).first()
+                    if user and user.encrypted_llm_api_key:
+                        decrypted_key = decrypt_api_key(user.encrypted_llm_api_key)
+                        if decrypted_key:
+                            api_key = decrypted_key
+                            # Set appropriate base URL / model based on user's choice
+                            if user.llm_provider == "openai":
+                                base_url = "https://api.openai.com/v1"
+                                self._model = "gpt-4o-mini"
+                            elif user.llm_provider == "groq":
+                                base_url = "https://api.groq.com/openai/v1"
+                            elif user.llm_provider == "ollama":
+                                base_url = "http://localhost:11434/v1"
+                                api_key = "ollama"
+                    db.close()
+                except Exception as e:
+                    logger.error(f"Error fetching user API key: {e}")
+
+            # 2. Fallback to global settings if no user key provided
+            if not api_key:
+                if base_url and "groq.com" in base_url and settings.GROQ_API_KEY:
+                    api_key = settings.GROQ_API_KEY
+                elif base_url and "openrouter.ai" in base_url and settings.OPENROUTER_API_KEY:
+                    api_key = settings.OPENROUTER_API_KEY
+                elif base_url and "openai.com" in base_url and settings.OPENAI_API_KEY:
+                    api_key = settings.OPENAI_API_KEY
+                elif base_url and "localhost" in base_url:
+                    api_key = "ollama"
+
+            if not api_key:
                 logger.info("No LLM API key configured — running in rule-based mode.")
                 return
 
@@ -40,9 +65,8 @@ class LLMClient:
                 api_key=api_key,
                 base_url=base_url,
             )
-            self._model = settings.LLM_MODEL
             self._available = True
-            logger.info(f"LLM client initialized: {self._model} @ {base_url}")
+            logger.info(f"LLM client initialized: {self._model} @ {base_url} (User: {user_id or 'Global'})")
         except Exception as e:
             logger.warning(f"LLM client init failed: {e}. Using rule-based fallbacks.")
 
@@ -102,5 +126,6 @@ class LLMClient:
             return None
 
 
-# Singleton
-llm_client = LLMClient()
+def get_llm_client(user_id: str | None = None) -> LLMClient:
+    """Factory function to get a user-scoped LLM client."""
+    return LLMClient(user_id)

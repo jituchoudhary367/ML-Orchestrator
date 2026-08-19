@@ -32,6 +32,9 @@ class Settings(BaseSettings):
     JWT_ALGORITHM: str = "HS256"
     JWT_EXPIRY_HOURS: int = 24
 
+    # ── Encryption (for LLM API keys) ──────────────────────────────────────
+    ENCRYPTION_KEY: str = "3kR5mR_uM8mO5M3b6P8W0U2t1P7g9K2n" # Fallback key, should be overridden in .env
+
     # ── OAuth ──────────────────────────────────────────────────────────────
     GOOGLE_CLIENT_ID: str = ""
     GOOGLE_CLIENT_SECRET: str = ""
