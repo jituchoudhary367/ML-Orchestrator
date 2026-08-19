@@ -26,7 +26,8 @@ export default function AuthCallbackPage() {
 
     const exchangeCode = async () => {
       try {
-        const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/v1/auth/oauth/${provider}`, {
+        const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+        const response = await fetch(`${baseUrl}/api/v1/auth/oauth/${provider}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ code }),
@@ -38,8 +39,8 @@ export default function AuthCallbackPage() {
         }
 
         const data = await response.json();
-        login(data.access_token, data.user);
-        router.push("/");
+        login(data.access_token, data.user, true);
+        router.push("/dashboard");
       } catch (err: any) {
         setError(err.message || "An error occurred during authentication.");
       }
@@ -50,9 +51,9 @@ export default function AuthCallbackPage() {
 
   if (error) {
     return (
-      <div className="flex flex-col items-center gap-4 text-center">
+      <div className="flex flex-col items-center justify-center h-screen bg-[#0b0c0d] gap-4 text-center p-6">
         <div className="text-red-500 font-medium">{error}</div>
-        <button onClick={() => router.push("/login")} className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-md text-sm transition-colors">
+        <button onClick={() => router.push("/login")} className="px-6 py-2.5 bg-[#f97316] hover:bg-[#ea580c] text-[#0b0c0d] font-semibold rounded-md text-sm transition-colors shadow-lg">
           Back to Login
         </button>
       </div>
@@ -60,9 +61,9 @@ export default function AuthCallbackPage() {
   }
 
   return (
-    <div className="flex flex-col items-center gap-4">
-      <Loader2 className="w-8 h-8 animate-spin text-blue-500" />
-      <p className="text-[var(--text-secondary)] text-sm capitalize">Authenticating with {provider}...</p>
+    <div className="flex flex-col items-center justify-center h-screen bg-[#0b0c0d] gap-4">
+      <Loader2 className="w-8 h-8 animate-spin text-[#f97316]" />
+      <p className="text-gray-400 text-sm font-mono tracking-widest uppercase">Authenticating with {provider}...</p>
     </div>
   );
 }
