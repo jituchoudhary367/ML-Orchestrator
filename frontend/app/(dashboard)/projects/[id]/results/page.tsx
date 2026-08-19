@@ -12,10 +12,12 @@ import { formatScore } from "@/lib/utils";
 
 function MetricCard({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
-    <div className="glass-card p-5 text-center">
-      <div className="text-3xl font-bold gradient-text mb-1">{value}</div>
-      <div className="text-sm font-semibold text-white">{label}</div>
-      {sub && <div className="text-xs text-[var(--text-secondary)] mt-0.5">{sub}</div>}
+    <div className="flex flex-col p-5 rounded-md bg-[#0e0e0f] border border-white/10 hover:border-orange-500/30 transition-all text-center group">
+      <div className="text-3xl font-bold text-white group-hover:text-orange-500 transition-colors mb-1">
+        {value}
+      </div>
+      <div className="text-xs font-semibold text-white/70 uppercase tracking-widest">{label}</div>
+      {sub && <div className="text-[10px] text-white/40 font-mono mt-1">{sub}</div>}
     </div>
   );
 }
@@ -113,7 +115,7 @@ export default function ResultsPage() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-6 py-8 space-y-6 w-full">
+      <main className="max-w-5xl mx-auto px-6 py-8 space-y-6">
         {error && (
           <div className="flex items-center gap-3 p-4 rounded-xl bg-red-500/10 border border-red-700 text-red-400">
             <AlertTriangle className="w-5 h-5" />

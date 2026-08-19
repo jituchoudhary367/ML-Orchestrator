@@ -29,3 +29,6 @@
 {"asctime": "2026-08-20T00:29:12Z", "levelname": "INFO", "name": "ml_orchestrator", "message": "Starting ML Orchestrator AI..."}
 {"asctime": "2026-08-20T00:29:17Z", "levelname": "INFO", "name": "ml_orchestrator", "message": "Database tables ensured."}
 {"asctime": "2026-08-20T00:29:17Z", "levelname": "INFO", "name": "ml_orchestrator", "message": "Event outbox publisher started."}
+{"asctime": "2026-08-20T01:30:55Z", "levelname": "INFO", "name": "ml_orchestrator", "message": "Starting ML Orchestrator AI..."}
+{"asctime": "2026-08-20T01:30:59Z", "levelname": "INFO", "name": "ml_orchestrator", "message": "Database tables ensured."}
+{"asctime": "2026-08-20T01:30:59Z", "levelname": "INFO", "name": "ml_orchestrator", "message": "Event outbox publisher started."}

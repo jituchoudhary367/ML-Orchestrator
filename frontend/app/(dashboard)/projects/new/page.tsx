@@ -5,24 +5,20 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import {
-  Brain,
   Upload,
-  FileText,
   ChevronLeft,
   Rocket,
   Loader2,
   AlertCircle,
   CheckCircle2,
   X,
-  Sparkles,
 } from "lucide-react";
 
+
 const EXAMPLE_OBJECTIVES = [
-  "Build a customer churn prediction system to identify customers likely to cancel.",
-  "Predict house prices based on property features and location.",
-  "Detect fraudulent transactions in financial data.",
-  "Forecast monthly sales revenue for the next quarter.",
-  "Classify customer sentiment from survey responses.",
+  "Predict customer churn based on usage patterns",
+  "Forecast monthly sales revenue",
+  "Detect fraudulent transactions",
 ];
 
 export default function NewProjectPage() {
@@ -57,19 +53,15 @@ export default function NewProjectPage() {
     if (!file) return setError("Please upload a CSV dataset.");
 
     try {
-      // Step 1: Create project
       setStep("creating");
       const project = await api.createProject(name.trim(), objective.trim());
 
-      // Step 2: Upload dataset
       setStep("uploading");
       await api.uploadDataset(project.id, file);
 
-      // Step 3: Start pipeline
       setStep("starting");
       await api.startPipeline(project.id);
 
-      // Navigate to live dashboard
       router.push(`/projects/${project.id}`);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -81,143 +73,142 @@ export default function NewProjectPage() {
   const stepLabel = {
     creating: "Creating project...",
     uploading: "Uploading dataset...",
-    starting: "Launching ML pipeline...",
+    starting: "Launching pipeline...",
     form: "",
   }[step];
 
   return (
-    <div className="min-h-screen">
+    <div className="flex flex-col h-full">
       {/* Header */}
-      <header className="border-b border-[var(--border)] px-6 py-4 flex items-center gap-4">
-        <Link href="/" className="flex items-center gap-2 text-[var(--text-secondary)] hover:text-white transition-colors">
-          <ChevronLeft className="w-4 h-4" />
-          Back
-        </Link>
-        <div className="flex items-center gap-3">
-          <Brain className="w-5 h-5 text-blue-400" />
-          <span className="font-semibold text-white">New ML Project</span>
-        </div>
-      </header>
-
-      <main className="max-w-3xl mx-auto px-6 py-10">
-        <div className="mb-8 text-center">
-          <div className="inline-flex p-3 rounded-2xl bg-blue-500/10 mb-4">
-            <Sparkles className="w-8 h-8 text-blue-400" />
+      <div className="px-8 py-5 shrink-0 border-b border-white/10 flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <Link href="/projects" className="text-white/50 hover:text-white transition-colors">
+            <ChevronLeft className="w-5 h-5" />
+          </Link>
+          <div>
+            <h1 className="text-xl font-semibold text-white/90">New ML Project</h1>
+            <p className="text-xs mt-0.5 text-white/50">Launch an automated ML pipeline</p>
           </div>
-          <h1 className="text-3xl font-bold text-white mb-2">Launch Your ML Pipeline</h1>
-          <p className="text-[var(--text-secondary)]">
-            Upload a CSV and describe your goal — the AI will handle everything else.
-          </p>
         </div>
+      </div>
 
+      <main className="flex-1 overflow-y-auto px-8 py-8 max-w-3xl w-full mx-auto">
         <form onSubmit={handleSubmit} className="space-y-6">
-          {/* Project name */}
-          <div className="glass-card p-6 space-y-2">
-            <label className="text-sm font-medium text-[var(--text-secondary)]">Project Name</label>
-            <input
-              id="project-name"
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="e.g. Churn Prediction Q3 2025"
-              disabled={isLoading}
-              className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-lg px-4 py-3 text-white placeholder:text-[var(--text-muted)] focus:outline-none focus:border-blue-500 transition-colors"
-            />
-          </div>
-
-          {/* Dataset upload */}
-          <div className="glass-card p-6 space-y-3">
-            <label className="text-sm font-medium text-[var(--text-secondary)]">
-              Dataset <span className="text-xs text-[var(--text-muted)]">(CSV only — MVP)</span>
-            </label>
-
-            {file ? (
-              <div className="flex items-center gap-3 p-4 rounded-lg bg-green-500/10 border border-green-700">
-                <CheckCircle2 className="w-5 h-5 text-green-400 flex-shrink-0" />
-                <div className="flex-1 min-w-0">
-                  <p className="font-medium text-white truncate">{file.name}</p>
-                  <p className="text-sm text-[var(--text-secondary)]">
-                    {(file.size / 1024).toFixed(0)} KB
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setFile(null)}
-                  disabled={isLoading}
-                  className="text-[var(--text-muted)] hover:text-red-400 transition-colors"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            ) : (
-              <div
-                onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
-                onDragLeave={() => setDragging(false)}
-                onDrop={handleDrop}
-                onClick={() => fileRef.current?.click()}
-                className={`border-2 border-dashed rounded-xl p-10 text-center cursor-pointer transition-all
-                  ${dragging
-                    ? "border-blue-400 bg-blue-500/10"
-                    : "border-[var(--border)] hover:border-blue-500 hover:bg-blue-500/5"
-                  }`}
-              >
-                <Upload className="w-8 h-8 text-[var(--text-muted)] mx-auto mb-3" />
-                <p className="text-white font-medium">Drop your CSV here or click to browse</p>
-                <p className="text-sm text-[var(--text-secondary)] mt-1">
-                  Supports CSV files up to 50 MB
-                </p>
+          <div className="bg-[#0e0e0f] border border-white/10 rounded-xl overflow-hidden">
+            <div className="p-6 space-y-6">
+              
+              {/* Project name */}
+              <div className="space-y-2">
+                <label className="text-xs font-semibold text-white/70 uppercase tracking-widest">Project Name</label>
                 <input
-                  ref={fileRef}
-                  type="file"
-                  accept=".csv"
-                  className="hidden"
-                  onChange={(e) => {
-                    const f = e.target.files?.[0];
-                    if (f) { setFile(f); setError(null); }
-                  }}
+                  id="project-name"
+                  type="text"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  placeholder="e.g. Churn Prediction Q3 2025"
+                  disabled={isLoading}
+                  className="w-full bg-[#0e0e0f] border border-white/10 rounded-md px-4 py-2.5 text-sm text-white placeholder:text-white/20 focus:outline-none focus:border-orange-500/50 transition-colors"
                 />
               </div>
-            )}
-          </div>
 
-          {/* Objective */}
-          <div className="glass-card p-6 space-y-3">
-            <label className="text-sm font-medium text-[var(--text-secondary)]">
-              ML Objective <span className="text-xs text-[var(--text-muted)]">(plain English)</span>
-            </label>
-            <textarea
-              id="ml-objective"
-              value={objective}
-              onChange={(e) => setObjective(e.target.value)}
-              disabled={isLoading}
-              rows={4}
-              placeholder="Describe what you want to predict or achieve..."
-              className="w-full bg-[var(--bg-surface)] border border-[var(--border)] rounded-lg px-4 py-3 text-white placeholder:text-[var(--text-muted)] focus:outline-none focus:border-blue-500 transition-colors resize-none"
-            />
-            {/* Example prompts */}
-            <div className="space-y-1">
-              <p className="text-xs text-[var(--text-muted)]">Examples:</p>
-              <div className="flex flex-wrap gap-2">
-                {EXAMPLE_OBJECTIVES.slice(0, 3).map((ex, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => setObjective(ex)}
-                    disabled={isLoading}
-                    className="text-xs px-3 py-1.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border)] text-[var(--text-secondary)] hover:text-white hover:border-blue-500 transition-all text-left"
-                  >
-                    {ex.slice(0, 50)}…
-                  </button>
-                ))}
+              {/* Objective */}
+              <div className="space-y-2">
+                <label className="text-xs font-semibold text-white/70 uppercase tracking-widest flex items-center justify-between">
+                  <span>ML Objective</span>
+                  <span className="text-[10px] text-white/30 font-mono">PLAIN ENGLISH</span>
+                </label>
+                <textarea
+                  id="ml-objective"
+                  value={objective}
+                  onChange={(e) => setObjective(e.target.value)}
+                  disabled={isLoading}
+                  rows={3}
+                  placeholder="Describe what you want to predict or achieve..."
+                  className="w-full bg-[#0e0e0f] border border-white/10 rounded-md px-4 py-2.5 text-sm text-white placeholder:text-white/20 focus:outline-none focus:border-orange-500/50 transition-colors resize-none"
+                />
+                
+                {/* Example prompts */}
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {EXAMPLE_OBJECTIVES.map((ex, i) => (
+                    <button
+                      key={i}
+                      type="button"
+                      onClick={() => setObjective(ex)}
+                      disabled={isLoading}
+                      className="text-[10px] px-2.5 py-1 rounded-md bg-white/[0.02] border border-white/5 text-white/40 hover:text-white/80 hover:bg-white/[0.05] hover:border-white/20 transition-all text-left truncate max-w-[200px]"
+                    >
+                      {ex}
+                    </button>
+                  ))}
+                </div>
               </div>
+
+              {/* Dataset upload */}
+              <div className="space-y-2 pt-2">
+                <label className="text-xs font-semibold text-white/70 uppercase tracking-widest flex items-center justify-between">
+                  <span>Dataset</span>
+                  <span className="text-[10px] text-white/30 font-mono">CSV ONLY</span>
+                </label>
+
+                {file ? (
+                  <div className="flex items-center justify-between p-4 rounded-md bg-emerald-500/5 border border-emerald-500/20">
+                    <div className="flex items-center gap-3">
+                      <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+                      <div>
+                        <p className="text-sm font-medium text-white/90">{file.name}</p>
+                        <p className="text-[10px] text-white/40 font-mono mt-0.5">
+                          {(file.size / 1024).toFixed(0)} KB
+                        </p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setFile(null)}
+                      disabled={isLoading}
+                      className="p-2 text-white/30 hover:text-red-400 hover:bg-red-500/10 rounded-md transition-colors"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                ) : (
+                  <div
+                    onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
+                    onDragLeave={() => setDragging(false)}
+                    onDrop={handleDrop}
+                    onClick={() => fileRef.current?.click()}
+                    className={`border border-dashed rounded-md p-8 text-center cursor-pointer transition-all
+                      ${dragging
+                        ? "border-orange-500 bg-orange-500/10"
+                        : "border-white/10 hover:border-orange-500/50 hover:bg-orange-500/5 bg-[#0e0e0f]"
+                      }`}
+                  >
+                    <Upload className="w-6 h-6 text-white/20 mx-auto mb-3" />
+                    <p className="text-sm text-white/70 font-medium">Click to browse or drop CSV</p>
+                    <p className="text-[10px] font-mono text-white/30 mt-1 uppercase tracking-wider">
+                      Up to 50 MB
+                    </p>
+                    <input
+                      ref={fileRef}
+                      type="file"
+                      accept=".csv"
+                      className="hidden"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0];
+                        if (f) { setFile(f); setError(null); }
+                      }}
+                    />
+                  </div>
+                )}
+              </div>
+
             </div>
           </div>
 
           {/* Error */}
           {error && (
-            <div className="flex items-center gap-3 p-4 rounded-lg bg-red-500/10 border border-red-700 text-red-400">
-              <AlertCircle className="w-5 h-5 flex-shrink-0" />
-              <p className="text-sm">{error}</p>
+            <div className="flex items-center gap-3 p-3 rounded-md bg-red-500/10 border border-red-500/20 text-red-500 text-sm">
+              <AlertCircle className="w-4 h-4 flex-shrink-0" />
+              <p>{error}</p>
             </div>
           )}
 
@@ -226,22 +217,21 @@ export default function NewProjectPage() {
             id="run-ml-agent"
             type="submit"
             disabled={isLoading}
-            className="w-full py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-3 transition-all"
-            style={{
-              background: isLoading ? "var(--bg-surface)" : "var(--gradient-accent)",
-              boxShadow: isLoading ? "none" : "0 0 30px var(--accent-primary-glow)",
-              border: isLoading ? "1px solid var(--border)" : "none",
-            }}
+            className={`w-full py-6 rounded-xl text-sm font-semibold tracking-wide transition-all ${
+              isLoading 
+                ? "bg-white/5 text-white/40" 
+                : "bg-orange-500 hover:bg-orange-600 text-[#0a0a0a] shadow-[0_0_20px_rgba(249,115,22,0.3)]"
+            }`}
           >
             {isLoading ? (
               <>
-                <Loader2 className="w-5 h-5 animate-spin" />
+                <Loader2 className="w-4 h-4 animate-spin mr-2 inline" />
                 {stepLabel}
               </>
             ) : (
               <>
-                <Rocket className="w-5 h-5" />
-                Run ML Agent
+                <Rocket className="w-4 h-4 mr-2 inline" />
+                LAUNCH PIPELINE
               </>
             )}
           </button>
