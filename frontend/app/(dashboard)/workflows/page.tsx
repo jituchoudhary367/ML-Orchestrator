@@ -1,44 +1,53 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { GitBranch, Play, RefreshCw, AlertTriangle, CheckCircle2, Loader2, XCircle, Cpu, Zap } from "lucide-react";
-import { api, PipelineStatus, StageStatus } from "@/lib/api";
+import {
+  GitBranch, Play, RefreshCw, AlertTriangle, CheckCircle2,
+  Loader2, XCircle, Cpu, Zap, Activity
+} from "lucide-react";
+import { api, PipelineStatus } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEventStore } from "@/lib/stores/useEventStore";
+import React from "react";
 
-const STAGE_DISPLAY: Record<string, string> = {
-  planner: "📋 Planner",
-  analyst: "🔍 Data Analyst",
-  cleaner: "🧹 Data Cleaner",
-  feature_engineer: "⚙️ Feature Engineer",
-  model_selector: "🎯 Model Selector",
-  trainer: "🏋️ Trainer",
-  evaluator: "📊 Evaluator",
-  reviewer_pre: "🔒 Reviewer (Pre-Deploy)",
-  deployer: "🚀 Deployer",
-  reviewer_post: "🔒 Reviewer (Post-Deploy)",
-  monitor: "👁️ Monitor",
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
+import { cn } from "@/lib/utils";
+
+const STAGE_LABEL: Record<string, string> = {
+  planner:         "Planner",
+  analyst:         "Analyst",
+  cleaner:         "Cleaner",
+  feature_engineer:"Feature Engineer",
+  model_selector:  "Model Selector",
+  trainer:         "Trainer",
+  evaluator:       "Evaluator",
+  reviewer_pre:    "Reviewer (Pre)",
+  deployer:        "Deployer",
+  reviewer_post:   "Reviewer (Post)",
+  monitor:         "Monitor",
 };
 
-const STATUS_STYLE: Record<string, { bg: string; text: string; border: string }> = {
-  pending: { bg: "bg-gray-500/10", text: "text-gray-400", border: "border-gray-500/30" },
-  running: { bg: "bg-blue-500/10", text: "text-blue-400", border: "border-blue-500/30" },
-  done: { bg: "bg-green-500/10", text: "text-green-400", border: "border-green-500/30" },
-  failed: { bg: "bg-red-500/10", text: "text-red-400", border: "border-red-500/30" },
-  healing: { bg: "bg-purple-500/10", text: "text-purple-400", border: "border-purple-500/30" },
-  blocked: { bg: "bg-amber-500/10", text: "text-amber-400", border: "border-amber-500/30" },
-  skipped: { bg: "bg-gray-500/5", text: "text-gray-500", border: "border-gray-600/20" },
+const STATUS_COLOR: Record<string, { color: string; border: string; bg: string }> = {
+  pending:  { color: "text-white/40",    border: "border-white/10",      bg: "bg-transparent" },
+  running:  { color: "text-orange-500",  border: "border-orange-500/30", bg: "bg-orange-500/10" },
+  done:     { color: "text-emerald-500", border: "border-emerald-500/30",bg: "bg-emerald-500/10" },
+  failed:   { color: "text-red-500",     border: "border-red-500/30",    bg: "bg-red-500/10" },
+  healing:  { color: "text-purple-500",  border: "border-purple-500/30", bg: "bg-purple-500/10" },
+  blocked:  { color: "text-amber-500",   border: "border-amber-500/30",  bg: "bg-amber-500/10" },
+  skipped:  { color: "text-white/20",    border: "border-white/5",       bg: "bg-transparent" },
 };
 
-const STATUS_ICON: Record<string, React.ReactNode> = {
-  pending: <div className="w-2.5 h-2.5 rounded-full bg-gray-400" />,
-  running: <Loader2 className="w-3.5 h-3.5 animate-spin" />,
-  done: <CheckCircle2 className="w-3.5 h-3.5" />,
-  failed: <XCircle className="w-3.5 h-3.5" />,
-  healing: <RefreshCw className="w-3.5 h-3.5 animate-spin" />,
-  blocked: <AlertTriangle className="w-3.5 h-3.5" />,
-  skipped: <div className="w-2.5 h-2.5 rounded-full bg-gray-600" />,
-};
+function StatusIcon({ status }: { status: string }) {
+  if (status === "running")  return <Loader2  className="w-3.5 h-3.5 animate-spin text-orange-500" />;
+  if (status === "done")     return <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />;
+  if (status === "failed")   return <XCircle  className="w-3.5 h-3.5 text-red-500" />;
+  if (status === "healing")  return <RefreshCw className="w-3.5 h-3.5 animate-spin text-purple-500" />;
+  if (status === "blocked")  return <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />;
+  return <div className="w-1.5 h-1.5 rounded-full bg-white/20" />;
+}
 
 export default function WorkflowsPage() {
   const { isTeamLead } = useAuth();
@@ -50,15 +59,10 @@ export default function WorkflowsPage() {
   const [overriding, setOverriding] = useState(false);
   const [overrideJustification, setOverrideJustification] = useState("");
   const [expandedStage, setExpandedStage] = useState<string | null>(null);
-
-  // Data engine context — populated in real-time from events
   const [dataEngineCtx, setDataEngineCtx] = useState<{
-    engine?: string;
-    mode?: string;
-    estimated_memory_mb?: number;
-    partition_count?: number;
-    reason?: string;
-    sampling_required?: boolean;
+    engine?: string; mode?: string;
+    estimated_memory_mb?: number; partition_count?: number;
+    reason?: string; sampling_required?: boolean;
   } | null>(null);
   const [memoryWarning, setMemoryWarning] = useState(false);
 
@@ -93,7 +97,6 @@ export default function WorkflowsPage() {
     finally { setOverriding(false); }
   };
 
-  // Auto-refresh while running
   useEffect(() => {
     if (!status) return;
     const isRunning = ["running", "retraining"].includes(status.overall_status);
@@ -102,41 +105,30 @@ export default function WorkflowsPage() {
     return () => clearInterval(interval);
   }, [status, projectId]);
 
-  // Subscribe to data engine events for real-time engine context display
   useEffect(() => {
     const unsubEngine = subscribe("data_engine.selected", (ev) => {
-      const p = ev.payload as any;
+      const p = ev.payload as Record<string, unknown>;
       if (!projectId || p.project_id === projectId || ev.project_id === projectId) {
         setDataEngineCtx({
-          engine: p.engine,
-          mode: p.mode,
-          estimated_memory_mb: p.estimated_memory_mb,
-          partition_count: p.partition_count,
-          reason: p.reason,
-          sampling_required: p.sampling_required,
+          engine: p.engine as string, mode: p.mode as string,
+          estimated_memory_mb: p.estimated_memory_mb as number,
+          partition_count: p.partition_count as number,
+          reason: p.reason as string, sampling_required: p.sampling_required as boolean,
         });
       }
     });
     const unsubMemWarn = subscribe("data_engine.memory_warning", (ev) => {
-      if (!projectId || ev.project_id === projectId) {
-        setMemoryWarning(true);
-      }
+      if (!projectId || ev.project_id === projectId) setMemoryWarning(true);
     });
     const unsubSwitch = subscribe("data_engine.switched", (ev) => {
-      const p = ev.payload as any;
+      const p = ev.payload as Record<string, unknown>;
       if (!projectId || ev.project_id === projectId) {
-        setDataEngineCtx((prev) => ({
-          ...prev,
-          engine: p.engine,
-          mode: p.mode,
-          reason: p.reason,
-        }));
+        setDataEngineCtx(prev => ({ ...prev, engine: p.engine as string, mode: p.mode as string, reason: p.reason as string }));
       }
     });
     return () => { unsubEngine(); unsubMemWarn(); unsubSwitch(); };
   }, [subscribe, projectId]);
 
-  // Reset engine context when a new pipeline run starts
   useEffect(() => {
     const unsub = subscribe("workflow.started", (ev) => {
       if (!projectId || ev.project_id === projectId) {
@@ -147,232 +139,248 @@ export default function WorkflowsPage() {
     return unsub;
   }, [subscribe, projectId]);
 
-  const completed = status?.stages.filter(s => s.status === "done").length ?? 0;
+  const completedCount = status?.stages.filter(s => s.status === "done").length ?? 0;
   const total = status?.stages.length ?? 0;
-  const progress = total ? (completed / total) * 100 : 0;
+  const progress = total ? (completedCount / total) * 100 : 0;
 
   return (
-    <div className="p-6 space-y-6 max-w-4xl mx-auto">
-      <div>
-        <h1 className="text-2xl font-bold text-white flex items-center gap-2">
-          <GitBranch className="w-6 h-6 text-blue-400" /> Workflows
-        </h1>
-        <p className="text-[var(--text-muted)] text-sm mt-1">Run and monitor your 9-stage ML pipeline</p>
-      </div>
-
-      {/* Project input + controls */}
-      <div className="glass-card p-5 space-y-3">
-        <div className="flex gap-2 flex-wrap">
-          <input
-            placeholder="Enter Project ID..."
-            value={projectId}
-            onChange={e => setProjectId(e.target.value)}
-            className="flex-1 min-w-48 px-4 py-2 rounded-lg border text-sm bg-transparent text-white outline-none"
-            style={{ borderColor: "var(--border)" }}
-          />
-          <button
-            onClick={loadStatus}
-            disabled={!projectId || loading}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg border text-sm transition-colors hover:bg-white/5 disabled:opacity-40"
-            style={{ borderColor: "var(--border)", color: "var(--text-secondary)" }}
-          >
-            {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
-            Refresh
-          </button>
-          <button
-            onClick={startPipeline}
-            disabled={!projectId || starting}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold disabled:opacity-50"
-            style={{ background: "var(--gradient-accent)" }}
-          >
-            {starting ? <Loader2 className="w-4 h-4 animate-spin" /> : <Play className="w-4 h-4" />}
-            Start Pipeline
-          </button>
+    <div className="flex flex-col h-full">
+      {/* Page header */}
+      <div className="px-8 py-5 flex items-start justify-between shrink-0 border-b border-white/10">
+        <div>
+          <h1 className="text-xl font-semibold text-white/90">Workflows</h1>
+          <p className="text-xs mt-0.5 text-white/50">Run and monitor the ML Orchestration pipeline</p>
         </div>
       </div>
 
-      {status && (
-        <>
-          {/* Overall status bar */}
-          <div className="glass-card p-5 space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <span className="text-sm font-semibold text-white capitalize">{status.overall_status}</span>
-                {status.current_stage && (
-                  <span className="text-xs text-[var(--text-muted)]">
-                    · {STAGE_DISPLAY[status.current_stage] ?? status.current_stage}
-                  </span>
-                )}
-              </div>
-              <span className="text-xs text-[var(--text-muted)]">{completed}/{total} stages</span>
+      <div className="flex-1 overflow-y-auto px-8 py-6 space-y-6 max-w-4xl">
+        {/* Controls */}
+        <Card>
+          <CardContent className="p-4 flex flex-col sm:flex-row gap-3 items-center bg-white/[0.02]">
+            <input
+              placeholder="Enter Project ID..."
+              value={projectId}
+              onChange={e => setProjectId(e.target.value)}
+              className="flex-1 min-w-[200px] w-full px-3 py-2 rounded-md text-sm outline-none bg-[#0e0e0f] border border-white/10 text-white focus:border-orange-500/50 transition-colors"
+            />
+            <div className="flex gap-2 w-full sm:w-auto">
+              <Button
+                variant="outline"
+                onClick={loadStatus}
+                disabled={!projectId || loading}
+                className="w-full sm:w-auto"
+              >
+                {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <RefreshCw className="w-4 h-4 mr-2" />}
+                Refresh
+              </Button>
+              <Button
+                onClick={startPipeline}
+                disabled={!projectId || starting}
+                className="w-full sm:w-auto"
+              >
+                {starting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Play className="w-4 h-4 mr-2" />}
+                Start Pipeline
+              </Button>
             </div>
-            <div className="h-2 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.06)" }}>
-              <div
-                className="h-full rounded-full transition-all duration-500"
-                style={{ width: `${progress}%`, background: "var(--gradient-accent)" }}
-              />
-            </div>
+          </CardContent>
+        </Card>
 
-            {/* Data Engine Context — populated in real-time after profiling */}
-            {dataEngineCtx?.engine && (
-              <div className="mt-3 flex flex-wrap items-center gap-2 text-xs">
-                <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-blue-500/10 border border-blue-500/20">
-                  <Cpu className="w-3.5 h-3.5 text-blue-400" />
-                  <span className="text-blue-300 font-medium capitalize">
-                    {dataEngineCtx.engine}
-                  </span>
-                  <span className="text-blue-400/60">·</span>
-                  <span className="text-blue-400/80 capitalize">{dataEngineCtx.mode}</span>
+        {status && (
+          <>
+            {/* Status bar */}
+            <Card className={cn(
+              "border-t-2",
+              status.overall_status === "completed" ? "border-t-emerald-500" :
+              status.overall_status === "failed" ? "border-t-red-500" : "border-t-orange-500"
+            )}>
+              <CardContent className="p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-3">
+                    {(status.overall_status === "running" || status.overall_status === "retraining") && (
+                      <div className="w-2 h-2 rounded-full bg-orange-500 pulse-dot" />
+                    )}
+                    <span className="text-sm font-semibold capitalize text-white/90">
+                      {status.overall_status}
+                    </span>
+                    {status.current_stage && (
+                      <span className="text-xs font-mono text-white/50 flex items-center gap-1.5">
+                        <Activity className="w-3 h-3 text-orange-400" />
+                        {STAGE_LABEL[status.current_stage] ?? status.current_stage}
+                      </span>
+                    )}
+                  </div>
+                  <Badge variant="outline" className="font-mono">
+                    {completedCount} / {total}
+                  </Badge>
                 </div>
 
-                {dataEngineCtx.estimated_memory_mb != null && (
-                  <div className="flex items-center gap-1 px-2 py-1 rounded-md"
-                    style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
-                    <span className="text-[var(--text-muted)]">Est. memory:</span>
-                    <span className="text-white font-medium">{dataEngineCtx.estimated_memory_mb?.toFixed(0)} MB</span>
-                  </div>
-                )}
+                <div className="h-1.5 rounded-full overflow-hidden bg-white/10">
+                  <div
+                    className={cn(
+                      "h-full rounded-full transition-all duration-500",
+                      status.overall_status === "failed" ? "bg-red-500" :
+                      status.overall_status === "completed" ? "bg-emerald-500" : "bg-orange-500"
+                    )}
+                    style={{ width: `${progress}%` }}
+                  />
+                </div>
 
-                {dataEngineCtx.partition_count != null && (
-                  <div className="flex items-center gap-1 px-2 py-1 rounded-md"
-                    style={{ background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
-                    <span className="text-[var(--text-muted)]">Partitions:</span>
-                    <span className="text-white font-medium">{dataEngineCtx.partition_count}</span>
+                {/* Data engine context */}
+                {dataEngineCtx?.engine && (
+                  <div className="flex flex-wrap items-center gap-2 pt-2">
+                    <Badge variant="outline" className="text-orange-500 border-orange-500/20 bg-orange-500/10">
+                      <Cpu className="w-3 h-3 mr-1.5" />
+                      {dataEngineCtx.engine} · {dataEngineCtx.mode}
+                    </Badge>
+                    {dataEngineCtx.estimated_memory_mb != null && (
+                      <Badge variant="secondary" className="font-mono font-normal">
+                        ~{dataEngineCtx.estimated_memory_mb.toFixed(0)} MB
+                      </Badge>
+                    )}
+                    {dataEngineCtx.partition_count != null && (
+                      <Badge variant="secondary" className="font-mono font-normal">
+                        {dataEngineCtx.partition_count} partitions
+                      </Badge>
+                    )}
+                    {dataEngineCtx.sampling_required && (
+                      <Badge variant="outline" className="text-amber-500 border-amber-500/30 bg-amber-500/10">
+                        Sampling active
+                      </Badge>
+                    )}
+                    {memoryWarning && (
+                      <Badge variant="outline" className="text-red-500 border-red-500/30 bg-red-500/10">
+                        <AlertTriangle className="w-3 h-3 mr-1" /> Memory warning
+                      </Badge>
+                    )}
                   </div>
                 )}
+              </CardContent>
+            </Card>
 
-                {dataEngineCtx.sampling_required && (
-                  <div className="px-2 py-1 rounded-md bg-amber-500/10 border border-amber-500/20">
-                    <span className="text-amber-300">Sampling active</span>
+            {/* Override panel */}
+            {status.overall_status === "blocked" && isTeamLead && (
+              <Card className="border-amber-500/30 bg-amber-500/5">
+                <CardContent className="p-5 space-y-4">
+                  <div className="flex items-center gap-2">
+                    <AlertTriangle className="w-5 h-5 text-amber-500" />
+                    <h3 className="text-sm font-semibold text-amber-500">
+                      Pipeline Blocked by Reviewer Agent
+                    </h3>
                   </div>
-                )}
-
-                {memoryWarning && (
-                  <div className="flex items-center gap-1.5 px-2 py-1 rounded-md bg-red-500/10 border border-red-500/20">
-                    <AlertTriangle className="w-3 h-3 text-red-400" />
-                    <span className="text-red-300">Memory warning</span>
+                  {status.stages.find(s => s.status === "blocked") && (
+                    <p className="text-sm text-white/70">
+                      Reason: {status.stages.find(s => s.status === "blocked")?.reviewer_reason}
+                    </p>
+                  )}
+                  <div className="flex gap-3">
+                    <input
+                      placeholder="Override justification (required)..."
+                      value={overrideJustification}
+                      onChange={e => setOverrideJustification(e.target.value)}
+                      className="flex-1 px-3 py-2 rounded-md text-sm outline-none bg-black/50 border border-amber-500/30 text-white focus:border-amber-500 transition-colors"
+                    />
+                    <Button
+                      onClick={overrideBlock}
+                      disabled={overriding || !overrideJustification.trim()}
+                      className="bg-amber-500/20 text-amber-500 hover:bg-amber-500/30 border border-amber-500/50"
+                    >
+                      {overriding ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Zap className="w-4 h-4 mr-2" />}
+                      Override
+                    </Button>
                   </div>
-                )}
-              </div>
+                </CardContent>
+              </Card>
             )}
-          </div>
 
-
-          {/* Reviewer override (blocked only) */}
-          {status.overall_status === "blocked" && isTeamLead && (
-            <div className="glass-card p-5 border-amber-500/30" style={{ borderColor: "rgba(251,191,36,0.3)", background: "rgba(251,191,36,0.04)" }}>
-              <div className="flex items-center gap-2 mb-3">
-                <AlertTriangle className="w-5 h-5 text-amber-400" />
-                <h2 className="text-sm font-semibold text-amber-300">Pipeline Blocked by Reviewer Agent</h2>
-              </div>
-              {status.stages.find(s => s.status === "blocked") && (
-                <p className="text-sm text-[var(--text-muted)] mb-3">
-                  Reason: {status.stages.find(s => s.status === "blocked")?.reviewer_reason}
-                </p>
-              )}
-              <div className="flex gap-2">
-                <input
-                  placeholder="Override justification (required)..."
-                  value={overrideJustification}
-                  onChange={e => setOverrideJustification(e.target.value)}
-                  className="flex-1 px-3 py-2 rounded-lg border text-sm bg-transparent text-white outline-none"
-                  style={{ borderColor: "rgba(251,191,36,0.3)" }}
-                />
-                <button
-                  onClick={overrideBlock}
-                  disabled={overriding || !overrideJustification.trim()}
-                  className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:bg-amber-500/30 transition-colors disabled:opacity-50"
-                >
-                  {overriding ? <Loader2 className="w-4 h-4 animate-spin" /> : <Zap className="w-4 h-4" />}
-                  Override
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Stage tracker */}
-          <div className="space-y-2">
-            {status.stages.map((stage, i) => {
-              const style = STATUS_STYLE[stage.status] ?? STATUS_STYLE.pending;
-              const isExpanded = expandedStage === stage.agent_name;
-              const hasDetails = stage.output || stage.error || stage.logs || stage.reviewer_reason;
-
-              return (
-                <div
-                  key={stage.agent_name}
-                  className={`glass-card overflow-hidden transition-all ${hasDetails ? "cursor-pointer" : ""}`}
-                  onClick={() => hasDetails && setExpandedStage(isExpanded ? null : stage.agent_name)}
-                >
-                  <div className="p-4 flex items-center gap-3">
-                    {/* Step number */}
-                    <div className="w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0"
-                      style={{ background: "rgba(255,255,255,0.06)", color: "var(--text-muted)" }}>
-                      {i + 1}
-                    </div>
-
-                    {/* Status dot */}
-                    <div className={`shrink-0 ${style.text}`}>
-                      {STATUS_ICON[stage.status] ?? STATUS_ICON.pending}
-                    </div>
-
-                    {/* Name */}
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium text-white">
-                          {STAGE_DISPLAY[stage.agent_name] ?? stage.agent_name}
+            {/* Stage tracker */}
+            <Card>
+              <CardHeader className="py-3 px-4 border-b border-white/10 bg-white/[0.02]">
+                <CardTitle className="text-[0.65rem] font-mono uppercase tracking-widest text-white/50 flex items-center gap-2">
+                  <GitBranch className="w-3.5 h-3.5" /> Stage Activity Log
+                </CardTitle>
+              </CardHeader>
+              <div className="divide-y divide-white/5">
+                {status.stages.map((stage, i) => {
+                  const sc = STATUS_COLOR[stage.status] ?? STATUS_COLOR.pending;
+                  const isExpanded = expandedStage === stage.agent_name;
+                  const hasDetails = stage.output || stage.error || stage.logs || stage.reviewer_reason;
+                  
+                  return (
+                    <div
+                      key={stage.agent_name}
+                      className={cn("group transition-colors", hasDetails && "cursor-pointer")}
+                      onClick={() => hasDetails && setExpandedStage(isExpanded ? null : stage.agent_name)}
+                    >
+                      <div className="flex items-center gap-4 px-4 py-3 hover:bg-white/[0.02]">
+                        <span className="font-mono text-[0.65rem] w-6 text-center text-white/30 shrink-0">
+                          {String(i + 1).padStart(2, "0")}
                         </span>
-                        <span className={`text-xs px-1.5 py-0.5 rounded border font-medium ${style.bg} ${style.text} ${style.border}`}>
+
+                        <div className="shrink-0 flex items-center justify-center w-6">
+                          <StatusIcon status={stage.status} />
+                        </div>
+
+                        <span className={cn(
+                          "font-mono text-xs flex-1",
+                          stage.status === "pending" ? "text-white/30" : "text-white/70 group-hover:text-white/90 transition-colors"
+                        )}>
+                          {STAGE_LABEL[stage.agent_name] ?? stage.agent_name}
+                        </span>
+
+                        <span className={cn("font-mono text-[0.65rem] uppercase px-2 py-0.5 rounded border", sc.color, sc.border, sc.bg)}>
                           {stage.status}
                         </span>
-                        {stage.reviewer_decision && (
-                          <span className={`text-xs px-1.5 py-0.5 rounded border font-medium ${
-                            stage.reviewer_decision === "approved" ? "bg-green-500/10 text-green-400 border-green-500/30" :
-                            stage.reviewer_decision === "blocked" ? "bg-red-500/10 text-red-400 border-red-500/30" :
-                            "bg-amber-500/10 text-amber-400 border-amber-500/30"
-                          }`}>
-                            {stage.reviewer_decision}
+
+                        {stage.duration_seconds != null && (
+                          <span className="font-mono text-[0.65rem] text-white/40 shrink-0 min-w-[3rem] text-right">
+                            {stage.duration_seconds.toFixed(1)}s
                           </span>
                         )}
                       </div>
-                      {stage.duration_seconds != null && (
-                        <div className="text-xs text-[var(--text-muted)] mt-0.5">{stage.duration_seconds.toFixed(1)}s</div>
-                      )}
-                    </div>
-                  </div>
 
-                  {/* Expanded details */}
-                  {isExpanded && hasDetails && (
-                    <div className="px-4 pb-4 pt-0 space-y-2 border-t" style={{ borderColor: "var(--border)" }}>
-                      {stage.error && (
-                        <div className="p-3 rounded-lg bg-red-500/10 border border-red-500/20 text-xs text-red-300 font-mono whitespace-pre-wrap">
-                          {stage.error}
+                      {isExpanded && hasDetails && (
+                        <div className="px-14 pb-4 pt-1 space-y-3 bg-black/20 border-t border-white/5">
+                          {stage.error && (
+                            <div className="p-3 rounded-md text-[0.65rem] font-mono whitespace-pre-wrap bg-red-500/10 border border-red-500/20 text-red-400">
+                              {stage.error}
+                            </div>
+                          )}
+                          {stage.reviewer_reason && (
+                            <div className="p-3 rounded-md text-[0.65rem] font-mono bg-amber-500/10 border border-amber-500/20 text-amber-500">
+                              Reviewer Note: {stage.reviewer_reason}
+                            </div>
+                          )}
+                          {stage.output && Object.keys(stage.output).length > 0 && (
+                            <pre className="text-[0.65rem] font-mono whitespace-pre-wrap overflow-auto max-h-64 p-3 rounded-md bg-[#0e0e0f] border border-white/10 text-emerald-500/80">
+                              {JSON.stringify(stage.output, null, 2)}
+                            </pre>
+                          )}
                         </div>
                       )}
-                      {stage.reviewer_reason && (
-                        <div className="p-3 rounded-lg bg-amber-500/10 border border-amber-500/20 text-xs text-amber-300">
-                          Reviewer: {stage.reviewer_reason}
-                        </div>
-                      )}
-                      {stage.output && Object.keys(stage.output).length > 0 && (
-                        <pre className="text-xs text-[var(--text-muted)] font-mono whitespace-pre-wrap overflow-auto max-h-48">
-                          {JSON.stringify(stage.output, null, 2)}
-                        </pre>
-                      )}
                     </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        </>
-      )}
+                  );
+                })}
+              </div>
+            </Card>
+          </>
+        )}
 
-      {!status && !loading && projectId && (
-        <div className="glass-card p-12 text-center">
-          <GitBranch className="w-12 h-12 text-[var(--text-muted)] mx-auto mb-3" />
-          <p className="text-[var(--text-secondary)]">Enter a Project ID and click "Refresh" to see pipeline status.</p>
-        </div>
-      )}
+        {!status && !loading && projectId && (
+          <EmptyState
+            icon={GitBranch}
+            title="Ready to track workflow"
+            description="Enter a Project ID and click Refresh to view pipeline status."
+          />
+        )}
+        
+        {!projectId && (
+           <EmptyState
+             icon={Activity}
+             title="Workflow Monitoring"
+             description="Enter a Project ID above to monitor pipeline execution or trigger a run."
+           />
+        )}
+      </div>
     </div>
   );
 }
