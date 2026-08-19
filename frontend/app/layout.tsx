@@ -1,11 +1,15 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Albert_Sans } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/contexts/ThemeContext";
 import { RealtimeProvider } from "@/components/RealtimeProvider";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const albertSans = Albert_Sans({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600"],
+  variable: "--font-albert",
+});
 
 export const metadata: Metadata = {
   title: "ML Orchestrator AI — Autonomous ML Pipeline",
@@ -15,8 +19,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} h-full`} data-theme="dark" suppressHydrationWarning>
-      <body className="min-h-full antialiased font-sans" style={{ background: "var(--bg-primary)" }} suppressHydrationWarning>
+    <html lang="en" className={`${albertSans.variable} h-full`} suppressHydrationWarning>
+      <body
+        className="min-h-full antialiased"
+        style={{ background: "var(--bg-base)", fontFamily: "var(--font-albert), 'Albert Sans', system-ui, sans-serif" }}
+        suppressHydrationWarning
+      >
         <ThemeProvider>
           <AuthProvider>
             <RealtimeProvider>
@@ -28,4 +36,3 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     </html>
   );
 }
-

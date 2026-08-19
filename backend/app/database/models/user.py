@@ -10,7 +10,7 @@ from sqlalchemy.orm import relationship
 from app.database.base import Base
 
 
-class UserRole(enum.StrEnum):
+class UserRole(str, enum.Enum):
     admin = "admin"
     team_lead = "team_lead"
     data_scientist = "data_scientist"

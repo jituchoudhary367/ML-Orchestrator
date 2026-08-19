@@ -15,7 +15,7 @@ interface AuthContextValue {
   user: User | null;
   token: string | null;
   isLoading: boolean;
-  login: (token: string, user: User) => void;
+  login: (token: string, user: User, rememberMe?: boolean) => void;
   logout: () => void;
   isAdmin: boolean;
   isTeamLead: boolean;
@@ -39,8 +39,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const savedToken = localStorage.getItem("ml_token");
-    const savedUser = localStorage.getItem("ml_user");
+    const savedToken = localStorage.getItem("ml_token") || sessionStorage.getItem("ml_token");
+    const savedUser = localStorage.getItem("ml_user") || sessionStorage.getItem("ml_user");
     if (savedToken && savedUser) {
       try {
         setToken(savedToken);
@@ -50,11 +50,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setIsLoading(false);
   }, []);
 
-  const login = (newToken: string, newUser: User) => {
+  const login = (newToken: string, newUser: User, rememberMe: boolean = true) => {
     setToken(newToken);
     setUser(newUser);
-    localStorage.setItem("ml_token", newToken);
-    localStorage.setItem("ml_user", JSON.stringify(newUser));
+    
+    const storage = rememberMe ? localStorage : sessionStorage;
+    storage.setItem("ml_token", newToken);
+    storage.setItem("ml_user", JSON.stringify(newUser));
   };
 
   const logout = () => {
@@ -62,6 +64,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null);
     localStorage.removeItem("ml_token");
     localStorage.removeItem("ml_user");
+    sessionStorage.removeItem("ml_token");
+    sessionStorage.removeItem("ml_user");
     window.location.href = "/login";
   };
 

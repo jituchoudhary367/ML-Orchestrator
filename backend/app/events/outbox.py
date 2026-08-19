@@ -23,7 +23,7 @@ Usage:
 """
 import json
 import uuid
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 
 from sqlalchemy import Column, DateTime, Index, Integer, String, Text
 from sqlalchemy.orm import Session
@@ -48,7 +48,7 @@ class EventOutbox(Base):
     tenant_id = Column(String(50), nullable=False, default="default", index=True)
     project_id = Column(String(36), nullable=True, index=True)
     payload = Column(Text, nullable=False, default="{}")
-    created_at = Column(DateTime, nullable=False, default=lambda: datetime.now(UTC))
+    created_at = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
     published_at = Column(DateTime, nullable=True)
     attempt_count = Column(Integer, nullable=False, default=0)
     last_error = Column(Text, nullable=True)

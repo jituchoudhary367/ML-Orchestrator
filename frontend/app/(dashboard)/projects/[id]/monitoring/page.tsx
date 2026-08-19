@@ -103,7 +103,7 @@ export default function MonitoringPage() {
         </button>
       </header>
 
-      <main className="max-w-5xl mx-auto px-6 py-8 space-y-6">
+      <main className="max-w-7xl mx-auto px-6 py-8 space-y-6 w-full">
         {/* Alert banner */}
         {report?.retrain_recommended && (
           <div className="flex items-center gap-4 p-4 rounded-xl bg-amber-500/10 border border-amber-700">

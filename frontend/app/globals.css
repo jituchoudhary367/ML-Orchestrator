@@ -1,209 +1,273 @@
+/* ── Google Fonts ─────────────────────────────────────────────────────────── */
+@import url("https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600&display=swap");
+
 @import "tailwindcss";
 
+/* ── Design Tokens ────────────────────────────────────────────────────────── */
 :root {
-  /* ── Brand palette (Skeuomorphic) ───────────────────────────────────────────────── */
-  --bg-base: #E8D8B8;
-  --bg-card: #F1E4C8;
-  --bg-card-hover: #F8EFE0;
-  --bg-surface: #E8D8B8;
-  --border: #D2B98D;
-  --border-subtle: #DCD0B6;
+  /* Surfaces */
+  --bg-base:        #0e0e0f;          /* page ground — warm near-black */
+  --bg-surface:     #141416;          /* panels, sidebar */
+  --bg-elevated:    #1a1a1d;          /* floating panels, dropdowns */
+  --bg-input:       #111113;          /* input fields */
 
-  /* ── Phase 2 aliases (used by Sidebar/Header/pages) ─────────────── */
-  --bg-primary: #E8D8B8;
-  --surface: #F1E4C8;
-  --text-muted: #5A402B;
+  /* Borders */
+  --border:         rgba(255,255,255,0.07);   /* default 1px hairline */
+  --border-subtle:  rgba(255,255,255,0.04);   /* very subtle separator */
+  --border-strong:  rgba(249,115,22,0.4);     /* accent border */
+  --border-hover:   rgba(255,255,255,0.14);   /* hover hairline */
 
-  /* ── Accent colours ──────────────────────────────────────────────── */
-  --accent-primary: #A88655;       
-  --accent-primary-glow: rgba(168, 134, 85, 0.4);
-  --accent-green: #4a5d23;
-  --accent-green-glow: rgba(74, 93, 35, 0.3);
-  --accent-amber: #b87a2a;
-  --accent-red: #8b3a3a;
-  --accent-purple: #B89568;
+  /* Accent — Orange */
+  --accent:         #f97316;
+  --accent-dim:     rgba(249,115,22,0.10);
+  --accent-hover:   #fb923c;
 
-  /* ── Text ────────────────────────────────────────────────────────── */
-  --text-primary: #3A2A1D;
-  --text-secondary: #5A402B;
+  /* Text */
+  --text-primary:   #f0ece4;           /* warm off-white headlines */
+  --text-secondary: rgba(240,236,228,0.62);   /* body */
+  --text-muted:     rgba(240,236,228,0.35);   /* captions, meta */
+  --text-faint:     rgba(240,236,228,0.20);   /* disabled */
 
-  /* ── Status colours ──────────────────────────────────────────────── */
-  --status-pending: #5A402B;
-  --status-running: #A88655;
-  --status-done: #4a5d23;
-  --status-failed: #8b3a3a;
+  /* Status */
+  --status-pending:   rgba(255,255,255,0.28);
+  --status-running:   #f97316;
+  --status-done:      #22c55e;
+  --status-failed:    #ef4444;
+  --status-blocked:   #f59e0b;
+  --status-healing:   #a855f7;
+  --status-skipped:   rgba(255,255,255,0.18);
 
-  /* ── Gradients ───────────────────────────────────────────────────── */
-  --gradient-hero: linear-gradient(135deg, #F1E4C8 0%, #E8D8B8 100%);
-  --gradient-accent: linear-gradient(135deg, #5A402B, #3A2A1D);
-  --gradient-card: linear-gradient(135deg, #F8EFE0, #F1E4C8);
+  /* Legacy aliases kept for compatibility */
+  --bg-primary:     var(--bg-base);
+  --surface:        var(--bg-surface);
+  --bg-card:        var(--bg-surface);
+  --bg-card-hover:  var(--bg-elevated);
+  --bg-surface-alt: var(--bg-elevated);
+  --border-subtle-legacy: var(--border);
+  --text-secondary-legacy: var(--text-secondary);
+
+  /* Accent aliases for old gradient references */
+  --accent-primary:      var(--accent);
+  --accent-primary-glow: rgba(249,115,22,0.25);
+  --accent-green:        #22c55e;
+  --accent-green-glow:   rgba(34,197,94,0.20);
+  --accent-amber:        #f59e0b;
+  --accent-red:          #ef4444;
+  --accent-purple:       #a855f7;
+  --gradient-accent:     linear-gradient(135deg, #f97316, #ea580c);
+  --gradient-hero:       linear-gradient(135deg, #141416, #0e0e0f);
+  --gradient-card:       linear-gradient(135deg, #1a1a1d, #141416);
 }
 
 @theme inline {
   --color-background: var(--bg-base);
   --color-foreground: var(--text-primary);
-  --font-sans: var(--font-inter), system-ui, sans-serif;
-  
-  /* OVERRIDES: Flip dark mode classes to skeuomorphic colors */
-  --color-white: #3A2A1D;       /* White text becomes Dark Brown */
-  --color-black: #F4EBDD;       /* Black becomes Off-White */
-  
-  /* Blues -> Muted Gold / Leather */
-  --color-blue-400: #A88655;
-  --color-blue-500: #886a3e;
-  --color-blue-900: #D2B98D;
-  
-  /* Purples -> Tan / Warm Beige */
-  --color-purple-400: #B89568;
-  --color-purple-500: #9e7f56;
-  --color-purple-800: #5A402B;
-  --color-purple-900: #D2B98D;
-  
-  /* Grays -> Warm Browns / Beiges */
-  --color-gray-400: #5A402B;
-  --color-gray-500: #8a6c4c;
-  --color-gray-600: #D2B98D;
-  --color-gray-800: #E8D8B8;
-  --color-gray-900: #F1E4C8;
-  
-  /* Status overrides */
-  --color-green-400: #4a5d23;
-  --color-green-500: #3b4a1c;
-  --color-red-400: #8b3a3a;
-  --color-red-500: #6e2c2c;
-  --color-amber-300: #b87a2a;
-  --color-amber-400: #9e6924;
-  --color-amber-500: #85581e;
+  --font-sans: "Albert Sans", "Inter", system-ui, sans-serif;
+
+  /* Map Tailwind colors to dark palette */
+  --color-white:        var(--text-primary);
+  --color-black:        var(--bg-base);
+
+  --color-blue-400:   #f97316;
+  --color-blue-500:   #ea580c;
+  --color-blue-900:   rgba(249,115,22,0.15);
+
+  --color-purple-400: #a855f7;
+  --color-purple-500: #9333ea;
+  --color-purple-800: rgba(168,85,247,0.3);
+  --color-purple-900: rgba(168,85,247,0.10);
+
+  --color-gray-400:   var(--text-muted);
+  --color-gray-500:   rgba(240,236,228,0.4);
+  --color-gray-600:   var(--border);
+  --color-gray-800:   var(--bg-elevated);
+  --color-gray-900:   var(--bg-surface);
+
+  --color-green-400:  #22c55e;
+  --color-green-500:  #16a34a;
+  --color-red-400:    #ef4444;
+  --color-red-500:    #dc2626;
+  --color-amber-300:  #fcd34d;
+  --color-amber-400:  #f59e0b;
+  --color-amber-500:  #d97706;
 }
 
-/* ── Base ─────────────────────────────────────────────────────────────── */
-* { box-sizing: border-box; }
+/* ── Base ─────────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
 body {
   background: var(--bg-base);
   color: var(--text-primary);
-  font-family: var(--font-sans);
-  
-  /* Subtle grain/noise over entire body */
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.03'/%3E%3C/svg%3E");
+  font-family: "Albert Sans", system-ui, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-/* ── Scrollbar ─────────────────────────────────────────────────────────── */
-::-webkit-scrollbar { width: 8px; height: 8px; }
-::-webkit-scrollbar-track { 
-  background: var(--bg-base);
-  box-shadow: inset 1px 0 3px rgba(0,0,0,0.1);
-}
-::-webkit-scrollbar-thumb { 
-  background: var(--border); 
-  border-radius: 4px; 
-  border: 1px solid rgba(255,255,255,0.2);
-}
-::-webkit-scrollbar-thumb:hover { background: var(--accent-primary); }
+/* ── Scrollbar ─────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar              { width: 5px; height: 5px; }
+::-webkit-scrollbar-track        { background: var(--bg-base); }
+::-webkit-scrollbar-thumb        { background: rgba(255,255,255,0.10); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover  { background: rgba(255,255,255,0.18); }
 
-/* ── Glass card -> Skeuomorphic Panel ─────────────────────────────────── */
+/* ── Workspace Panel (replaces glass-card) ────────────────────────────────── */
+.workspace-panel,
 .glass-card {
-  background: var(--bg-card);
+  background: var(--bg-surface);
   border: 1px solid var(--border);
-  border-radius: 4px;
-  /* Physical shadow and bevel */
-  box-shadow: 
-    0 4px 6px rgba(36, 26, 19, 0.05),
-    0 1px 3px rgba(36, 26, 19, 0.1),
-    inset 0 1px 1px rgba(255, 255, 255, 0.4),
-    inset 1px 0 1px rgba(255, 255, 255, 0.2),
-    inset -1px -1px 2px rgba(90, 64, 43, 0.05);
-  backdrop-filter: none;
-  
-  /* Subtle texture */
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.02'/%3E%3C/svg%3E");
+  border-radius: 6px;
 }
 
+.workspace-panel:hover,
 .glass-card:hover {
-  border-color: #B89568;
+  border-color: var(--border-hover);
 }
 
-/* ── Glow effects -> Bevels ───────────────────────────────────────────── */
-.glow-blue { 
-  box-shadow: inset 0 0 10px rgba(168, 134, 85, 0.2), 0 2px 5px rgba(0,0,0,0.1); 
+/* ── Glow effects → subtle accent ring ────────────────────────────────────── */
+.glow-blue {
+  box-shadow: 0 0 0 1px rgba(249,115,22,0.25), inset 0 0 24px rgba(249,115,22,0.04);
 }
-.glow-green { 
-  box-shadow: inset 0 0 10px rgba(74, 93, 35, 0.2), 0 2px 5px rgba(0,0,0,0.1); 
+.glow-green {
+  box-shadow: 0 0 0 1px rgba(34,197,94,0.25), inset 0 0 24px rgba(34,197,94,0.04);
 }
 
-/* ── Status badge colours -> Stamped Labels ───────────────────────────── */
+/* ── Status badges ─────────────────────────────────────────────────────────── */
 [class*="badge-"] {
-  box-shadow: inset 0 1px 2px rgba(0,0,0,0.1), 0 1px 0 rgba(255,255,255,0.4);
+  display: inline-flex;
+  align-items: center;
   border-radius: 3px;
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-weight: 500;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
-  font-size: 0.7rem !important;
+  font-size: 0.65rem;
+  font-family: "SFMono-Regular", "Roboto Mono", Consolas, monospace;
+  padding: 2px 6px;
+  border-width: 1px;
+  border-style: solid;
 }
 
-.badge-pending  { background: #DCD0B6; color: #5A402B; border-color: #D2B98D; }
-.badge-running  { background: #F1E4C8; color: #886a3e; border-color: #A88655; }
-.badge-done     { background: #E2E8DA; color: #3b4a1c; border-color: #4a5d23; }
-.badge-failed   { background: #F0D5D5; color: #6e2c2c; border-color: #8b3a3a; }
-.badge-retraining { background: #EAE0D1; color: #9e7f56; border-color: #B89568; }
+.badge-pending    { background: rgba(255,255,255,0.05); color: var(--text-muted);  border-color: rgba(255,255,255,0.10); }
+.badge-running    { background: rgba(249,115,22,0.10);  color: #f97316;            border-color: rgba(249,115,22,0.30); }
+.badge-done       { background: rgba(34,197,94,0.10);   color: #22c55e;            border-color: rgba(34,197,94,0.30); }
+.badge-failed     { background: rgba(239,68,68,0.10);   color: #ef4444;            border-color: rgba(239,68,68,0.30); }
+.badge-retraining { background: rgba(168,85,247,0.10);  color: #a855f7;            border-color: rgba(168,85,247,0.30); }
+.badge-blocked    { background: rgba(245,158,11,0.10);  color: #f59e0b;            border-color: rgba(245,158,11,0.30); }
 
-/* ── Pulse animation for running state ────────────────────────────────── */
+/* ── Status dot pulse ──────────────────────────────────────────────────────── */
 @keyframes pulse-dot {
   0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.7; transform: scale(0.9); }
+  50%       { opacity: 0.5; transform: scale(0.75); }
 }
-.pulse-dot { animation: pulse-dot 1.5s ease-in-out infinite; }
-
-/* ── Gradient text -> Engraved text ───────────────────────────────────── */
-.gradient-text {
-  background: none;
-  -webkit-text-fill-color: var(--text-primary);
-  color: var(--text-primary);
-  text-shadow: 0 1px 0 rgba(255,255,255,0.4);
+.pulse-dot {
+  animation: pulse-dot 2s ease-in-out infinite;
 }
 
-/* ── Slide-in animation ────────────────────────────────────────────────── */
+/* ── Running glow pulse (border) ───────────────────────────────────────────── */
+@keyframes running-pulse {
+  0%, 100% { box-shadow: 0 0 0 1px rgba(249,115,22,0.20); }
+  50%       { box-shadow: 0 0 0 1px rgba(249,115,22,0.45); }
+}
+.running-glow {
+  animation: running-pulse 2s ease-in-out infinite;
+}
+
+/* ── Skeleton shimmer ──────────────────────────────────────────────────────── */
+@keyframes shimmer {
+  0%   { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg,
+    rgba(255,255,255,0.04) 25%,
+    rgba(255,255,255,0.08) 50%,
+    rgba(255,255,255,0.04) 75%
+  );
+  background-size: 800px 100%;
+  animation: shimmer 1.4s infinite linear;
+  border-radius: 4px;
+}
+
+/* ── Slide animations ───────────────────────────────────────────────────────── */
 @keyframes slide-up {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
 }
-.slide-up { animation: slide-up 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+.slide-up { animation: slide-up 0.2s cubic-bezier(0.2, 0, 0.2, 1) forwards; }
 
-/* ── Pipeline stage connector line ────────────────────────────────────── */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.fade-in { animation: fade-in 0.2s ease forwards; }
+
+/* ── Pipeline stage connector ───────────────────────────────────────────────── */
 .stage-connector {
-  width: 4px;
+  width: 1px;
   min-height: 24px;
-  background: #D2B98D;
+  background: var(--border);
   margin: 0 auto;
-  transition: background 0.3s;
-  box-shadow: inset 1px 0 2px rgba(0,0,0,0.1), inset -1px 0 1px rgba(255,255,255,0.4);
-  border-radius: 2px;
+  transition: background 0.3s ease;
 }
-.stage-connector.done { background: var(--accent-green); }
-.stage-connector.running { background: var(--accent-primary); }
-
-/* ── Physical overrides ─────────────────────────────────── */
-.rounded-xl, .rounded-2xl {
-  border-radius: 6px !important;
-}
-.rounded-lg {
-  border-radius: 4px !important;
+.stage-connector.done    { background: rgba(34,197,94,0.40); }
+.stage-connector.running {
+  background: rgba(249,115,22,0.60);
+  animation: running-pulse-line 1.5s ease-in-out infinite;
 }
 
-/* Make inputs look recessed */
+@keyframes running-pulse-line {
+  0%, 100% { opacity: 0.6; }
+  50%       { opacity: 1; }
+}
+
+/* ── Gradient text ─────────────────────────────────────────────────────────── */
+.gradient-text {
+  background: linear-gradient(135deg, var(--accent), #fb923c);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── Override rounded corners to be engineering-sharp ─────────────────────── */
+.rounded-xl, .rounded-2xl { border-radius: 6px !important; }
+.rounded-lg               { border-radius: 4px !important; }
+
+/* ── Form controls ──────────────────────────────────────────────────────────── */
 input, textarea, select {
-  background: #E8D8B8 !important;
-  border: 1px solid #D2B98D !important;
-  box-shadow: inset 0 2px 4px rgba(58, 42, 29, 0.08), 0 1px 0 rgba(255, 255, 255, 0.3) !important;
-  color: #3A2A1D !important;
-  border-radius: 3px !important;
+  background: var(--bg-input) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text-primary) !important;
+  border-radius: 4px !important;
+  box-shadow: none !important;
+  transition: border-color 0.15s ease !important;
 }
-
+input::placeholder, textarea::placeholder { color: var(--text-faint) !important; }
 input:focus, textarea:focus, select:focus {
-  border-color: #A88655 !important;
+  border-color: rgba(249,115,22,0.50) !important;
   outline: none !important;
-  box-shadow: inset 0 2px 4px rgba(58, 42, 29, 0.1), 0 0 0 2px rgba(168, 134, 85, 0.2) !important;
+  box-shadow: 0 0 0 2px rgba(249,115,22,0.08) !important;
 }
 
-button:active:not([disabled]) {
-  transform: translateY(1px);
+/* ── Buttons ────────────────────────────────────────────────────────────────── */
+button:active:not([disabled]) { transform: translateY(1px); }
+
+/* ── Activity log line ─────────────────────────────────────────────────────── */
+.log-line {
+  font-family: "SFMono-Regular", "Roboto Mono", Consolas, monospace;
+  font-size: 0.72rem;
+  line-height: 1.8;
+  color: var(--text-secondary);
+}
+.log-line .log-ts   { color: var(--text-muted); }
+.log-line .log-agent { color: var(--accent); font-weight: 600; }
+.log-line .log-done  { color: #22c55e; }
+.log-line .log-fail  { color: #ef4444; }
+
+/* ── Reduced motion ─────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

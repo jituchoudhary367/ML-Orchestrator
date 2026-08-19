@@ -228,7 +228,7 @@ class ReportService:
             "objective": project.objective,
             "status": project.status,
             "problem_type": project.problem_type or "Unknown",
-            "generated_at": datetime.utcnow().strftime("%Y-%m-%d %H:%M UTC"),
+            "generated_at": datetime.utcnow().strftime("%Y-%m-%d %H:%M timezone.utc"),
             "best_model_name": best_model.model_name if best_model else "N/A",
             "metric_name": best_model.primary_metric_name if best_model else "N/A",
             "metric_value": best_model.primary_metric_value if best_model else None,

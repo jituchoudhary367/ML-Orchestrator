@@ -168,6 +168,12 @@ export const api = {
       body: JSON.stringify({ email, name, password }),
     }),
 
+  forgotPassword: (email: string) =>
+    request<{ message: string }>("/auth/forgot-password", {
+      method: "POST",
+      body: JSON.stringify({ email }),
+    }),
+
   getMe: () => request<Record<string, unknown>>("/auth/me"),
 
   updateMe: (data: Record<string, unknown>) =>
@@ -236,6 +242,11 @@ export const api = {
     }),
 
   // ── Models & Experiments ─────────────────────────────────────────────────
+  listExperiments: (params?: { limit?: number; project_id?: string }) => {
+    const qs = new URLSearchParams(params as Record<string, string>).toString();
+    return request<{ experiments: Experiment[]; total: number }>(`/experiments?${qs}`);
+  },
+
   getLeaderboard: (projectId: string) =>
     request<{ leaderboard: { rank: number; model_name: string; primary_metric: number; is_winner: boolean }[] }>(`/models/${projectId}`),
 
@@ -249,6 +260,9 @@ export const api = {
 
   findSimilarRuns: (objective: string) =>
     request<{ similar_runs: SimilarRun[] }>(`/models/similar-runs?objective=${encodeURIComponent(objective)}`),
+
+  semanticSearchProjects: (query: string, limit: number = 5) =>
+    request<{ results: { project_id: string; objective: string; best_model_name?: string; best_model_score?: number; similarity_score: number }[] }>(`/projects/search?q=${encodeURIComponent(query)}&limit=${limit}`),
 
   // ── Deployments ──────────────────────────────────────────────────────────
   listDeployments: (params?: { environment?: string; project_id?: string; skip?: number; limit?: number }) => {
@@ -303,9 +317,9 @@ export const api = {
     request<{ status: string }>("/notifications/read-all", { method: "PUT" }),
 
   // ── Reports ──────────────────────────────────────────────────────────────
-  listReports: (projectId?: string) => {
-    const qs = projectId ? `?project_id=${projectId}` : "";
-    return request<{ reports: { id: string; project_id: string; filename: string; generated_at: string; size_bytes: number }[]; total: number }>(`/reports${qs}`);
+  listReports: (params?: { project_id?: string; limit?: number }) => {
+    const qs = new URLSearchParams(params as Record<string, string>).toString();
+    return request<{ reports: { id: string; project_id: string; filename: string; generated_at: string; size_bytes: number }[]; total: number }>(`/reports${qs ? `?${qs}` : ""}`);
   },
 
   generateReport: (projectId: string) =>

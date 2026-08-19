@@ -1,0 +1,13 @@
+tools:
+    shell:
+        allow:
+            - '"C:/Users/Jitendra Chaudhary/OneDrive/Desktop/ML-Orchestrator/.services/pgsql/bin/psql.exe" *'
+            - dir *
+            - head *
+            - ls *
+            - pwd
+            - cd *
+            - cat *
+paths:
+    allow:
+        - path: /c/Users/Jitendra Chaudhary/OneDrive/Desktop/ML-Orchestrator/**

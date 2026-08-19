@@ -64,13 +64,8 @@ export function Sidebar() {
       {/* Brand */}
       <div className="px-6 py-5 flex items-center gap-3 border-b border-white/10 shrink-0">
         {/* Mark */}
-        <div className="w-8 h-8 flex items-center justify-center rounded-md bg-orange-500 text-[#0A0A0A] shrink-0 shadow-[0_0_15px_rgba(249,115,22,0.3)]">
-          <svg width="16" height="16" viewBox="0 0 14 14" fill="none">
-            <rect x="1" y="1" width="5" height="5" fill="currentColor" opacity="0.9"/>
-            <rect x="8" y="1" width="5" height="5" fill="currentColor" opacity="0.5"/>
-            <rect x="1" y="8" width="5" height="5" fill="currentColor" opacity="0.5"/>
-            <rect x="8" y="8" width="5" height="5" fill="currentColor" opacity="0.9"/>
-          </svg>
+        <div className="w-8 h-8 flex items-center justify-center shrink-0 overflow-hidden">
+          <img src="/logo.png" alt="Logo" className="w-full h-full object-contain" />
         </div>
         <div>
           <div className="leading-none font-bold text-xs tracking-widest uppercase text-white/90">
@@ -83,15 +78,15 @@ export function Sidebar() {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 px-3 py-6 overflow-y-auto space-y-1">
+      <nav className="flex-1 px-3 py-4 overflow-y-auto space-y-1">
         <div className="px-3 pb-2 text-[0.65rem] font-mono uppercase tracking-widest text-white/30">Workspace</div>
         <NavGroup items={NAV_PRIMARY} />
 
-        <div className="my-6 border-t border-white/5 mx-2" />
+        <div className="my-4 border-t border-white/5 mx-2" />
         <div className="px-3 pb-2 text-[0.65rem] font-mono uppercase tracking-widest text-white/30">Lifecycle</div>
         <NavGroup items={NAV_MODELS} />
 
-        <div className="my-6 border-t border-white/5 mx-2" />
+        <div className="my-4 border-t border-white/5 mx-2" />
         <div className="px-3 pb-2 text-[0.65rem] font-mono uppercase tracking-widest text-white/30">System</div>
         <NavGroup items={NAV_SYSTEM} />
       </nav>

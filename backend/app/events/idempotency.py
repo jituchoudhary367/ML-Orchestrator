@@ -16,7 +16,7 @@ Usage:
 """
 import json
 import uuid
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timezone, timedelta
 from typing import Any
 
 from sqlalchemy import Column, DateTime, Index, String, Text
@@ -36,7 +36,7 @@ class IdempotencyKey(Base):
     status = Column(String(20), nullable=False, default="pending")  # pending | completed | failed
     request_hash = Column(String(64), nullable=True)  # SHA-256 of request body
     response_json = Column(Text, nullable=True)
-    created_at = Column(DateTime, nullable=False, default=lambda: datetime.now(UTC), index=True)
+    created_at = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc), index=True)
     completed_at = Column(DateTime, nullable=True)
     expires_at = Column(DateTime, nullable=True, index=True)
 
@@ -77,7 +77,7 @@ class IdempotencyService:
         If not, create it and return result with already_exists=False.
         If yes, return the existing record with already_exists=True.
         """
-        now = datetime.now(UTC)
+        now = datetime.now(timezone.utc)
 
         existing = (
             self.db.query(IdempotencyKey)
@@ -116,7 +116,7 @@ class IdempotencyService:
             return False
         record.status = "completed"
         record.response_json = json.dumps(response, default=str)
-        record.completed_at = datetime.now(UTC)
+        record.completed_at = datetime.now(timezone.utc)
         self.db.commit()
         return True
 
@@ -127,13 +127,13 @@ class IdempotencyService:
             return False
         record.status = "failed"
         record.response_json = json.dumps({"error": error})
-        record.completed_at = datetime.now(UTC)
+        record.completed_at = datetime.now(timezone.utc)
         self.db.commit()
         return True
 
     def cleanup_expired(self) -> int:
         """Remove expired keys. Call periodically."""
-        now = datetime.now(UTC)
+        now = datetime.now(timezone.utc)
         count = (
             self.db.query(IdempotencyKey)
             .filter(IdempotencyKey.expires_at < now)

@@ -5,14 +5,14 @@ Every real-time event MUST conform to this schema.
 Events are immutable once created.
 """
 import uuid
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from typing import Any
 
 from pydantic import BaseModel, Field
 
 
 def _now_utc() -> datetime:
-    return datetime.now(UTC)
+    return datetime.now(timezone.utc)
 
 
 def _new_event_id() -> str:

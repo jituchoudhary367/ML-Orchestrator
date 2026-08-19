@@ -10,7 +10,7 @@ from sqlalchemy.orm import relationship
 from app.database.base import Base
 
 
-class NotificationType(enum.StrEnum):
+class NotificationType(str, enum.Enum):
     pipeline_complete = "pipeline_complete"
     pipeline_failed = "pipeline_failed"
     stage_complete = "stage_complete"

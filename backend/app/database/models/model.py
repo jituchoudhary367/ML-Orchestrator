@@ -10,7 +10,7 @@ from sqlalchemy.orm import relationship
 from app.database.base import Base
 
 
-class ModelStage(enum.StrEnum):
+class ModelStage(str, enum.Enum):
     development = "development"
     staging = "staging"
     production = "production"

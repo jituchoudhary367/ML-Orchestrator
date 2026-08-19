@@ -113,7 +113,7 @@ export default function ResultsPage() {
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-6 py-8 space-y-6">
+      <main className="max-w-7xl mx-auto px-6 py-8 space-y-6 w-full">
         {error && (
           <div className="flex items-center gap-3 p-4 rounded-xl bg-red-500/10 border border-red-700 text-red-400">
             <AlertTriangle className="w-5 h-5" />

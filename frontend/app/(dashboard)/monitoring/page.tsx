@@ -62,7 +62,7 @@ export default function MonitoringPage() {
         <p className="text-xs mt-0.5 text-white/50">Drift detection · Alert rules · Model health</p>
       </div>
 
-      <div className="flex-1 overflow-y-auto px-8 py-6 space-y-6 max-w-4xl">
+      <div className="flex-1 overflow-y-auto px-8 py-6 space-y-6 max-w-7xl w-full">
         {/* Controls */}
         <Card>
           <CardContent className="p-4 flex flex-col sm:flex-row gap-3 items-center bg-white/[0.02]">

@@ -1,20 +1,22 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FlaskConical, Search, Loader2, Star, TrendingUp, BarChart3, Zap } from "lucide-react";
+import { FlaskConical, Search, Loader2, Star, TrendingUp } from "lucide-react";
 import { api } from "@/lib/api";
 import { useEventStore } from "@/lib/stores/useEventStore";
 
 interface Experiment {
-  id: string;
-  project_id: string;
-  name: string;
-  status: string;
-  primary_metric_name?: string;
-  primary_metric_value?: number;
-  model_name?: string;
-  created_at: string;
+  id: string; project_id: string; name: string; status: string;
+  primary_metric_name?: string; primary_metric_value?: number;
+  model_name?: string; created_at: string;
 }
+
+const EXP_STATUS_STYLE: Record<string, { color: string; border: string; bg: string }> = {
+  running:   { color: "var(--accent)",        border: "rgba(249,115,22,0.30)",   bg: "rgba(249,115,22,0.08)" },
+  completed: { color: "var(--status-done)",   border: "rgba(34,197,94,0.30)",    bg: "rgba(34,197,94,0.08)" },
+  failed:    { color: "var(--status-failed)", border: "rgba(239,68,68,0.30)",    bg: "rgba(239,68,68,0.08)" },
+  pending:   { color: "var(--text-muted)",    border: "var(--border)",           bg: "transparent" },
+};
 
 export default function ExperimentsPage() {
   const [experiments, setExperiments] = useState<Experiment[]>([]);
@@ -29,168 +31,164 @@ export default function ExperimentsPage() {
 
   const load = () => {
     setLoading(true);
-    // Fetch experiments by fetching models from all projects
-    api.listModels({ limit: 50 })
-      .then(r => {
-        const exps: Experiment[] = (r.models || []).map((m: { id: string; project_id: string; model_name: string; status: string; primary_metric_name?: string; primary_metric_value?: number; created_at: string }) => ({
-          id: m.id,
-          project_id: m.project_id,
-          name: m.model_name,
-          status: m.status,
-          primary_metric_name: m.primary_metric_name,
-          primary_metric_value: m.primary_metric_value,
-          model_name: m.model_name,
-          created_at: m.created_at,
-        }));
-        setExperiments(exps);
-      })
+    api.listExperiments({ limit: 50 })
+      .then(r => setExperiments(r.experiments || []))
       .catch(console.error)
       .finally(() => setLoading(false));
   };
 
   useEffect(() => { load(); }, []);
-
   useEffect(() => {
-    const unsubExp = useEventStore.getState().subscribe("experiment.completed", () => load());
-    const unsubModel = useEventStore.getState().subscribe("model.registered", () => load());
-    
-    return () => {
-      unsubExp();
-      unsubModel();
-    };
+    const unsub = useEventStore.getState().subscribe("experiment.created", () => load());
+    return unsub;
   }, []);
 
-  const findSimilar = async () => {
+  const semanticSearch = async () => {
     if (!objective.trim()) return;
     setSearching(true);
     try {
-      const r = await api.findSimilarRuns(objective);
-      setSimilarRuns(r.similar_runs || []);
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setSearching(false);
-    }
+      const r = await api.semanticSearchProjects(objective, 5);
+      setSimilarRuns(r.results || []);
+    } catch { /* ignore */ }
+    finally { setSearching(false); }
   };
 
   const filtered = experiments.filter(e =>
-    e.name.toLowerCase().includes(search.toLowerCase()) ||
-    e.project_id.toLowerCase().includes(search.toLowerCase())
+    !search || e.name.toLowerCase().includes(search.toLowerCase()) || e.model_name?.toLowerCase().includes(search.toLowerCase())
   );
+  const best = [...filtered].sort((a, b) => (b.primary_metric_value ?? 0) - (a.primary_metric_value ?? 0))[0];
 
   return (
-    <div className="p-6 space-y-6 max-w-6xl mx-auto">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2">
-            <FlaskConical className="w-6 h-6 text-blue-400" /> Experiments
-          </h1>
-          <p className="text-[var(--text-muted)] text-sm mt-1">{experiments.length} model experiments across all projects</p>
+    <div className="flex flex-col h-full">
+      <div className="px-8 py-5 shrink-0" style={{ borderBottom: "1px solid var(--border)" }}>
+        <h1 className="text-xl font-semibold" style={{ color: "var(--text-primary)" }}>Experiments</h1>
+        <p className="text-xs mt-0.5" style={{ color: "var(--text-muted)" }}>
+          {experiments.length} runs · MLflow-tracked
+        </p>
+      </div>
+
+      <div className="px-8 py-3 flex items-center gap-3" style={{ borderBottom: "1px solid var(--border)" }}>
+        <div className="relative">
+          <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 w-3.5 h-3.5" style={{ color: "var(--text-faint)" }} />
+          <input
+            placeholder="Filter experiments..."
+            value={search}
+            onChange={e => setSearch(e.target.value)}
+            className="pl-8 pr-3 py-1.5 text-xs rounded outline-none w-52"
+            style={{ background: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text-primary)" }}
+          />
+        </div>
+        <div className="flex gap-2 flex-1">
+          <input
+            placeholder="Semantic search — describe objective..."
+            value={objective}
+            onChange={e => setObjective(e.target.value)}
+            onKeyDown={e => e.key === "Enter" && semanticSearch()}
+            className="flex-1 px-3 py-1.5 text-xs rounded outline-none"
+            style={{ background: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text-primary)" }}
+          />
+          <button
+            onClick={semanticSearch}
+            disabled={searching || !objective.trim()}
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium disabled:opacity-50 transition-all hover:opacity-90"
+            style={{ background: "var(--accent-dim)", color: "var(--accent)", border: "1px solid var(--border-strong)" }}
+          >
+            {searching ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <TrendingUp className="w-3.5 h-3.5" />}
+            Find Similar
+          </button>
         </div>
       </div>
 
-      {/* RAG similar runs */}
-      <div className="glass-card p-5">
-        <div className="flex items-center gap-2 mb-3">
-          <Zap className="w-4 h-4 text-blue-400" />
-          <h2 className="text-sm font-semibold text-white">Find Similar Past Runs</h2>
-          <span className="text-xs text-[var(--text-muted)] ml-1">RAG-powered</span>
-        </div>
-        <div className="flex gap-2">
-          <input
-            placeholder="Describe your ML objective (e.g. 'predict customer churn')"
-            value={objective}
-            onChange={e => setObjective(e.target.value)}
-            onKeyDown={e => e.key === "Enter" && findSimilar()}
-            className="flex-1 px-4 py-2 rounded-lg border text-sm bg-transparent text-white outline-none"
-            style={{ borderColor: "var(--border)" }}
-          />
-          <button
-            onClick={findSimilar}
-            disabled={searching || !objective.trim()}
-            className="px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 disabled:opacity-50"
-            style={{ background: "var(--gradient-accent)" }}
-          >
-            {searching ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
-            Search
-          </button>
-        </div>
-
+      <div className="flex-1 overflow-y-auto px-8 py-6 space-y-6">
+        {/* Similar runs */}
         {similarRuns.length > 0 && (
-          <div className="mt-4 space-y-2">
-            <p className="text-xs text-[var(--text-muted)]">Top {similarRuns.length} similar past runs:</p>
-            {similarRuns.map((r, i) => (
-              <div key={i} className="flex items-center gap-3 p-3 rounded-lg border" style={{ borderColor: "var(--border)", background: "rgba(255,255,255,0.02)" }}>
-                <div className="flex-1 min-w-0">
-                  <p className="text-sm text-white truncate">{r.objective}</p>
-                  <p className="text-xs text-[var(--text-muted)]">
-                    Best model: <span className="text-blue-400">{r.best_model_name ?? "—"}</span>
-                    {r.best_model_score != null && ` · Score: ${r.best_model_score.toFixed(4)}`}
-                  </p>
+          <section>
+            <h2 className="text-[0.6rem] font-mono uppercase tracking-widest mb-3" style={{ color: "var(--text-faint)", letterSpacing: "0.12em" }}>
+              Similar Experiments
+            </h2>
+            <div className="rounded border overflow-hidden" style={{ borderColor: "rgba(249,115,22,0.20)", background: "var(--bg-surface)" }}>
+              {similarRuns.map((r, i) => (
+                <div
+                  key={r.project_id}
+                  className="flex items-center gap-4 px-4 py-2.5"
+                  style={{ borderBottom: i < similarRuns.length - 1 ? "1px solid var(--border-subtle)" : "none" }}
+                >
+                  <div className="flex-1 min-w-0">
+                    <div className="text-xs font-medium truncate" style={{ color: "var(--text-primary)" }}>{r.objective}</div>
+                    <div className="font-mono text-[0.6rem] mt-0.5" style={{ color: "var(--text-faint)" }}>{r.project_id.slice(0, 12)}…</div>
+                  </div>
+                  <div className="text-right">
+                    <div className="font-mono text-xs" style={{ color: "var(--status-done)" }}>
+                      {r.best_model_score != null ? r.best_model_score.toFixed(4) : "—"}
+                    </div>
+                    <div className="font-mono text-[0.6rem]" style={{ color: "var(--text-faint)" }}>
+                      sim: {(r.similarity_score * 100).toFixed(0)}%
+                    </div>
+                  </div>
                 </div>
-                <div className="text-xs font-mono text-green-400">
-                  {(r.similarity_score * 100).toFixed(0)}% match
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* Experiments table */}
+        {loading ? (
+          <div className="space-y-2">{[...Array(5)].map((_, i) => <div key={i} className="skeleton h-12 rounded" />)}</div>
+        ) : filtered.length === 0 ? (
+          <div className="flex flex-col items-center justify-center py-24 text-center">
+            <FlaskConical className="w-8 h-8 mb-3" style={{ color: "var(--text-faint)" }} />
+            <p className="text-base font-light" style={{ color: "var(--text-secondary)" }}>No experiments yet.</p>
+            <p className="text-sm mt-1" style={{ color: "var(--text-muted)" }}>Run a pipeline to create experiments automatically.</p>
+          </div>
+        ) : (
+          <div className="rounded border overflow-hidden" style={{ borderColor: "var(--border)", background: "var(--bg-surface)" }}>
+            <div
+              className="grid grid-cols-[1fr_auto_auto_auto_auto] gap-4 px-4 py-2 text-[0.6rem] font-mono uppercase tracking-widest"
+              style={{ color: "var(--text-faint)", borderBottom: "1px solid var(--border)", background: "var(--bg-base)", letterSpacing: "0.10em" }}
+            >
+              <span>Name</span>
+              <span>Status</span>
+              <span>Model</span>
+              <span>Metric</span>
+              <span>Date</span>
+            </div>
+            {filtered.map((exp, i) => {
+              const ss = EXP_STATUS_STYLE[exp.status] ?? EXP_STATUS_STYLE.pending;
+              const isBest = best?.id === exp.id;
+              return (
+                <div
+                  key={exp.id}
+                  className="grid grid-cols-[1fr_auto_auto_auto_auto] gap-4 items-center px-4 py-3 hover:bg-white/3 transition-colors"
+                  style={{ borderBottom: i < filtered.length - 1 ? "1px solid var(--border-subtle)" : "none" }}
+                >
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium truncate flex items-center gap-1.5" style={{ color: "var(--text-primary)" }}>
+                      {exp.name}
+                      {isBest && <Star className="w-3 h-3 shrink-0" style={{ color: "var(--status-done)" }} />}
+                    </div>
+                    <div className="font-mono text-[0.6rem] mt-0.5" style={{ color: "var(--text-faint)" }}>{exp.project_id.slice(0, 12)}…</div>
+                  </div>
+                  <span
+                    className="font-mono text-[0.6rem] uppercase px-1.5 py-0.5 rounded border"
+                    style={{ color: ss.color, borderColor: ss.border, background: ss.bg }}
+                  >
+                    {exp.status}
+                  </span>
+                  <span className="font-mono text-xs" style={{ color: "var(--text-secondary)" }}>
+                    {exp.model_name ?? "—"}
+                  </span>
+                  <span className="font-mono text-xs" style={{ color: isBest ? "var(--status-done)" : "var(--text-secondary)" }}>
+                    {exp.primary_metric_value != null ? exp.primary_metric_value.toFixed(4) : "—"}
+                  </span>
+                  <span className="font-mono text-[0.65rem]" style={{ color: "var(--text-faint)" }}>
+                    {new Date(exp.created_at).toLocaleDateString()}
+                  </span>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </div>
-
-      {/* Experiments table */}
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[var(--text-muted)]" />
-        <input
-          placeholder="Search experiments..."
-          value={search}
-          onChange={e => setSearch(e.target.value)}
-          className="w-full max-w-sm pl-9 pr-4 py-2 rounded-lg border text-sm bg-transparent text-white outline-none"
-          style={{ borderColor: "var(--border)" }}
-        />
-      </div>
-
-      {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-blue-400" /></div>
-      ) : (
-        <div className="glass-card overflow-hidden">
-          <table className="w-full text-sm">
-            <thead>
-              <tr className="border-b" style={{ borderColor: "var(--border)" }}>
-                {["Model", "Project", "Metric", "Score", "Status", "Date"].map(h => (
-                  <th key={h} className="text-left px-4 py-3 text-xs text-[var(--text-muted)] uppercase font-medium">{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody className="divide-y" style={{ borderColor: "var(--border)" }}>
-              {filtered.map(e => (
-                <tr key={e.id} className="hover:bg-white/3 transition-colors">
-                  <td className="px-4 py-3 text-white font-medium">{e.name}</td>
-                  <td className="px-4 py-3 text-[var(--text-muted)] font-mono text-xs">{e.project_id.slice(0, 8)}…</td>
-                  <td className="px-4 py-3 text-[var(--text-muted)]">{e.primary_metric_name ?? "—"}</td>
-                  <td className="px-4 py-3">
-                    {e.primary_metric_value != null ? (
-                      <span className="text-green-400 font-semibold">{e.primary_metric_value.toFixed(4)}</span>
-                    ) : "—"}
-                  </td>
-                  <td className="px-4 py-3">
-                    <span className={`text-xs px-2 py-0.5 rounded-full border font-medium ${
-                      e.status === "trained" || e.status === "deployed"
-                        ? "text-green-400 border-green-500/30 bg-green-500/10"
-                        : "text-[var(--text-muted)] border-[var(--border)]"
-                    }`}>
-                      {e.status}
-                    </span>
-                  </td>
-                  <td className="px-4 py-3 text-[var(--text-muted)] text-xs">{new Date(e.created_at).toLocaleDateString()}</td>
-                </tr>
-              ))}
-              {filtered.length === 0 && (
-                <tr><td colSpan={6} className="text-center py-12 text-[var(--text-muted)]">No experiments yet. Run a pipeline to generate experiments.</td></tr>
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
     </div>
   );
 }

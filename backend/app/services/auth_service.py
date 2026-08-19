@@ -165,6 +165,7 @@ class AuthService:
                 token_data = token_res.json()
                 access_token = token_data.get("access_token")
                 if not access_token:
+                    logger.error(f"Google OAuth token exchange failed: {token_data}")
                     return None
 
                 # Fetch user info

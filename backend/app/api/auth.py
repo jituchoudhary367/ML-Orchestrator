@@ -28,6 +28,10 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class ForgotPasswordRequest(BaseModel):
+    email: EmailStr
+
+
 class OAuthRequest(BaseModel):
     code: str
 
@@ -100,6 +104,12 @@ def login(req: LoginRequest, db: Session = Depends(get_db)):
         raise HTTPException(status_code=401, detail="Invalid credentials")
     token = create_access_token(user.id, user.role)
     return TokenResponse(access_token=token, user=_user_to_dict(user))
+
+
+@router.post("/forgot-password")
+def forgot_password(req: ForgotPasswordRequest, db: Session = Depends(get_db)):
+    # Simulates sending an email
+    return {"message": "If this email is registered, you will receive a reset link."}
 
 
 @router.post("/oauth/google", response_model=TokenResponse)
