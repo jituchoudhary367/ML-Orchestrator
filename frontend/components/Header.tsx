@@ -12,7 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 export function Header() {
-  const { user, logout } = useAuth();
+  const { user, logout, isTeamLead } = useAuth();
   const [unreadCount, setUnreadCount] = useState(0);
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
@@ -165,7 +165,7 @@ export function Header() {
                 {user?.name ?? "Guest User"}
               </span>
               <span className="text-[0.65rem] text-white/40 font-mono">
-                {user?.is_team_lead ? "Team Lead" : "Data Scientist"}
+                {isTeamLead ? "Team Lead" : "Data Scientist"}
               </span>
             </div>
             <ChevronDown className="w-4 h-4 text-white/30 hidden sm:block" />

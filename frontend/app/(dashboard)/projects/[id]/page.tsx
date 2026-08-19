@@ -8,7 +8,7 @@ import { useWorkflowStore } from "@/lib/stores/useWorkflowStore";
 import {
   ChevronLeft, CheckCircle2, XCircle, Loader2, Clock,
   RefreshCw, ChevronDown, ChevronRight, BarChart3, Eye, AlertTriangle,
-  Play
+  Play, Activity
 } from "lucide-react";
 import { formatDuration, cn } from "@/lib/utils";
 import React from "react";
