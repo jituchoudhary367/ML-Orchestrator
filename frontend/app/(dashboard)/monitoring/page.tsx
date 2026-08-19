@@ -1,9 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Activity, Plus, Trash2, Bell, AlertTriangle, TrendingDown, Loader2 } from "lucide-react";
+import { Activity, Plus, Trash2, Bell, AlertTriangle, Loader2 } from "lucide-react";
 import { api, AlertRule } from "@/lib/api";
 import { useEventStore } from "@/lib/stores/useEventStore";
+import React from "react";
+
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { cn } from "@/lib/utils";
 
 export default function MonitoringPage() {
   const [projectId, setProjectId] = useState("");
@@ -32,164 +38,230 @@ export default function MonitoringPage() {
   useEffect(() => {
     if (!projectId) return;
     const unsubDrift = useEventStore.getState().subscribe("drift.detected", (e) => {
-      if (e.project_id === projectId) {
-        loadDrift();
-      }
+      if (e.project_id === projectId) loadDrift();
     });
     return () => unsubDrift();
   }, [projectId]);
 
   const addRule = async () => {
     await api.createAlertRule({
-      project_id: projectId,
-      name: newRule.name,
-      metric_name: newRule.metric_name,
-      threshold: parseFloat(newRule.threshold),
-      direction: newRule.direction,
-      channels: { in_app: true },
+      project_id: projectId, name: newRule.name,
+      metric_name: newRule.metric_name, threshold: parseFloat(newRule.threshold),
+      direction: newRule.direction, channels: { in_app: true },
     });
     setShowAddRule(false);
     loadDrift();
   };
 
-  const deleteRule = async (id: string) => {
-    await api.deleteAlertRule(id);
-    loadDrift();
-  };
+  const deleteRule = async (id: string) => { await api.deleteAlertRule(id); loadDrift(); };
 
   return (
-    <div className="p-6 space-y-6 max-w-6xl mx-auto">
-      <div>
-        <h1 className="text-2xl font-bold text-white flex items-center gap-2">
-          <Activity className="w-6 h-6 text-blue-400" /> Monitoring
-        </h1>
-        <p className="text-[var(--text-muted)] text-sm mt-1">Drift detection, performance tracking, and alert rules</p>
+    <div className="flex flex-col h-full">
+      <div className="px-8 py-5 shrink-0 border-b border-white/10">
+        <h1 className="text-xl font-semibold text-white/90">Monitoring</h1>
+        <p className="text-xs mt-0.5 text-white/50">Drift detection · Alert rules · Model health</p>
       </div>
 
-      {/* Project selector */}
-      <div className="flex gap-2">
-        <input
-          placeholder="Enter Project ID to inspect..."
-          value={projectId}
-          onChange={e => setProjectId(e.target.value)}
-          className="flex-1 max-w-sm px-4 py-2 rounded-lg border text-sm bg-transparent text-white outline-none"
-          style={{ borderColor: "var(--border)" }}
-        />
-        <button
-          onClick={loadDrift}
-          disabled={!projectId || loadingDrift}
-          className="px-4 py-2 rounded-lg text-sm font-semibold flex items-center gap-2 disabled:opacity-50"
-          style={{ background: "var(--gradient-accent)" }}
-        >
-          {loadingDrift ? <Loader2 className="w-4 h-4 animate-spin" /> : <Activity className="w-4 h-4" />}
-          Load Report
-        </button>
-      </div>
+      <div className="flex-1 overflow-y-auto px-8 py-6 space-y-6 max-w-4xl">
+        {/* Controls */}
+        <Card>
+          <CardContent className="p-4 flex flex-col sm:flex-row gap-3 items-center bg-white/[0.02]">
+            <input
+              placeholder="Enter Project ID..."
+              value={projectId}
+              onChange={e => setProjectId(e.target.value)}
+              onKeyDown={e => e.key === "Enter" && loadDrift()}
+              className="flex-1 w-full sm:max-w-sm px-3 py-2 rounded-md text-sm outline-none bg-[#0e0e0f] border border-white/10 text-white focus:border-orange-500/50 transition-colors"
+            />
+            <Button
+              onClick={loadDrift}
+              disabled={!projectId || loadingDrift}
+              className="w-full sm:w-auto"
+            >
+              {loadingDrift ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Activity className="w-4 h-4 mr-2" />}
+              Load Report
+            </Button>
+          </CardContent>
+        </Card>
 
-      {drift && (
-        <>
-          {/* Drift summary cards */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {[
-              { label: "Drift Detected", value: drift.drift_detected ? "YES" : "NO", color: drift.drift_detected ? "text-red-400" : "text-green-400" },
-              { label: "Drift Score", value: drift.drift_score.toFixed(4), color: drift.drift_score > drift.drift_threshold ? "text-red-400" : "text-green-400" },
-              { label: "Threshold", value: drift.drift_threshold.toFixed(2), color: "text-white" },
-              { label: "Retrain", value: drift.retrain_recommended ? "Recommended" : "Not needed", color: drift.retrain_recommended ? "text-amber-400" : "text-green-400" },
-            ].map(c => (
-              <div key={c.label} className="glass-card p-4">
-                <div className="text-xs text-[var(--text-muted)] mb-1">{c.label}</div>
-                <div className={`text-xl font-bold ${c.color}`}>{c.value}</div>
-              </div>
-            ))}
-          </div>
-
-          {/* Feature drifts */}
-          {Object.keys(drift.feature_drifts).length > 0 && (
-            <div className="glass-card p-5">
-              <h2 className="text-sm font-semibold text-white mb-4">Feature Drift Scores</h2>
-              <div className="space-y-3">
-                {Object.entries(drift.feature_drifts)
-                  .sort(([, a], [, b]) => (b as number) - (a as number))
-                  .slice(0, 10)
-                  .map(([feat, score]) => (
-                    <div key={feat} className="flex items-center gap-3">
-                      <div className="w-32 text-xs text-[var(--text-muted)] truncate">{feat}</div>
-                      <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background: "rgba(255,255,255,0.06)" }}>
-                        <div
-                          className="h-full rounded-full transition-all"
-                          style={{
-                            width: `${Math.min((score as number) * 100, 100)}%`,
-                            background: (score as number) > drift.drift_threshold ? "#f87171" : "#4ade80",
-                          }}
-                        />
-                      </div>
-                      <div className="text-xs font-mono text-white w-14 text-right">{(score as number).toFixed(4)}</div>
-                    </div>
-                  ))}
-              </div>
-            </div>
-          )}
-
-          {/* Alert rules */}
-          <div className="glass-card p-5">
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-sm font-semibold text-white flex items-center gap-2">
-                <Bell className="w-4 h-4 text-blue-400" /> Alert Rules
-              </h2>
-              <button
-                onClick={() => setShowAddRule(v => !v)}
-                className="flex items-center gap-1 text-xs text-blue-400 hover:text-blue-300 transition-colors"
-              >
-                <Plus className="w-3.5 h-3.5" /> Add Rule
-              </button>
-            </div>
-
-            {showAddRule && (
-              <div className="mb-4 p-4 rounded-lg border space-y-3" style={{ borderColor: "var(--border)", background: "rgba(255,255,255,0.02)" }}>
-                <div className="grid grid-cols-2 gap-3">
-                  <input placeholder="Rule name" value={newRule.name} onChange={e => setNewRule(r => ({ ...r, name: e.target.value }))}
-                    className="px-3 py-2 rounded-lg border text-sm bg-transparent text-white outline-none" style={{ borderColor: "var(--border)" }} />
-                  <select value={newRule.metric_name} onChange={e => setNewRule(r => ({ ...r, metric_name: e.target.value }))}
-                    className="px-3 py-2 rounded-lg border text-sm bg-transparent text-[var(--text-secondary)] outline-none" style={{ borderColor: "var(--border)" }}>
-                    <option value="drift_score">Drift Score</option>
-                    <option value="accuracy">Accuracy</option>
-                    <option value="performance_drop">Performance Drop</option>
-                  </select>
-                  <input placeholder="Threshold (e.g. 0.2)" value={newRule.threshold} onChange={e => setNewRule(r => ({ ...r, threshold: e.target.value }))}
-                    className="px-3 py-2 rounded-lg border text-sm bg-transparent text-white outline-none" style={{ borderColor: "var(--border)" }} />
-                  <select value={newRule.direction} onChange={e => setNewRule(r => ({ ...r, direction: e.target.value }))}
-                    className="px-3 py-2 rounded-lg border text-sm bg-transparent text-[var(--text-secondary)] outline-none" style={{ borderColor: "var(--border)" }}>
-                    <option value="above">Above threshold</option>
-                    <option value="below">Below threshold</option>
-                  </select>
-                </div>
-                <button onClick={addRule} className="px-4 py-2 rounded-lg text-sm font-semibold" style={{ background: "var(--gradient-accent)" }}>
-                  Create Rule
-                </button>
-              </div>
-            )}
-
-            <div className="space-y-2">
-              {alertRules.length === 0 && <p className="text-sm text-[var(--text-muted)]">No alert rules configured for this project.</p>}
-              {alertRules.map(r => (
-                <div key={r.id} className="flex items-center justify-between p-3 rounded-lg border" style={{ borderColor: "var(--border)" }}>
-                  <div>
-                    <div className="text-sm text-white">{r.name}</div>
-                    <div className="text-xs text-[var(--text-muted)]">
-                      Alert when <span className="text-blue-400">{r.metric_name}</span> is{" "}
-                      <span className="text-white">{r.direction}</span>{" "}
-                      <span className="text-amber-400">{r.threshold}</span>
+        {drift && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="space-y-6">
+              {/* Drift summary */}
+              <Card className={cn(
+                "border-t-2",
+                drift.drift_detected ? "border-t-red-500 bg-red-500/5" : "border-t-emerald-500 bg-emerald-500/5"
+              )}>
+                <CardContent className="p-5">
+                  <div className="flex items-center gap-3 mb-6">
+                    {drift.drift_detected
+                      ? <AlertTriangle className="w-5 h-5 text-red-500" />
+                      : <Activity className="w-5 h-5 text-emerald-500" />
+                    }
+                    <div>
+                      <h2 className="text-sm font-semibold text-white/90">
+                        {drift.drift_detected ? "Drift Detected" : "No Drift Detected"}
+                      </h2>
+                      <span className="font-mono text-[0.65rem] text-white/40">
+                        Last Generated: {new Date(drift.generated_at).toLocaleTimeString()}
+                      </span>
                     </div>
                   </div>
-                  <button onClick={() => deleteRule(r.id)} className="p-1.5 rounded hover:bg-red-500/10 text-[var(--text-muted)] hover:text-red-400 transition-colors">
-                    <Trash2 className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              ))}
+
+                  <div className="grid grid-cols-3 gap-4 mb-4">
+                    {[
+                      { label: "Drift Score",  value: drift.drift_score.toFixed(4),   highlight: drift.drift_score > drift.drift_threshold },
+                      { label: "Threshold",   value: drift.drift_threshold.toFixed(2), highlight: false },
+                      { label: "Retrain",     value: drift.retrain_recommended ? "Recommended" : "Not needed", highlight: drift.retrain_recommended },
+                    ].map(c => (
+                      <div key={c.label}>
+                        <div className="font-mono text-[0.65rem] uppercase tracking-widest text-white/40 mb-1">
+                          {c.label}
+                        </div>
+                        <div
+                          className={cn(
+                            "font-mono text-lg font-semibold",
+                            c.highlight ? "text-red-500" : "text-white/90"
+                          )}
+                        >
+                          {c.value}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+
+                  {drift.retrain_reason && (
+                    <div className="px-4 py-3 mt-4 rounded-md text-xs bg-amber-500/10 border border-amber-500/20 text-amber-500">
+                      {drift.retrain_reason}
+                    </div>
+                  )}
+                </CardContent>
+              </Card>
+
+              {/* Feature drift bars */}
+              {Object.keys(drift.feature_drifts).length > 0 && (
+                <Card>
+                  <CardHeader className="py-3 px-5 border-b border-white/10">
+                    <CardTitle className="text-xs font-semibold text-white/70">Feature Drift Scores</CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-5 space-y-4">
+                    {Object.entries(drift.feature_drifts)
+                      .sort(([, a], [, b]) => b - a)
+                      .slice(0, 10)
+                      .map(([feat, score]) => (
+                        <div key={feat} className="flex items-center gap-4">
+                          <div className="w-28 font-mono text-[0.65rem] text-white/50 truncate" title={feat}>
+                            {feat}
+                          </div>
+                          <div className="flex-1 h-1.5 rounded-full overflow-hidden bg-white/10">
+                            <div
+                              className="h-full rounded-full transition-all duration-700"
+                              style={{
+                                width: `${Math.min(score * 100, 100)}%`,
+                                backgroundColor: score > drift.drift_threshold ? "#ef4444" : "#10b981",
+                              }}
+                            />
+                          </div>
+                          <div className="font-mono text-[0.65rem] w-12 text-right text-white/70">
+                            {score.toFixed(4)}
+                          </div>
+                        </div>
+                      ))}
+                  </CardContent>
+                </Card>
+              )}
+            </div>
+
+            <div className="space-y-6">
+              {/* Alert rules */}
+              <Card>
+                <CardHeader className="py-3 px-5 border-b border-white/10 flex flex-row items-center justify-between">
+                  <CardTitle className="text-xs font-semibold flex items-center gap-2 text-white/70">
+                    <Bell className="w-4 h-4 text-orange-500" />
+                    Alert Rules
+                  </CardTitle>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowAddRule(v => !v)}
+                    className="h-8 text-orange-500 hover:text-orange-400 hover:bg-orange-500/10"
+                  >
+                    <Plus className="w-3.5 h-3.5 mr-1" /> Add Rule
+                  </Button>
+                </CardHeader>
+                <CardContent className="p-5">
+                  {showAddRule && (
+                    <div className="mb-6 p-4 rounded-md border border-white/10 bg-white/[0.02] space-y-4">
+                      <div className="grid grid-cols-2 gap-3">
+                        <input placeholder="Rule name" value={newRule.name}
+                          onChange={e => setNewRule(r => ({ ...r, name: e.target.value }))}
+                          className="px-3 py-2 rounded-md text-sm outline-none bg-[#0e0e0f] border border-white/10 text-white focus:border-orange-500/50" />
+                        
+                        <select value={newRule.metric_name}
+                          onChange={e => setNewRule(r => ({ ...r, metric_name: e.target.value }))}
+                          className="px-3 py-2 rounded-md text-sm outline-none bg-[#0e0e0f] border border-white/10 text-white focus:border-orange-500/50">
+                          <option value="drift_score">Drift Score</option>
+                          <option value="accuracy">Accuracy</option>
+                          <option value="performance_drop">Performance Drop</option>
+                        </select>
+                        
+                        <input placeholder="0.2" value={newRule.threshold}
+                          onChange={e => setNewRule(r => ({ ...r, threshold: e.target.value }))}
+                          className="px-3 py-2 rounded-md text-sm outline-none bg-[#0e0e0f] border border-white/10 text-white focus:border-orange-500/50" />
+                        
+                        <select value={newRule.direction}
+                          onChange={e => setNewRule(r => ({ ...r, direction: e.target.value }))}
+                          className="px-3 py-2 rounded-md text-sm outline-none bg-[#0e0e0f] border border-white/10 text-white focus:border-orange-500/50">
+                          <option value="above">Above threshold</option>
+                          <option value="below">Below threshold</option>
+                        </select>
+                      </div>
+                      <Button onClick={addRule} className="w-full">
+                        Create Rule
+                      </Button>
+                    </div>
+                  )}
+
+                  <div className="space-y-3">
+                    {alertRules.length === 0 && !showAddRule && (
+                      <p className="text-sm text-white/40 text-center py-4">No alert rules configured.</p>
+                    )}
+                    {alertRules.map(r => (
+                      <div
+                        key={r.id}
+                        className="flex items-center justify-between px-4 py-3 rounded-md border border-white/10 bg-white/[0.02] hover:bg-white/[0.04] transition-colors"
+                      >
+                        <div>
+                          <div className="text-sm font-medium text-white/90">{r.name}</div>
+                          <div className="font-mono text-[0.65rem] mt-1 text-white/50">
+                            {r.metric_name} is {r.direction} <span className="text-orange-400 font-semibold">{r.threshold}</span>
+                          </div>
+                        </div>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => deleteRule(r.id)}
+                          className="h-8 w-8 text-white/40 hover:text-red-400 hover:bg-red-500/10"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
             </div>
           </div>
-        </>
-      )}
+        )}
+
+        {!drift && !loadingDrift && (
+          <EmptyState
+            icon={Activity}
+            title="Drift & Monitoring"
+            description="Enter a Project ID above to load the drift report and configure alerts."
+          />
+        )}
+      </div>
     </div>
   );
 }
