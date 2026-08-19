@@ -1,17 +1,27 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Brain, ArrowUpCircle, Archive, Loader2, Star } from "lucide-react";
+import { Brain, ArrowUpCircle, Loader2, Star, Link2 } from "lucide-react";
 import { api, MLModel } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import { useEventStore } from "@/lib/stores/useEventStore";
 
-const STAGE_COLOR: Record<string, string> = {
-  development: "text-gray-400 border-gray-500/30 bg-gray-500/10",
-  staging: "text-amber-400 border-amber-500/30 bg-amber-500/10",
-  production: "text-green-400 border-green-500/30 bg-green-500/10",
-  archived: "text-[var(--text-muted)] border-[var(--border)] bg-transparent",
-};
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/ui/empty-state";
+import {
+  Table, TableBody, TableCell, TableHead, TableHeader, TableRow
+} from "@/components/ui/table";
+import { cn } from "@/lib/utils";
+
+function StageBadge({ stage }: { stage: string }) {
+  const s = stage.toLowerCase();
+  if (s === "production") return <Badge variant="success" className="uppercase text-[0.65rem]">Production</Badge>;
+  if (s === "staging") return <Badge variant="warning" className="uppercase text-[0.65rem]">Staging</Badge>;
+  if (s === "development") return <Badge variant="secondary" className="uppercase text-[0.65rem]">Development</Badge>;
+  return <Badge variant="outline" className="uppercase text-[0.65rem] text-white/30 border-white/10">{stage}</Badge>;
+}
 
 export default function ModelsPage() {
   const { isTeamLead } = useAuth();
@@ -22,139 +32,136 @@ export default function ModelsPage() {
 
   const load = () => {
     setLoading(true);
-    api.listModels({ limit: 50 })
+    api.listModels({ limit: 100 })
       .then(r => setModels(r.models || []))
       .catch(console.error)
       .finally(() => setLoading(false));
   };
 
   useEffect(() => { load(); }, []);
-
   useEffect(() => {
-    const unsubRegistered = useEventStore.getState().subscribe("model.registered", () => load());
-    const unsubPromoted = useEventStore.getState().subscribe("model.promoted", () => load());
-    const unsubStageChanged = useEventStore.getState().subscribe("model.stage_changed", () => load());
-    
-    return () => {
-      unsubRegistered();
-      unsubPromoted();
-      unsubStageChanged();
-    };
+    const unsubA = useEventStore.getState().subscribe("model.registered",   () => load());
+    const unsubB = useEventStore.getState().subscribe("model.promoted",     () => load());
+    const unsubC = useEventStore.getState().subscribe("model.stage_changed",() => load());
+    return () => { unsubA(); unsubB(); unsubC(); };
   }, []);
 
   const promote = async (model: MLModel) => {
     const next = model.stage === "development" ? "staging" : "production";
     if (!confirm(`Promote ${model.model_name} to ${next}?`)) return;
     setPromoting(model.id);
-    try {
-      await api.promoteDeployment(model.id, next);
-      load();
-    } catch (e) { alert(String(e)); }
+    try { await api.promoteDeployment(model.id, next); load(); }
+    catch (e) { alert(String(e)); }
     finally { setPromoting(null); }
   };
 
-  const filtered = models.filter(m =>
-    stageFilter === "all" || m.stage === stageFilter
-  );
+  const filtered = stageFilter === "all" ? models : models.filter(m => m.stage === stageFilter);
 
   return (
-    <div className="p-6 space-y-6 max-w-6xl mx-auto">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2">
-            <Brain className="w-6 h-6 text-blue-400" /> Model Registry
-          </h1>
-          <p className="text-[var(--text-muted)] text-sm mt-1">{models.length} model versions across all projects</p>
-        </div>
+    <div className="flex flex-col h-full">
+      {/* Header */}
+      <div className="px-8 py-5 shrink-0 border-b border-white/10">
+        <h1 className="text-xl font-semibold text-white/90">Model Registry</h1>
+        <p className="text-xs mt-0.5 text-white/50">
+          {models.length} versions · {models.filter(m => m.stage === "production").length} in production
+        </p>
       </div>
 
-      {/* Stage filter tabs */}
-      <div className="flex gap-2 flex-wrap">
+      {/* Stage filter */}
+      <div className="px-8 py-4 flex items-center gap-2 flex-wrap border-b border-white/10 shrink-0">
         {["all", "development", "staging", "production", "archived"].map(s => (
           <button
             key={s}
             onClick={() => setStageFilter(s)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-medium capitalize transition-colors border ${
-              stageFilter === s
-                ? "border-blue-500 text-blue-400 bg-blue-500/10"
-                : "border-[var(--border)] text-[var(--text-muted)] hover:bg-white/5"
-            }`}
+            className={cn(
+              "px-3 py-1.5 rounded-md text-xs font-medium capitalize transition-all",
+              stageFilter === s 
+                ? "bg-orange-500/10 text-orange-500 border border-orange-500/20" 
+                : "bg-white/5 text-white/50 border border-white/5 hover:text-white/80 hover:bg-white/10"
+            )}
           >
-            {s} {s !== "all" && `(${models.filter(m => m.stage === s).length})`}
+            {s}{s !== "all" ? ` (${models.filter(m => m.stage === s).length})` : ""}
           </button>
         ))}
       </div>
 
-      {loading ? (
-        <div className="flex justify-center py-16"><Loader2 className="w-8 h-8 animate-spin text-blue-400" /></div>
-      ) : (
-        <div className="space-y-3">
-          {filtered.map(m => (
-            <div key={m.id} className="glass-card p-5">
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap mb-2">
-                    <span className="font-semibold text-white">{m.model_name}</span>
-                    <span className="text-xs text-[var(--text-muted)]">v{m.version}</span>
-                    <span className={`text-xs px-2 py-0.5 rounded-full border font-medium capitalize ${STAGE_COLOR[m.stage]}`}>
-                      {m.stage === "production" && <Star className="inline w-3 h-3 mr-0.5" />}
-                      {m.stage}
-                    </span>
-                  </div>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                    <div>
-                      <div className="text-xs text-[var(--text-muted)]">{m.primary_metric_name ?? "Metric"}</div>
-                      <div className="text-sm font-semibold text-green-400">
-                        {m.primary_metric_value != null ? m.primary_metric_value.toFixed(4) : "—"}
+      <div className="flex-1 overflow-y-auto px-8 py-6">
+        {loading ? (
+          <div className="space-y-3">
+            {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-16 w-full" />)}
+          </div>
+        ) : filtered.length === 0 ? (
+          <EmptyState
+            icon={Brain}
+            title={stageFilter === "all" ? "No models registered" : `No models in ${stageFilter}`}
+            description="Run a pipeline to train and register models automatically."
+          />
+        ) : (
+          <div className="rounded-lg border border-white/10 bg-[#0A0A0A]/80 shadow-sm overflow-hidden">
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead className="w-[300px]">Model</TableHead>
+                  <TableHead>Stage</TableHead>
+                  <TableHead>Primary Metric</TableHead>
+                  <TableHead>Version</TableHead>
+                  <TableHead>Created</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filtered.map((m) => (
+                  <TableRow key={m.id} className="hover:bg-white/[0.02]">
+                    <TableCell>
+                      <div className="font-medium text-white/90 flex items-center gap-2">
+                        {m.model_name}
+                        {m.stage === "production" && <Star className="w-3.5 h-3.5 text-emerald-500 fill-emerald-500" />}
                       </div>
-                    </div>
-                    <div>
-                      <div className="text-xs text-[var(--text-muted)]">Deployment v</div>
-                      <div className="text-sm text-white">#{m.deployment_version}</div>
-                    </div>
-                    <div>
-                      <div className="text-xs text-[var(--text-muted)]">Status</div>
-                      <div className="text-sm text-white capitalize">{m.status}</div>
-                    </div>
-                    <div>
-                      <div className="text-xs text-[var(--text-muted)]">Created</div>
-                      <div className="text-sm text-white">{new Date(m.created_at).toLocaleDateString()}</div>
-                    </div>
-                  </div>
-                  {m.deploy_url && (
-                    <a href={m.deploy_url} target="_blank" rel="noopener noreferrer"
-                      className="text-xs text-blue-400 mt-2 inline-block hover:underline">
-                      {m.deploy_url}
-                    </a>
-                  )}
-                </div>
-
-                {isTeamLead && m.stage !== "production" && m.stage !== "archived" && (
-                  <button
-                    onClick={() => promote(m)}
-                    disabled={promoting === m.id}
-                    className="flex items-center gap-2 px-3 py-2 rounded-lg border text-sm transition-colors hover:bg-white/5 shrink-0"
-                    style={{ borderColor: "var(--border)", color: "var(--text-secondary)" }}
-                  >
-                    {promoting === m.id
-                      ? <Loader2 className="w-4 h-4 animate-spin" />
-                      : <ArrowUpCircle className="w-4 h-4" />
-                    }
-                    Promote
-                  </button>
-                )}
-              </div>
-            </div>
-          ))}
-
-          {filtered.length === 0 && (
-            <div className="glass-card p-12 text-center">
-              <Brain className="w-12 h-12 text-[var(--text-muted)] mx-auto mb-3" />
-              <p className="text-[var(--text-secondary)]">No models in this stage. Run a pipeline to train models.</p>
-            </div>
-          )}
-        </div>
-      )}
+                      {m.deploy_url && (
+                        <a href={m.deploy_url} target="_blank" rel="noopener noreferrer"
+                           className="font-mono text-[0.65rem] text-orange-500 hover:underline flex items-center gap-1 mt-1 truncate max-w-[250px]">
+                          <Link2 className="w-3 h-3" /> {m.deploy_url.replace(/^https?:\/\//, '')}
+                        </a>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      <StageBadge stage={m.stage} />
+                    </TableCell>
+                    <TableCell>
+                      <span className="font-mono text-xs text-emerald-400">
+                        {m.primary_metric_value != null ? m.primary_metric_value.toFixed(4) : "—"}
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      <span className="font-mono text-xs text-white/50">
+                        #{m.deployment_version ?? "—"}
+                      </span>
+                    </TableCell>
+                    <TableCell>
+                      <span className="text-xs text-white/50">
+                        {new Date(m.created_at).toLocaleDateString()}
+                      </span>
+                    </TableCell>
+                    <TableCell className="text-right">
+                      {isTeamLead && m.stage !== "production" && m.stage !== "archived" && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => promote(m)}
+                          disabled={promoting === m.id}
+                        >
+                          {promoting === m.id ? <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> : <ArrowUpCircle className="w-3.5 h-3.5 mr-1.5" />}
+                          Promote
+                        </Button>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
