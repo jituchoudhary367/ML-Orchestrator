@@ -241,22 +241,34 @@ export default function NewProjectPage() {
             id="run-ml-agent"
             type="submit"
             disabled={isLoading || hasLlmKey === false}
-            className={`w-full py-6 rounded-xl text-sm font-semibold tracking-wide transition-all ${
+            className={`w-full group flex items-center justify-center gap-[2px] transition-all ${
               isLoading || hasLlmKey === false
-                ? "bg-white/5 text-white/40 cursor-not-allowed" 
-                : "bg-orange-500 hover:bg-orange-600 text-[#0a0a0a] shadow-[0_0_20px_rgba(249,115,22,0.3)]"
+                ? "opacity-50 cursor-not-allowed"
+                : ""
             }`}
           >
-            {isLoading ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin mr-2 inline" />
-                {stepLabel}
-              </>
-            ) : (
-              <>
-                LAUNCH PIPELINE
-              </>
-            )}
+            <div className={`h-14 flex items-center justify-center rounded-l-xl [clip-path:polygon(0_0,100%_0,calc(100%-16px)_100%,0_100%)] pr-8 pl-6 flex-1 text-sm font-semibold tracking-wide transition-all ${
+              isLoading || hasLlmKey === false
+                ? "bg-white/5 text-white/40"
+                : "bg-orange-500 hover:bg-orange-600 text-[#0a0a0a]"
+            }`}>
+              {isLoading ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin mr-2 inline" />
+                  {stepLabel}
+                </>
+              ) : (
+                "LAUNCH PIPELINE"
+              )}
+            </div>
+            
+            <div className={`h-14 flex items-center justify-center rounded-r-xl [clip-path:polygon(16px_0,100%_0,100%_100%,0_100%)] pl-6 pr-6 transition-all ${
+              isLoading || hasLlmKey === false
+                ? "bg-white/5 text-white/40"
+                : "bg-orange-500 hover:bg-orange-600 text-[#0a0a0a] group-hover:translate-x-0.5"
+            }`}>
+              <Rocket className="w-5 h-5" />
+            </div>
           </button>
         </form>
       </main>

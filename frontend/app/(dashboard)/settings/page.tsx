@@ -55,6 +55,39 @@ export default function SettingsPage() {
     finally { setSaving(false); }
   };
 
+  useEffect(() => {
+    // Auto-fetch models when provider or key is present
+    if (llmProvider !== "ollama" && !hasLlmKey && !llmApiKey) {
+      setAvailableModels([]);
+      return;
+    }
+
+    let isMounted = true;
+    const fetchModels = async () => {
+      setFetchingModels(true);
+      try {
+        const res = await api.listLLMModels(llmProvider, llmApiKey || undefined);
+        if (isMounted) {
+          const models = (res as any).models || [];
+          setAvailableModels(models);
+          if (models.length > 0 && !llmModel) {
+            setLlmModel(models[0]);
+          }
+        }
+      } catch (e: any) {
+        console.error("Failed to fetch models", e);
+      } finally {
+        if (isMounted) setFetchingModels(false);
+      }
+    };
+
+    const timeout = setTimeout(fetchModels, 500); // debounce
+    return () => {
+      isMounted = false;
+      clearTimeout(timeout);
+    };
+  }, [llmProvider, llmApiKey, hasLlmKey]);
+
   const saveLlmSettings = async () => {
     setLlmSaving(true);
     setLlmMessage(null);
@@ -70,22 +103,6 @@ export default function SettingsPage() {
       setLlmMessage({ type: "error", text: e.message || "Failed to update LLM Settings" });
     } finally {
       setLlmSaving(false);
-    }
-  };
-
-  const fetchModels = async () => {
-    setFetchingModels(true);
-    setLlmMessage(null);
-    try {
-      const res = await api.listLLMModels(llmProvider, llmApiKey || undefined);
-      setAvailableModels((res as any).models || []);
-      if ((res as any).models && (res as any).models.length > 0 && !llmModel) {
-        setLlmModel((res as any).models[0]);
-      }
-    } catch (e: any) {
-      setLlmMessage({ type: "error", text: e.message || "Failed to fetch models" });
-    } finally {
-      setFetchingModels(false);
     }
   };
 
@@ -308,22 +325,11 @@ export default function SettingsPage() {
                 </div>
               )}
 
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={fetchModels}
-                  disabled={fetchingModels || (!hasLlmKey && !llmApiKey && llmProvider !== "ollama")}
-                  className="px-4 py-2 rounded text-xs font-semibold border transition-colors duration-150 flex items-center gap-2"
-                  style={{ borderColor: "var(--border)", background: "var(--bg-surface)", color: "var(--text-primary)" }}
-                >
-                  {fetchingModels ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Brain className="w-3.5 h-3.5" />}
-                  Fetch Models
-                </button>
-              </div>
-
-              {availableModels.length > 0 && (
+              {availableModels.length > 0 ? (
                 <div>
-                  <label className="block text-xs mb-1.5" style={{ color: "var(--text-muted)" }}>Select Model</label>
+                  <label className="block text-xs mb-1.5" style={{ color: "var(--text-muted)" }}>
+                    Select Model {fetchingModels && <Loader2 className="inline w-3 h-3 animate-spin ml-1" />}
+                  </label>
                   <select
                     value={llmModel}
                     onChange={(e) => setLlmModel(e.target.value)}
@@ -336,7 +342,11 @@ export default function SettingsPage() {
                     ))}
                   </select>
                 </div>
-              )}
+              ) : fetchingModels ? (
+                <div className="flex items-center gap-2 text-xs text-orange-500">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" /> Fetching models...
+                </div>
+              ) : null}
 
               {llmMessage && (
                 <div

@@ -9,20 +9,20 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        default: "bg-orange-600 text-white hover:bg-orange-500 [clip-path:polygon(0_0,100%_0,calc(100%-10px)_100%,0_100%)] pr-6",
+        default: "bg-orange-600 text-white hover:bg-orange-500",
         destructive:
-          "bg-red-500/10 text-red-500 hover:bg-red-500/20 border-l-2 border-red-500 [clip-path:polygon(0_0,100%_0,calc(100%-10px)_100%,0_100%)] pr-6",
+          "bg-red-500/10 text-red-500 hover:bg-red-500/20 border border-red-500/20",
         outline:
-          "border-l-2 border-white/20 bg-white/5 hover:bg-white/10 text-white/90 [clip-path:polygon(0_0,100%_0,calc(100%-10px)_100%,0_100%)] pr-6",
+          "border border-white/20 bg-transparent hover:bg-white/5 text-white/90",
         secondary:
-          "bg-white/10 text-white/90 hover:bg-white/15 [clip-path:polygon(0_0,100%_0,calc(100%-10px)_100%,0_100%)] pr-6",
+          "bg-white/10 text-white/90 hover:bg-white/15",
         ghost: "hover:bg-white/5 text-white/80 hover:text-white rounded-md",
         link: "text-orange-500 underline-offset-4 hover:underline",
       },
       size: {
-        default: "h-9 pl-4 pr-6 py-2",
-        sm: "h-8 pl-3 pr-5 text-xs",
-        lg: "h-10 pl-8 pr-10",
+        default: "h-9 px-4 py-2 rounded-md",
+        sm: "h-8 px-3 text-xs rounded-md",
+        lg: "h-10 px-8 rounded-md",
         icon: "h-9 w-9 rounded-md",
       },
     },
@@ -36,18 +36,49 @@ const buttonVariants = cva(
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
-  asChild?: boolean
+  asChild?: boolean;
+  icon?: React.ReactNode;
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "button"
+  ({ className, variant, size, asChild = false, icon, children, ...props }, ref) => {
+    if (asChild) {
+      return (
+        <Slot
+          className={cn(buttonVariants({ variant, size, className }))}
+          ref={ref}
+          {...props}
+        >
+          {children}
+        </Slot>
+      )
+    }
+
+    if (icon) {
+      return (
+        <button
+          className={cn("group flex items-center gap-[2px] transition-all disabled:opacity-50 disabled:pointer-events-none p-0 bg-transparent border-none", className)}
+          ref={ref}
+          {...props}
+        >
+          <div className={cn(buttonVariants({ variant }), "h-full rounded-r-none [clip-path:polygon(0_0,100%_0,calc(100%-12px)_100%,0_100%)] pr-8 pl-4 py-2 flex items-center justify-center")}>
+            {children}
+          </div>
+          <div className={cn(buttonVariants({ variant }), "h-full rounded-l-none [clip-path:polygon(12px_0,100%_0,100%_100%,0_100%)] pl-5 pr-4 py-2 flex items-center justify-center transition-transform group-hover:translate-x-0.5")}>
+            {icon}
+          </div>
+        </button>
+      )
+    }
+
     return (
-      <Comp
+      <button
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
         {...props}
-      />
+      >
+        {children}
+      </button>
     )
   }
 )
