@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { User, Key, Bell, Shield, Copy, Check, Loader2, Users, Brain } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
 import React from "react";
@@ -185,14 +186,13 @@ export default function SettingsPage() {
                   style={{ background: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text-primary)" }}
                 />
               </div>
-              <button
+              <Button
                 onClick={saveProfile} disabled={saving}
-                className="flex items-center gap-2 px-4 py-2 rounded text-xs font-semibold disabled:opacity-50 transition-all hover:opacity-90"
-                style={{ background: "var(--accent)", color: "#0e0e0f" }}
+                className="w-full sm:w-auto"
+                icon={saving ? <Loader2 className="w-4 h-4 animate-spin" /> : saved ? <Check className="w-4 h-4" /> : undefined}
               >
-                {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : saved ? <Check className="w-3.5 h-3.5" /> : null}
                 {saved ? "Saved!" : "Save Changes"}
-              </button>
+              </Button>
             </div>
           )}
 
@@ -262,14 +262,12 @@ export default function SettingsPage() {
                   </div>
                 </div>
               ) : (
-                <button
+                <Button
                   onClick={generateKey} disabled={generatingKey}
-                  className="flex items-center gap-2 px-4 py-2 rounded text-xs font-semibold disabled:opacity-50 transition-all hover:opacity-90"
-                  style={{ background: "var(--accent)", color: "#0e0e0f" }}
+                  icon={generatingKey ? <Loader2 className="w-4 h-4 animate-spin" /> : <Key className="w-4 h-4" />}
                 >
-                  {generatingKey ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Key className="w-3.5 h-3.5" />}
                   Generate New API Key
-                </button>
+                </Button>
               )}
             </div>
           )}

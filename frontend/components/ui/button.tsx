@@ -40,6 +40,8 @@ export interface ButtonProps
   icon?: React.ReactNode;
 }
 
+import { ArrowRight } from "lucide-react"
+
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, icon, children, ...props }, ref) => {
     if (asChild) {
@@ -54,18 +56,24 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       )
     }
 
-    if (icon) {
+    const isIconSize = size === "icon";
+    const isGhostOrLink = variant === "ghost" || variant === "link";
+    const isCustomSplit = icon !== undefined;
+    const shouldSplit = !isIconSize && !isGhostOrLink && icon !== null;
+
+    if (shouldSplit) {
+      const renderIcon = icon || <ArrowRight className="w-4 h-4" />;
       return (
         <button
           className={cn("group flex items-center gap-[2px] transition-all disabled:opacity-50 disabled:pointer-events-none p-0 bg-transparent border-none", className)}
           ref={ref}
           {...props}
         >
-          <div className={cn(buttonVariants({ variant }), "h-full rounded-r-none [clip-path:polygon(0_0,100%_0,calc(100%-12px)_100%,0_100%)] pr-8 pl-4 py-2 flex items-center justify-center")}>
+          <div className={cn(buttonVariants({ variant, size }), "w-full rounded-r-none [clip-path:polygon(0_0,100%_0,calc(100%-12px)_100%,0_100%)] pr-8 flex items-center justify-center")}>
             {children}
           </div>
-          <div className={cn(buttonVariants({ variant }), "h-full rounded-l-none [clip-path:polygon(12px_0,100%_0,100%_100%,0_100%)] pl-5 pr-4 py-2 flex items-center justify-center transition-transform group-hover:translate-x-0.5")}>
-            {icon}
+          <div className={cn(buttonVariants({ variant, size }), "px-0 w-12 shrink-0 rounded-l-none [clip-path:polygon(12px_0,100%_0,100%_100%,0_100%)] flex items-center justify-center transition-transform group-hover:translate-x-0.5")}>
+            {renderIcon}
           </div>
         </button>
       )
