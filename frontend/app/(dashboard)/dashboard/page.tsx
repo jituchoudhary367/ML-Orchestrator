@@ -132,7 +132,7 @@ export default function DashboardPage() {
               </div>
             </CardContent>
           </Card>
-          
+
           <Card>
             <CardContent className="p-6">
               <p className="text-sm font-medium text-white/50">System Status</p>
@@ -249,7 +249,7 @@ export default function DashboardPage() {
             action={
               <Link href="/projects/new" passHref legacyBehavior>
                 <Button>
-                  Create your first project <ArrowRight className="w-4 h-4 ml-2" />
+                  Create your first project
                 </Button>
               </Link>
             }

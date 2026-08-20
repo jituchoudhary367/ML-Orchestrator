@@ -63,7 +63,7 @@ export function Sidebar() {
         </div>
         <div>
           <div className="leading-none font-bold text-xs tracking-widest uppercase text-white/90">
-            ML Orchestrator
+            <span className="text-[#f97316]">ML</span> Orchestrator
           </div>
           <div className="text-[0.65rem] mt-1 font-mono uppercase tracking-widest text-orange-500 font-semibold">
             AI Platform

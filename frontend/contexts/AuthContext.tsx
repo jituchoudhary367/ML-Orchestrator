@@ -17,6 +17,7 @@ interface AuthContextValue {
   isLoading: boolean;
   login: (token: string, user: User, rememberMe?: boolean) => void;
   logout: () => void;
+  updateUser: (updates: Partial<User>) => void;
   isAdmin: boolean;
   isTeamLead: boolean;
   isViewer: boolean;
@@ -28,6 +29,7 @@ const AuthContext = createContext<AuthContextValue>({
   isLoading: true,
   login: () => {},
   logout: () => {},
+  updateUser: () => {},
   isAdmin: false,
   isTeamLead: false,
   isViewer: false,
@@ -69,6 +71,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     window.location.href = "/login";
   };
 
+  const updateUser = (updates: Partial<User>) => {
+    if (!user) return;
+    const updatedUser = { ...user, ...updates };
+    setUser(updatedUser);
+    
+    // Update storage if it exists
+    if (localStorage.getItem("ml_user")) {
+      localStorage.setItem("ml_user", JSON.stringify(updatedUser));
+    } else if (sessionStorage.getItem("ml_user")) {
+      sessionStorage.setItem("ml_user", JSON.stringify(updatedUser));
+    }
+  };
+
   return (
     <AuthContext.Provider
       value={{
@@ -77,6 +92,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         isLoading,
         login,
         logout,
+        updateUser,
         isAdmin: user?.role === "admin",
         isTeamLead: ["admin", "team_lead"].includes(user?.role ?? ""),
         isViewer: user?.role === "viewer",

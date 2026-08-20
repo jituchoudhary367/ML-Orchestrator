@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Mail, Lock, User, Loader2, Eye, EyeOff, ArrowRight } from "lucide-react";
 import { api } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function LoginPage() {
@@ -86,7 +87,7 @@ export default function LoginPage() {
           <div className="flex items-center gap-3 mb-10">
             <img src="/logo.png" alt="ML Orchestrator" className="w-7 h-7 object-contain" />
             <span className="text-sm font-semibold tracking-wider uppercase text-white">
-              ML Orchestrator
+              <span className="text-[#f97316]">ML</span> Orchestrator
             </span>
           </div>
         </div>
@@ -274,14 +275,12 @@ export default function LoginPage() {
               )}
             </AnimatePresence>
 
-            <button
-              type="submit" disabled={loading}
-              className="group w-full py-3.5 mt-2 rounded-md text-sm font-semibold flex items-center justify-center gap-2 transition-all duration-200 hover:scale-[1.02] disabled:opacity-50 bg-[#f97316] text-[#0b0c0d] hover:bg-[#ea580c]"
+            <Button
+              type="submit" disabled={loading} size="lg" className="w-full mt-2"
+              icon={loading ? <Loader2 className="w-4 h-4 animate-spin" /> : undefined}
             >
-              {loading && <Loader2 className="w-4 h-4 animate-spin" />}
               {mode === "login" ? "Continue to Workspace" : mode === "register" ? "Create Workspace" : "Send Reset Link"} 
-              <ArrowRight className="w-4 h-4 ml-1 group-hover:translate-x-1 transition-transform" />
-            </button>
+            </Button>
           </form>
 
           {/* OAUTH BLOCK */}

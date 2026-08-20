@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight, Brain, Shield, RefreshCcw, Code2, Lock, Layers, GitBranch, Search, Wrench, Box, Zap, LineChart, CheckCircle, UploadCloud, Activity, X } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/AuthContext";
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -145,7 +146,7 @@ export default function LandingPage() {
           <Link href="/" className="flex items-center gap-2 group">
             <img src="/logo.png" alt="ML Orchestrator" className="w-7 h-7 object-contain" />
             <span className="text-sm font-semibold tracking-wider text-white group-hover:text-white/90 transition-colors">
-              ML Orchestrator AI
+              <span className="text-[#f97316]">ML</span> Orchestrator AI
             </span>
           </Link>
           
@@ -163,11 +164,10 @@ export default function LandingPage() {
               Sign in
             </Link>
           )}
-          <Link 
-            href={user ? "/dashboard" : "/login"} 
-            className="px-4 py-2 rounded text-xs font-semibold bg-[#f97316] text-[#0b0c0d] hover:bg-[#ea580c] transition-colors"
-          >
-            Launch App <ArrowRight className="inline-block w-3 h-3 ml-1" />
+          <Link href={user ? "/dashboard" : "/login"} passHref legacyBehavior>
+            <Button size="sm">
+              Launch App
+            </Button>
           </Link>
         </div>
       </header>
@@ -203,11 +203,10 @@ export default function LandingPage() {
               transition={{ duration: 0.6, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
               className="flex flex-wrap items-center justify-center lg:justify-start gap-4"
             >
-              <Link
-                href={user ? "/dashboard" : "/login"}
-                className="flex items-center gap-2 px-6 py-3 rounded text-sm font-semibold bg-[#f97316] text-[#0b0c0d] hover:scale-[1.02] transition-transform"
-              >
-                Launch ML Orchestrator <ArrowRight className="w-4 h-4" />
+              <Link href={user ? "/dashboard" : "/login"} passHref legacyBehavior>
+                <Button size="lg">
+                  Launch ML Orchestrator
+                </Button>
               </Link>
               <a
                 href="#how-it-works"
@@ -353,11 +352,10 @@ export default function LandingPage() {
           <p className="text-sm md:text-base mb-10 max-w-xl mx-auto text-gray-400 font-light">
             Join the technical workstation for autonomous machine-learning operations.
           </p>
-          <Link
-            href={user ? "/dashboard" : "/login"}
-            className="inline-flex items-center gap-2 px-8 py-4 rounded text-sm font-bold bg-[#f97316] text-[#0b0c0d] hover:scale-[1.02] hover:bg-[#ea580c] transition-all shadow-[0_0_30px_rgba(249,115,22,0.3)]"
-          >
-            Launch ML Orchestrator <ArrowRight className="w-4 h-4" />
+          <Link href={user ? "/dashboard" : "/login"} passHref legacyBehavior>
+            <Button size="lg" className="shadow-[0_0_30px_rgba(249,115,22,0.3)] mx-auto">
+              Launch ML Orchestrator
+            </Button>
           </Link>
         </section>
       </main>
@@ -367,7 +365,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-2">
             <img src="/logo.png" alt="ML Orchestrator" className="w-6 h-6 object-contain" />
-            <span className="text-xs font-semibold tracking-widest text-white uppercase">ML Orchestrator AI</span>
+            <span className="text-xs font-semibold tracking-widest text-white uppercase"><span className="text-[#f97316]">ML</span> Orchestrator AI</span>
           </div>
           
           <nav className="flex flex-wrap justify-center gap-6">

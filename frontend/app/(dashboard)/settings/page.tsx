@@ -10,11 +10,17 @@ import React from "react";
 type Tab = "profile" | "team" | "api" | "llm" | "notifications";
 
 export default function SettingsPage() {
-  const { user, isAdmin, isTeamLead } = useAuth();
+  const { user, isAdmin, isTeamLead, updateUser } = useAuth();
   const [tab, setTab] = useState<Tab>("profile");
   const [name, setName] = useState(user?.name ?? "");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  
+  useEffect(() => {
+    if (user?.name) {
+      setName(user.name);
+    }
+  }, [user?.name]);
   
   // API Key tab state
   const [apiKey, setApiKey] = useState<string | null>(null);
@@ -50,7 +56,12 @@ export default function SettingsPage() {
   const saveProfile = async () => {
     setSaving(true);
     try {
-      await api.updateMe({ name, notification_prefs: notifPrefs });
+      const res = await api.updateMe({ name, notification_prefs: notifPrefs });
+      if (res && res.user) {
+        updateUser(res.user);
+      } else {
+        updateUser({ name });
+      }
       setSaved(true); setTimeout(() => setSaved(false), 2000);
     } catch (e) { alert(String(e)); }
     finally { setSaving(false); }
