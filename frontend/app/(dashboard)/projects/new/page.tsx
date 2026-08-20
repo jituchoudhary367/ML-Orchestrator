@@ -254,7 +254,6 @@ export default function NewProjectPage() {
               </>
             ) : (
               <>
-                <Rocket className="w-4 h-4 mr-2 inline" />
                 LAUNCH PIPELINE
               </>
             )}

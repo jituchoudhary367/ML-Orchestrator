@@ -186,14 +186,20 @@ export const api = {
 
   listTeams: () => request<{ id: string; name: string; description: string }[]>("/auth/teams"),
 
-  // ── BYOK Settings ──
-  getLLMSettings: () => request<Record<string, unknown>>("/auth/me/llm-settings"),
-
-  updateLLMSettings: (llm_provider: string, llm_api_key?: string) =>
-    request<Record<string, unknown>>("/auth/me/llm-settings", {
+  // LLM / BYOK Settings
+  getLLMSettings: async () => request<any>("/auth/me/llm-settings"),
+  
+  updateLLMSettings: async (llm_provider: string, llm_model?: string, llm_api_key?: string) => 
+    request<any>("/auth/me/llm-settings", {
       method: "PUT",
-      body: JSON.stringify({ llm_provider, llm_api_key }),
+      body: JSON.stringify({ llm_provider, llm_model, llm_api_key }),
     }),
+
+  listLLMModels: async (provider: string, api_key?: string) => {
+    const params = new URLSearchParams({ provider });
+    if (api_key) params.append("api_key", api_key);
+    return request(`/auth/me/llm-models?${params.toString()}`);
+  },
 
   // ── Projects ─────────────────────────────────────────────────────────────
   createProject: (name: string, objective: string) =>

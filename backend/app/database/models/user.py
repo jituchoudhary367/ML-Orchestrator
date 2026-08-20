@@ -56,6 +56,7 @@ class User(Base):
 
     # Bring Your Own Key (BYOK) settings
     llm_provider = Column(String(50), nullable=True, default="groq")
+    llm_model = Column(String(100), nullable=True)
     encrypted_llm_api_key = Column(Text, nullable=True)
 
     # Notification preferences (JSON stored as text)

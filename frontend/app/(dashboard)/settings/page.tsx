@@ -26,6 +26,9 @@ export default function SettingsPage() {
   const [hasLlmKey, setHasLlmKey] = useState(false);
   const [llmSaving, setLlmSaving] = useState(false);
   const [llmMessage, setLlmMessage] = useState<{type: "success" | "error", text: string} | null>(null);
+  const [llmModel, setLlmModel] = useState("");
+  const [availableModels, setAvailableModels] = useState<string[]>([]);
+  const [fetchingModels, setFetchingModels] = useState(false);
 
   const [teamMembers, setTeamMembers] = useState<{id: string; name: string; email: string; role: string}[]>([]);
   const [notifPrefs, setNotifPrefs] = useState({ in_app: true, email: false, slack: false });
@@ -38,6 +41,7 @@ export default function SettingsPage() {
     // Load LLM settings
     api.getLLMSettings().then(data => {
       if (data.llm_provider) setLlmProvider(data.llm_provider as string);
+      if (data.llm_model) setLlmModel(data.llm_model as string);
       setHasLlmKey(!!data.has_key);
     }).catch(console.error);
   }, [isAdmin, isTeamLead]);
@@ -58,7 +62,7 @@ export default function SettingsPage() {
       if (llmProvider !== "ollama" && !llmApiKey && !hasLlmKey) {
         throw new Error("API Key is required for cloud providers.");
       }
-      await api.updateLLMSettings(llmProvider, llmApiKey || undefined);
+      await api.updateLLMSettings(llmProvider, llmModel, llmApiKey || undefined);
       setHasLlmKey(true);
       setLlmApiKey("");
       setLlmMessage({ type: "success", text: "LLM Settings updated successfully!" });
@@ -66,6 +70,22 @@ export default function SettingsPage() {
       setLlmMessage({ type: "error", text: e.message || "Failed to update LLM Settings" });
     } finally {
       setLlmSaving(false);
+    }
+  };
+
+  const fetchModels = async () => {
+    setFetchingModels(true);
+    setLlmMessage(null);
+    try {
+      const res = await api.listLLMModels(llmProvider, llmApiKey || undefined);
+      setAvailableModels((res as any).models || []);
+      if ((res as any).models && (res as any).models.length > 0 && !llmModel) {
+        setLlmModel((res as any).models[0]);
+      }
+    } catch (e: any) {
+      setLlmMessage({ type: "error", text: e.message || "Failed to fetch models" });
+    } finally {
+      setFetchingModels(false);
     }
   };
 
@@ -285,6 +305,36 @@ export default function SettingsPage() {
                   <p className="text-[0.65rem] mt-1.5" style={{ color: "var(--text-faint)" }}>
                     Your key is securely encrypted at rest. It is never shared.
                   </p>
+                </div>
+              )}
+
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={fetchModels}
+                  disabled={fetchingModels || (!hasLlmKey && !llmApiKey && llmProvider !== "ollama")}
+                  className="px-4 py-2 rounded text-xs font-semibold border transition-colors duration-150 flex items-center gap-2"
+                  style={{ borderColor: "var(--border)", background: "var(--bg-surface)", color: "var(--text-primary)" }}
+                >
+                  {fetchingModels ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Brain className="w-3.5 h-3.5" />}
+                  Fetch Models
+                </button>
+              </div>
+
+              {availableModels.length > 0 && (
+                <div>
+                  <label className="block text-xs mb-1.5" style={{ color: "var(--text-muted)" }}>Select Model</label>
+                  <select
+                    value={llmModel}
+                    onChange={(e) => setLlmModel(e.target.value)}
+                    className="w-full px-3 py-2 rounded text-sm outline-none"
+                    style={{ background: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text-primary)" }}
+                  >
+                    <option value="" disabled>Select a model...</option>
+                    {availableModels.map(m => (
+                      <option key={m} value={m}>{m}</option>
+                    ))}
+                  </select>
                 </div>
               )}
 

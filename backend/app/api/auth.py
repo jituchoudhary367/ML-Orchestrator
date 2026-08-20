@@ -172,12 +172,14 @@ def get_llm_settings(current_user: User = Depends(get_current_user)):
     has_key = bool(current_user.encrypted_llm_api_key)
     return {
         "llm_provider": current_user.llm_provider,
+        "llm_model": current_user.llm_model,
         "has_key": has_key,
     }
 
 
 class UpdateLLMSettingsRequest(BaseModel):
     llm_provider: str
+    llm_model: str | None = None
     llm_api_key: str | None = None
 
 
@@ -190,6 +192,9 @@ def update_llm_settings(
     from app.services.security import encrypt_api_key
     
     current_user.llm_provider = req.llm_provider
+    if req.llm_model is not None:
+        current_user.llm_model = req.llm_model
+        
     if req.llm_api_key:
         if req.llm_provider == "ollama":
             current_user.encrypted_llm_api_key = encrypt_api_key("ollama")
@@ -198,6 +203,50 @@ def update_llm_settings(
             
     db.commit()
     return {"status": "ok", "message": "LLM Settings updated successfully"}
+
+
+@router.get("/me/llm-models")
+def list_llm_models(
+    provider: str,
+    api_key: str | None = None,
+    current_user: User = Depends(get_current_user),
+):
+    import httpx
+    from app.services.security import decrypt_api_key
+
+    # Resolve API Key
+    key_to_use = api_key
+    if not key_to_use and current_user.encrypted_llm_api_key and current_user.llm_provider == provider:
+        key_to_use = decrypt_api_key(current_user.encrypted_llm_api_key)
+
+    if provider != "ollama" and not key_to_use:
+        raise HTTPException(status_code=400, detail="API key is required to fetch models")
+
+    try:
+        if provider == "groq":
+            headers = {"Authorization": f"Bearer {key_to_use}"}
+            resp = httpx.get("https://api.groq.com/openai/v1/models", headers=headers, timeout=10.0)
+            resp.raise_for_status()
+            models = [m["id"] for m in resp.json().get("data", [])]
+            return {"models": sorted(models)}
+
+        elif provider == "openai":
+            headers = {"Authorization": f"Bearer {key_to_use}"}
+            resp = httpx.get("https://api.openai.com/v1/models", headers=headers, timeout=10.0)
+            resp.raise_for_status()
+            models = [m["id"] for m in resp.json().get("data", []) if "gpt" in m["id"] or "o1" in m["id"]]
+            return {"models": sorted(models)}
+
+        elif provider == "ollama":
+            resp = httpx.get("http://localhost:11434/api/tags", timeout=5.0)
+            resp.raise_for_status()
+            models = [m["name"] for m in resp.json().get("models", [])]
+            return {"models": sorted(models)}
+
+        else:
+            return {"models": []}
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Failed to fetch models: {str(e)}")
 
 
 # ── User management (admin only) ───────────────────────────────────────────

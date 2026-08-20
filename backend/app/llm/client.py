@@ -36,12 +36,14 @@ class LLMClient:
                             # Set appropriate base URL / model based on user's choice
                             if user.llm_provider == "openai":
                                 base_url = "https://api.openai.com/v1"
-                                self._model = "gpt-4o-mini"
+                                self._model = user.llm_model or "gpt-4o-mini"
                             elif user.llm_provider == "groq":
                                 base_url = "https://api.groq.com/openai/v1"
+                                self._model = user.llm_model or "llama3-70b-8192"
                             elif user.llm_provider == "ollama":
                                 base_url = "http://localhost:11434/v1"
                                 api_key = "ollama"
+                                self._model = user.llm_model or "llama3:latest"
                     db.close()
                 except Exception as e:
                     logger.error(f"Error fetching user API key: {e}")

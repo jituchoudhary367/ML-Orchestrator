@@ -72,3 +72,15 @@
 {"asctime": "2026-08-20T01:48:48Z", "levelname": "INFO", "name": "ml_orchestrator", "message": "Starting ML Orchestrator AI..."}
 {"asctime": "2026-08-20T01:48:52Z", "levelname": "INFO", "name": "ml_orchestrator", "message": "Database tables ensured."}
 {"asctime": "2026-08-20T01:48:52Z", "levelname": "INFO", "name": "ml_orchestrator", "message": "Event outbox publisher started."}
+{"asctime": "2026-08-20T02:27:56Z", "levelname": "INFO", "name": "ml_orchestrator", "message": "Shutting down ML Orchestrator AI."}
+{"asctime": "2026-08-20T02:27:56Z", "levelname": "INFO", "name": "ml_orchestrator", "message": "Outbox publisher stopped."}
+{"asctime": "2026-08-20T02:28:11Z", "levelname": "INFO", "name": "ml_orchestrator", "message": "Starting ML Orchestrator AI..."}
+{"asctime": "2026-08-20T02:29:21Z", "levelname": "INFO", "name": "ml_orchestrator", "message": "Database tables ensured."}
+{"asctime": "2026-08-20T02:29:21Z", "levelname": "INFO", "name": "ml_orchestrator", "message": "Event outbox publisher started."}
+{"asctime": "2026-08-20T08:12:44Z", "levelname": "INFO", "name": "ml_orchestrator", "message": "Shutting down ML Orchestrator AI."}
+{"asctime": "2026-08-20T08:12:44Z", "levelname": "INFO", "name": "ml_orchestrator", "message": "Outbox publisher stopped."}
+{"asctime": "2026-08-20T08:12:49Z", "levelname": "INFO", "name": "ml_orchestrator", "message": "Starting ML Orchestrator AI..."}
+{"asctime": "2026-08-20T08:13:27Z", "levelname": "INFO", "name": "ml_orchestrator", "message": "Database tables ensured."}
+{"asctime": "2026-08-20T08:13:27Z", "levelname": "INFO", "name": "ml_orchestrator", "message": "Event outbox publisher started."}
+{"asctime": "2026-08-20T08:13:31Z", "levelname": "INFO", "name": "ml_orchestrator", "message": "Shutting down ML Orchestrator AI."}
+{"asctime": "2026-08-20T08:13:31Z", "levelname": "INFO", "name": "ml_orchestrator", "message": "Outbox publisher stopped."}
