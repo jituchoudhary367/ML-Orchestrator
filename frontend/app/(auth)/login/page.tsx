@@ -90,11 +90,11 @@ export default function LoginPage() {
         </div>
 
         {/* MIDDLE SECTION: Large Isometric Image */}
-        <div className="relative flex-1 w-full min-h-[300px] flex items-start justify-center mt-0 mb-8">
+        <div className="relative flex-1 w-full min-h-[300px] flex items-center justify-start mt-0 mb-8">
           <img
-            src="/images/auth.png"
+            src="/images/auth1.jpeg"
             alt="Autonomous ML Environment"
-            className="w-[125%] max-w-none h-[125%] object-contain object-top -ml-[12.5%] relative z-0"
+            className="w-full h-auto object-contain object-left relative z-0 rounded-xl border border-[#222]"
           />
         </div>
 
