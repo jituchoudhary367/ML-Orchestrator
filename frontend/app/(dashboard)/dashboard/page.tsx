@@ -155,7 +155,7 @@ export default function DashboardPage() {
             </Button>
           </Link>
           <Link href="/projects/new">
-            <Button size="sm" className="bg-[#f97316] hover:bg-[#ea580c] text-white border-0 shadow-none">
+            <Button size="sm" className="text-white border-0 shadow-none">
               <Plus className="w-3.5 h-3.5 mr-2" /> New Project
             </Button>
           </Link>
