@@ -215,16 +215,16 @@ export default function ProjectDashboard() {
         <div className="flex items-center gap-2">
           {isTerminal && (
             <>
-              <Button variant="outline" size="sm" asChild className="border-emerald-500/30 text-emerald-500 hover:bg-emerald-500/10 hover:text-emerald-400">
-                <Link href={`/projects/${projectId}/results`}>
+              <Link href={`/projects/${projectId}/results`} passHref legacyBehavior>
+                <Button variant="outline" size="sm" className="border-emerald-500/30 text-emerald-500 hover:bg-emerald-500/10 hover:text-emerald-400">
                   <BarChart3 className="w-3.5 h-3.5 mr-1.5" /> Results
-                </Link>
-              </Button>
-              <Button variant="outline" size="sm" asChild className="border-orange-500/30 text-orange-500 hover:bg-orange-500/10 hover:text-orange-400">
-                <Link href={`/projects/${projectId}/monitoring`}>
+                </Button>
+              </Link>
+              <Link href={`/projects/${projectId}/monitoring`} passHref legacyBehavior>
+                <Button variant="outline" size="sm" className="border-orange-500/30 text-orange-500 hover:bg-orange-500/10 hover:text-orange-400">
                   <Eye className="w-3.5 h-3.5 mr-1.5" /> Monitoring
-                </Link>
-              </Button>
+                </Button>
+              </Link>
             </>
           )}
           <Button variant="ghost" size="icon" onClick={() => fetchInitialStatus(projectId)} className="h-8 w-8">
@@ -328,11 +328,11 @@ export default function ProjectDashboard() {
                 <p className="text-sm text-white/50 mb-6 max-w-sm">
                   The model has been successfully trained, evaluated, and registered in the model registry.
                 </p>
-                <Button asChild className="bg-emerald-600 hover:bg-emerald-700 text-white">
-                  <Link href={`/projects/${projectId}/results`}>
+                <Link href={`/projects/${projectId}/results`} passHref legacyBehavior>
+                  <Button className="bg-emerald-600 hover:bg-emerald-700 text-white">
                     View Results & Deploy
-                  </Link>
-                </Button>
+                  </Button>
+                </Link>
               </CardContent>
             </Card>
           )}

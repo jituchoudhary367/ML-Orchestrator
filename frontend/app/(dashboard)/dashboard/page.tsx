@@ -74,16 +74,16 @@ export default function DashboardPage() {
           <p className="text-xs mt-0.5 text-white/50">ML Orchestration Activity & Metrics</p>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="outline" size="sm" asChild>
-            <Link href="/datasets">
+          <Link href="/datasets" passHref legacyBehavior>
+            <Button variant="outline" size="sm">
               <UploadCloud className="w-4 h-4 mr-2" /> Upload Dataset
-            </Link>
-          </Button>
-          <Button size="sm" asChild>
-            <Link href="/projects/new">
+            </Button>
+          </Link>
+          <Link href="/projects/new" passHref legacyBehavior>
+            <Button size="sm">
               <Plus className="w-4 h-4 mr-2" /> New Project
-            </Link>
-          </Button>
+            </Button>
+          </Link>
         </div>
       </div>
 
@@ -247,11 +247,11 @@ export default function DashboardPage() {
             title="Your workspace is empty"
             description="Upload a dataset, describe your goal, and watch the ML pipeline run autonomously."
             action={
-              <Button asChild>
-                <Link href="/projects/new">
+              <Link href="/projects/new" passHref legacyBehavior>
+                <Button>
                   Create your first project <ArrowRight className="w-4 h-4 ml-2" />
-                </Link>
-              </Button>
+                </Button>
+              </Link>
             }
           />
         )}

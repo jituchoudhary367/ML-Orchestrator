@@ -359,15 +359,13 @@ export default function SettingsPage() {
                 </div>
               )}
 
-              <button
+              <Button
                 onClick={saveLlmSettings}
                 disabled={llmSaving || (llmProvider !== "ollama" && !hasLlmKey && !llmApiKey)}
-                className="flex items-center gap-2 px-4 py-2 rounded text-xs font-semibold transition-all disabled:opacity-50 hover:opacity-90"
-                style={{ background: "var(--accent)", color: "#0e0e0f" }}
+                icon={llmSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Brain className="w-4 h-4" />}
               >
-                {llmSaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Brain className="w-3.5 h-3.5" />}
                 Save Configuration
-              </button>
+              </Button>
             </div>
           )}
 
@@ -409,14 +407,12 @@ export default function SettingsPage() {
                   />
                 </div>
               )}
-              <button
+              <Button
                 onClick={saveProfile}
-                className="flex items-center gap-2 px-4 py-2 rounded text-xs font-semibold transition-all hover:opacity-90"
-                style={{ background: "var(--accent)", color: "#0e0e0f" }}
+                icon={saved ? <Check className="w-4 h-4" /> : undefined}
               >
-                {saved ? <Check className="w-3.5 h-3.5" /> : null}
                 {saved ? "Saved!" : "Save Preferences"}
-              </button>
+              </Button>
             </div>
           )}
         </div>

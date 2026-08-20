@@ -76,11 +76,12 @@ export default function ProjectsPage() {
             {projects.length} total · {projects.filter(p => p.status === "running").length} active
           </p>
         </div>
-        <Button size="sm" asChild>
-          <Link href="/projects/new">
-            <Plus className="w-4 h-4 mr-2" /> New Project
-          </Link>
-        </Button>
+        <Link href="/projects/new" passHref legacyBehavior>
+          <Button size="sm">
+            <Plus className="w-4 h-4 mr-2" />
+            New Project
+          </Button>
+        </Link>
       </div>
 
       {/* Filters */}
@@ -136,9 +137,9 @@ export default function ProjectsPage() {
             description={search || statusFilter !== "all" ? "Try adjusting your filters or search terms." : "Create your first project to start the ML orchestration."}
             action={
               (!search && statusFilter === "all") ? (
-                <Button asChild>
-                  <Link href="/projects/new">Create Project</Link>
-                </Button>
+                <Link href="/projects/new" passHref legacyBehavior>
+                  <Button>Create your first project</Button>
+                </Link>
               ) : (
                 <Button variant="outline" onClick={() => { setSearch(""); setStatusFilter("all"); }}>
                   Clear Filters

@@ -234,11 +234,11 @@ export default function DatasetsPage() {
                 <Button variant="outline" className="w-full" onClick={() => setSelected(null)}>
                   Close
                 </Button>
-                <Button className="w-full" asChild>
-                  <a href={`/api/v1/datasets/${selected.id}/download`} download>
+                <a href={`/api/v1/datasets/${selected.id}/download`} download className="block">
+                  <Button className="w-full" type="button">
                     <HardDrive className="w-4 h-4 mr-2" /> Download
-                  </a>
-                </Button>
+                  </Button>
+                </a>
               </div>
             </div>
           </div>
