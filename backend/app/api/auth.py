@@ -116,7 +116,11 @@ def forgot_password(req: ForgotPasswordRequest, db: Session = Depends(get_db)):
 @router.post("/oauth/google", response_model=TokenResponse)
 async def oauth_google(req: OAuthRequest, db: Session = Depends(get_db)):
     auth_service = AuthService(db)
-    user = await auth_service.google_login(req.code, req.redirect_uri)
+    try:
+        user = await auth_service.google_login(req.code, req.redirect_uri)
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=str(e))
+    
     if not user:
         raise HTTPException(status_code=400, detail="Google OAuth failed")
     token = create_access_token(user.id, user.role)

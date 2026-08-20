@@ -55,6 +55,17 @@ export default function LoginPage() {
     }
   };
 
+  const handleGoogleLogin = () => {
+    const redirectUri = encodeURIComponent(`${window.location.origin}/auth/google/callback`);
+    window.location.href = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID}&redirect_uri=${redirectUri}&response_type=code&scope=openid email profile`;
+  };
+
+  const handleGithubLogin = () => {
+    // GitHub handles redirect URIs mostly from the dashboard, but we can pass it if we want. 
+    // Usually it's enough to just redirect to the authorize endpoint.
+    window.location.href = `https://github.com/login/oauth/authorize?client_id=${process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID}&scope=user:email`;
+  };
+
   const inputStyle = {
     background: "#0b0c0d",
     border: "1px solid #222",
@@ -248,8 +259,9 @@ export default function LoginPage() {
           </div>
 
           <div className="grid grid-cols-2 gap-4">
-            <a
-              href={`https://accounts.google.com/o/oauth2/v2/auth?client_id=${process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID}&redirect_uri=${encodeURIComponent((process.env.NEXT_PUBLIC_FRONTEND_URL ?? "") + "/auth/google/callback")}&response_type=code&scope=openid email profile`}
+            <button
+              type="button"
+              onClick={handleGoogleLogin}
               className="flex items-center justify-center gap-2 py-3.5 rounded-md text-xs font-medium transition-colors duration-150 bg-[#0b0c0d] border border-[#222] hover:border-[#444] text-gray-300 hover:text-white hover:bg-[#111] group"
             >
               <svg className="w-4 h-4 opacity-70 group-hover:opacity-100 transition-opacity" viewBox="0 0 24 24">
@@ -259,16 +271,17 @@ export default function LoginPage() {
                 <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" />
               </svg>
               Google
-            </a>
-            <a
-              href={`https://github.com/login/oauth/authorize?client_id=${process.env.NEXT_PUBLIC_GITHUB_CLIENT_ID}&scope=user:email`}
+            </button>
+            <button
+              type="button"
+              onClick={handleGithubLogin}
               className="flex items-center justify-center gap-2 py-3.5 rounded-md text-xs font-medium transition-colors duration-150 bg-[#0b0c0d] border border-[#222] hover:border-[#444] text-gray-300 hover:text-white hover:bg-[#111] group"
             >
               <svg className="w-4 h-4 opacity-70 group-hover:opacity-100 transition-opacity" viewBox="0 0 24 24" fill="currentColor" stroke="none">
                 <path d="M12 2C6.477 2 2 6.477 2 12c0 4.418 2.865 8.166 6.839 9.489.5.092.682-.217.682-.482 0-.237-.008-.866-.013-1.7-2.782.603-3.369-1.34-3.369-1.34-.454-1.156-1.11-1.464-1.11-1.464-.908-.62.069-.608.069-.608 1.003.07 1.531 1.03 1.531 1.03.892 1.529 2.341 1.087 2.91.831.092-.646.35-1.086.636-1.336-2.22-.253-4.555-1.11-4.555-4.943 0-1.091.39-1.984 1.029-2.683-.103-.253-.446-1.27.098-2.647 0 0 .84-.269 2.75 1.025A9.578 9.578 0 0112 6.836c.85.004 1.705.114 2.504.336 1.909-1.294 2.747-1.025 2.747-1.025.546 1.379.203 2.394.1 2.647.64.699 1.028 1.592 1.028 2.683 0 3.842-2.339 4.687-4.566 4.935.359.309.678.919.678 1.852 0 1.336-.012 2.415-.012 2.743 0 .267.18.578.688.48C19.138 20.161 22 16.416 22 12c0-5.523-4.477-10-10-10z" />
               </svg>
               GitHub
-            </a>
+            </button>
           </div>
 
 

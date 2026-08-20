@@ -166,7 +166,7 @@ class AuthService:
                 access_token = token_data.get("access_token")
                 if not access_token:
                     logger.error(f"Google OAuth token exchange failed: {token_data}")
-                    return None
+                    raise ValueError(f"Google OAuth token exchange failed: {token_data}")
 
                 # Fetch user info
                 user_res = await client.get(
@@ -184,7 +184,7 @@ class AuthService:
             )
         except Exception as e:
             logger.error(f"Google OAuth error: {e}")
-            return None
+            raise
 
     async def github_login(self, code: str, redirect_uri: str | None = None) -> User | None:
         """Exchange GitHub OAuth code for user info and upsert user."""
