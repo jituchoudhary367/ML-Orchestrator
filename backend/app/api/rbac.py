@@ -3,7 +3,7 @@ RBAC middleware — FastAPI dependencies for authentication and role enforcement
 """
 import logging
 
-from fastapi import Depends, HTTPException, Security, status
+from fastapi import Depends, HTTPException, Security, status, Query
 from fastapi.security import APIKeyHeader, HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
@@ -22,17 +22,24 @@ api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False)
 async def get_current_user(
     credentials: HTTPAuthorizationCredentials | None = Security(bearer_scheme),
     api_key: str | None = Security(api_key_header),
+    token: str | None = Query(None, description="Fallback JWT token from query param (used for SSE)"),
     db: Session = Depends(get_db),
 ) -> User:
     """
-    Extract current user from JWT bearer token or X-API-Key header.
-    Raises 401 if neither is present or valid.
+    Extract current user from JWT bearer token, X-API-Key header, or token query param.
+    Raises 401 if none is present or valid.
     """
     auth_service = AuthService(db)
 
-    # Try Bearer JWT first
+    # Try Bearer JWT from header
+    jwt_token = None
     if credentials and credentials.credentials:
-        payload = decode_access_token(credentials.credentials)
+        jwt_token = credentials.credentials
+    elif token:
+        jwt_token = token
+
+    if jwt_token:
+        payload = decode_access_token(jwt_token)
         if payload:
             user = auth_service.get_user_by_id(payload["sub"])
             if user and user.is_active:
@@ -54,11 +61,12 @@ async def get_current_user(
 async def get_optional_user(
     credentials: HTTPAuthorizationCredentials | None = Security(bearer_scheme),
     api_key: str | None = Security(api_key_header),
+    token: str | None = Query(None, description="Fallback JWT token from query param (used for SSE)"),
     db: Session = Depends(get_db),
 ) -> User | None:
     """Like get_current_user but returns None instead of raising 401."""
     try:
-        return await get_current_user(credentials, api_key, db)
+        return await get_current_user(credentials, api_key, token, db)
     except HTTPException:
         return None
 

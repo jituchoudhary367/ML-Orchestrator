@@ -164,7 +164,7 @@ export default function LandingPage() {
               Sign in
             </Link>
           )}
-          <Link href={user ? "/dashboard" : "/login"} passHref legacyBehavior>
+          <Link href={user ? "/dashboard" : "/login"}>
             <Button size="sm">
               Launch App
             </Button>
@@ -203,7 +203,7 @@ export default function LandingPage() {
               transition={{ duration: 0.6, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
               className="flex flex-wrap items-center justify-center lg:justify-start gap-4"
             >
-              <Link href={user ? "/dashboard" : "/login"} passHref legacyBehavior>
+              <Link href={user ? "/dashboard" : "/login"}>
                 <Button size="lg">
                   Launch ML Orchestrator
                 </Button>
@@ -246,21 +246,75 @@ export default function LandingPage() {
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.5 }}
-          className="w-full max-w-5xl px-6 pb-16"
+          className="w-full max-w-5xl px-6 py-6"
         >
-          <div className="flex flex-wrap items-center justify-center lg:justify-start gap-x-12 gap-y-4 pt-8 border-t border-[#222]">
-            <div className="flex items-center gap-2 text-xs font-mono text-gray-400 uppercase tracking-widest">
-              <Brain className="w-4 h-4 text-[#f97316]" /> 11 Specialized Agents
+          <div className="relative flex flex-col md:flex-row justify-between items-start md:items-center w-full gap-8 md:gap-0 mt-4">
+            
+            {/* Background connecting line (visible on desktop) */}
+            <div className="hidden md:block absolute top-[22px] left-0 w-full h-[1px] bg-white/5 -z-10 overflow-hidden">
+              <motion.div
+                className="absolute top-0 left-0 h-full w-[150px] bg-gradient-to-r from-transparent via-[#f97316] to-transparent opacity-50"
+                animate={{ x: ["-150px", "1000px"] }}
+                transition={{ repeat: Infinity, duration: 4, ease: "linear" }}
+              />
             </div>
-            <div className="flex items-center gap-2 text-xs font-mono text-gray-400 uppercase tracking-widest">
-              <RefreshCcw className="w-4 h-4 text-[#f97316]" /> Real-time Execution
+
+            {/* Node 1 */}
+            <div className="flex flex-col items-center bg-black px-2 md:px-4 z-10 mx-auto md:mx-0 group">
+              <div className="relative mb-3">
+                <div className="absolute inset-0 bg-[#f97316]/20 blur-md rounded-full transition-all group-hover:bg-[#f97316]/40" />
+                <div className="relative bg-[#111] border border-[#f97316]/30 p-2.5 rounded-full">
+                  <Brain className="w-4 h-4 text-[#f97316]" />
+                </div>
+              </div>
+              <div className="text-center">
+                <p className="text-[0.65rem] md:text-xs font-mono text-white tracking-widest uppercase mb-1">11 Specialized Agents</p>
+                <p className="text-[0.55rem] md:text-[0.6rem] text-gray-400 font-light tracking-wide uppercase">Coordinated intelligence</p>
+              </div>
             </div>
-            <div className="flex items-center gap-2 text-xs font-mono text-gray-400 uppercase tracking-widest">
-              <Shield className="w-4 h-4 text-[#f97316]" /> Self-Healing Pipelines
+
+            {/* Node 2 */}
+            <div className="flex flex-col items-center bg-black px-2 md:px-4 z-10 mx-auto md:mx-0 group mt-4 md:mt-0">
+              <div className="relative mb-3">
+                <div className="absolute inset-0 bg-[#f97316]/15 blur-md rounded-full transition-all group-hover:bg-[#f97316]/40" />
+                <div className="relative bg-[#111] border border-[#f97316]/20 p-2.5 rounded-full">
+                  <RefreshCcw className="w-4 h-4 text-[#f97316]" />
+                </div>
+              </div>
+              <div className="text-center">
+                <p className="text-[0.65rem] md:text-xs font-mono text-white/90 tracking-widest uppercase mb-1">Real-Time Execution</p>
+                <p className="text-[0.55rem] md:text-[0.6rem] text-gray-500 font-light tracking-wide uppercase">Events stream live</p>
+              </div>
             </div>
-            <div className="flex items-center gap-2 text-xs font-mono text-gray-400 uppercase tracking-widest">
-              <Code2 className="w-4 h-4 text-[#f97316]" /> Production Ready
+
+            {/* Node 3 */}
+            <div className="flex flex-col items-center bg-black px-2 md:px-4 z-10 mx-auto md:mx-0 group mt-4 md:mt-0">
+              <div className="relative mb-3">
+                <div className="absolute inset-0 bg-[#f97316]/10 blur-md rounded-full transition-all group-hover:bg-[#f97316]/40" />
+                <div className="relative bg-[#111] border border-[#f97316]/15 p-2.5 rounded-full">
+                  <Shield className="w-4 h-4 text-[#f97316]" />
+                </div>
+              </div>
+              <div className="text-center">
+                <p className="text-[0.65rem] md:text-xs font-mono text-white/80 tracking-widest uppercase mb-1">Self-Healing Pipelines</p>
+                <p className="text-[0.55rem] md:text-[0.6rem] text-gray-500 font-light tracking-wide uppercase">Detect. Recover. Continue.</p>
+              </div>
             </div>
+
+            {/* Node 4 */}
+            <div className="flex flex-col items-center bg-[#0a0a0a] px-2 md:px-4 z-10 mx-auto md:mx-0 group mt-4 md:mt-0">
+              <div className="relative mb-3">
+                <div className="absolute inset-0 bg-[#f97316]/5 blur-md rounded-full transition-all group-hover:bg-[#f97316]/40" />
+                <div className="relative bg-[#111] border border-[#f97316]/10 p-2.5 rounded-full">
+                  <Code2 className="w-4 h-4 text-[#f97316]" />
+                </div>
+              </div>
+              <div className="text-center">
+                <p className="text-[0.65rem] md:text-xs font-mono text-white/70 tracking-widest uppercase mb-1">Production Ready</p>
+                <p className="text-[0.55rem] md:text-[0.6rem] text-gray-600 font-light tracking-wide uppercase">Built for real workloads</p>
+              </div>
+            </div>
+
           </div>
         </motion.section>
 
@@ -352,7 +406,7 @@ export default function LandingPage() {
           <p className="text-sm md:text-base mb-10 max-w-xl mx-auto text-gray-400 font-light">
             Join the technical workstation for autonomous machine-learning operations.
           </p>
-          <Link href={user ? "/dashboard" : "/login"} passHref legacyBehavior>
+          <Link href={user ? "/dashboard" : "/login"}>
             <Button size="lg" className="shadow-[0_0_30px_rgba(249,115,22,0.3)] mx-auto">
               Launch ML Orchestrator
             </Button>

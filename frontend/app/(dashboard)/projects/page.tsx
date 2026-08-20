@@ -76,7 +76,7 @@ export default function ProjectsPage() {
             {projects.length} total · {projects.filter(p => p.status === "running").length} active
           </p>
         </div>
-        <Link href="/projects/new" passHref legacyBehavior>
+        <Link href="/projects/new">
           <Button size="sm">
             <Plus className="w-4 h-4 mr-2" />
             New Project
@@ -137,7 +137,7 @@ export default function ProjectsPage() {
             description={search || statusFilter !== "all" ? "Try adjusting your filters or search terms." : "Create your first project to start the ML orchestration."}
             action={
               (!search && statusFilter === "all") ? (
-                <Link href="/projects/new" passHref legacyBehavior>
+                <Link href="/projects/new">
                   <Button>Create your first project</Button>
                 </Link>
               ) : (
