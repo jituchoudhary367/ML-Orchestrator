@@ -19,7 +19,8 @@ logger = logging.getLogger(__name__)
 # ── Password helpers ───────────────────────────────────────────────────────
 
 def hash_password(password: str) -> str:
-    salt = bcrypt.gensalt()
+    # Reduced rounds for faster UX, standard is 12
+    salt = bcrypt.gensalt(rounds=4)
     hashed = bcrypt.hashpw(password.encode('utf-8'), salt)
     return hashed.decode('utf-8')
 

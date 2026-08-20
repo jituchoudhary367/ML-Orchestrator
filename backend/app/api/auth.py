@@ -49,6 +49,7 @@ class UpdateRoleRequest(BaseModel):
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
+    expires_in: int
     user: dict
 
 
@@ -93,8 +94,13 @@ def register(req: RegisterRequest, db: Session = Depends(get_db)):
         password=req.password,
         role=UserRole.admin if is_first else UserRole.data_scientist,
     )
+    from config import settings
     token = create_access_token(user.id, user.role)
-    return TokenResponse(access_token=token, user=_user_to_dict(user))
+    return TokenResponse(
+        access_token=token, 
+        expires_in=settings.JWT_EXPIRY_HOURS * 3600,
+        user=_user_to_dict(user)
+    )
 
 
 @router.post("/login", response_model=TokenResponse)
@@ -103,8 +109,13 @@ def login(req: LoginRequest, db: Session = Depends(get_db)):
     user = svc.authenticate_email_password(req.email, req.password)
     if not user:
         raise HTTPException(status_code=401, detail="Invalid credentials")
+    from config import settings
     token = create_access_token(user.id, user.role)
-    return TokenResponse(access_token=token, user=_user_to_dict(user))
+    return TokenResponse(
+        access_token=token, 
+        expires_in=settings.JWT_EXPIRY_HOURS * 3600,
+        user=_user_to_dict(user)
+    )
 
 
 @router.post("/forgot-password")
@@ -123,8 +134,13 @@ async def oauth_google(req: OAuthRequest, db: Session = Depends(get_db)):
     
     if not user:
         raise HTTPException(status_code=400, detail="Google OAuth failed")
+    from config import settings
     token = create_access_token(user.id, user.role)
-    return TokenResponse(access_token=token, user=_user_to_dict(user))
+    return TokenResponse(
+        access_token=token, 
+        expires_in=settings.JWT_EXPIRY_HOURS * 3600,
+        user=_user_to_dict(user)
+    )
 
 
 @router.post("/oauth/github", response_model=TokenResponse)
@@ -133,8 +149,13 @@ async def oauth_github(req: OAuthRequest, db: Session = Depends(get_db)):
     user = await auth_service.github_login(req.code, req.redirect_uri)
     if not user:
         raise HTTPException(status_code=400, detail="GitHub OAuth failed")
+    from config import settings
     token = create_access_token(user.id, user.role)
-    return TokenResponse(access_token=token, user=_user_to_dict(user))
+    return TokenResponse(
+        access_token=token, 
+        expires_in=settings.JWT_EXPIRY_HOURS * 3600,
+        user=_user_to_dict(user)
+    )
 
 
 @router.get("/me")
