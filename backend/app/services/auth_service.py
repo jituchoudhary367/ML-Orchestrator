@@ -147,7 +147,7 @@ class AuthService:
 
     # ── OAuth flows ────────────────────────────────────────────────────────
 
-    async def google_login(self, code: str) -> User | None:
+    async def google_login(self, code: str, redirect_uri: str | None = None) -> User | None:
         """Exchange Google OAuth code for user info and upsert user."""
         try:
             async with httpx.AsyncClient() as client:
@@ -158,7 +158,7 @@ class AuthService:
                         "code": code,
                         "client_id": settings.GOOGLE_CLIENT_ID,
                         "client_secret": settings.GOOGLE_CLIENT_SECRET,
-                        "redirect_uri": f"{settings.FRONTEND_URL}/auth/google/callback",
+                        "redirect_uri": redirect_uri or f"{settings.FRONTEND_URL}/auth/google/callback",
                         "grant_type": "authorization_code",
                     },
                 )
@@ -186,7 +186,7 @@ class AuthService:
             logger.error(f"Google OAuth error: {e}")
             return None
 
-    async def github_login(self, code: str) -> User | None:
+    async def github_login(self, code: str, redirect_uri: str | None = None) -> User | None:
         """Exchange GitHub OAuth code for user info and upsert user."""
         try:
             async with httpx.AsyncClient() as client:
@@ -196,6 +196,7 @@ class AuthService:
                         "client_id": settings.GITHUB_CLIENT_ID,
                         "client_secret": settings.GITHUB_CLIENT_SECRET,
                         "code": code,
+                        "redirect_uri": redirect_uri,
                     },
                     headers={"Accept": "application/json"},
                 )

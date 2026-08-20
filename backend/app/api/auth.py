@@ -34,6 +34,7 @@ class ForgotPasswordRequest(BaseModel):
 
 class OAuthRequest(BaseModel):
     code: str
+    redirect_uri: str | None = None
 
 
 class UpdateProfileRequest(BaseModel):
@@ -114,8 +115,8 @@ def forgot_password(req: ForgotPasswordRequest, db: Session = Depends(get_db)):
 
 @router.post("/oauth/google", response_model=TokenResponse)
 async def oauth_google(req: OAuthRequest, db: Session = Depends(get_db)):
-    svc = AuthService(db)
-    user = await svc.google_login(req.code)
+    auth_service = AuthService(db)
+    user = await auth_service.google_login(req.code, req.redirect_uri)
     if not user:
         raise HTTPException(status_code=400, detail="Google OAuth failed")
     token = create_access_token(user.id, user.role)
@@ -124,8 +125,8 @@ async def oauth_google(req: OAuthRequest, db: Session = Depends(get_db)):
 
 @router.post("/oauth/github", response_model=TokenResponse)
 async def oauth_github(req: OAuthRequest, db: Session = Depends(get_db)):
-    svc = AuthService(db)
-    user = await svc.github_login(req.code)
+    auth_service = AuthService(db)
+    user = await auth_service.github_login(req.code, req.redirect_uri)
     if not user:
         raise HTTPException(status_code=400, detail="GitHub OAuth failed")
     token = create_access_token(user.id, user.role)

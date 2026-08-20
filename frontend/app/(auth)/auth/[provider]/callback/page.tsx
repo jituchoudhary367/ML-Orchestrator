@@ -27,10 +27,11 @@ export default function AuthCallbackPage() {
     const exchangeCode = async () => {
       try {
         const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+        const redirect_uri = window.location.origin + `/auth/${provider}/callback`;
         const response = await fetch(`${baseUrl}/api/v1/auth/oauth/${provider}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ code }),
+          body: JSON.stringify({ code, redirect_uri }),
         });
 
         if (!response.ok) {
