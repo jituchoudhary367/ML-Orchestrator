@@ -21,7 +21,23 @@ export default function LoginPage() {
   const [rememberMe, setRememberMe] = useState(false);
   const [successMsg, setSuccessMsg] = useState("");
 
+  // Visual state for the pipeline demo on the left
+  const [activeStep, setActiveStep] = useState(2); // In reference it's on "Feature"
+  const steps = [
+    { name: "ANALYZE", desc: "Data profiling" },
+    { name: "CLEAN", desc: "Missing values" },
+    { name: "FEATURE", desc: "Engineering" },
+    { name: "TRAIN", desc: "Model training" },
+    { name: "EVALUATE", desc: "Validation" },
+    { name: "DEPLOY", desc: "Deployment" }
+  ];
 
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveStep((prev) => (prev + 1) % steps.length);
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [steps.length]);
 
   useEffect(() => {
     // If user is already logged in, push to dashboard immediately
@@ -77,11 +93,11 @@ export default function LoginPage() {
     <main className="grid grid-cols-1 lg:grid-cols-2 h-[100dvh] w-full overflow-hidden bg-[#0b0c0d] text-white selection:bg-orange-500/30">
 
       {/* LEFT COLUMN: VISUAL HERO */}
-      <section className="hidden lg:flex flex-col h-full border-r border-[#222] bg-[#0b0c0d] p-10 xl:p-14 overflow-y-auto">
+      <section className="hidden lg:flex flex-col h-full border-r border-[#222] bg-[#0b0c0d] p-10 xl:p-14 overflow-visible">
 
         {/* TOP SECTION: Logo & Badge */}
-        <div className="flex-none">
-          <div className="flex items-center gap-3 mb-10">
+        <div className="flex-none mb-6 z-10 relative">
+          <div className="flex items-center gap-3">
             <img src="/logo.png" alt="ML Orchestrator" className="w-7 h-7 object-contain" />
             <span className="text-sm font-semibold tracking-wider uppercase text-white">
               <span className="text-[#f97316]">ML</span> Orchestrator
@@ -90,19 +106,54 @@ export default function LoginPage() {
         </div>
 
         {/* MIDDLE SECTION: Large Isometric Image */}
-        <div className="relative flex-1 w-full min-h-[300px] flex items-start justify-center mt-0 mb-8">
+        <div className="relative flex-1 w-full flex items-start justify-start overflow-visible">
           <img
             src="/images/auth.png"
             alt="Autonomous ML Environment"
-            className="w-[125%] max-w-none h-[125%] object-contain object-top -ml-[12.5%] relative z-0"
+            className="w-[105%] max-w-none h-auto object-contain object-left-top -ml-4 mt-2"
           />
         </div>
 
+        {/* BOTTOM SECTION: Live Execution Context */}
+        <div className="flex-none w-full pb-6">
+          <div className="border border-[#222] rounded-xl p-4 bg-[#0b0c0d]/80 backdrop-blur-sm">
+            <h3 className="text-[0.65rem] font-mono tracking-widest uppercase text-[#f97316] mb-4">Live Execution Context</h3>
+            
+            <div className="relative flex justify-between items-start">
+              <div className="absolute top-1.5 left-2 right-2 h-[1px] bg-[#222] -z-10" />
+              <div 
+                className="absolute top-1.5 left-2 h-[1px] bg-[#f97316] -z-10 transition-all duration-700 ease-out" 
+                style={{ width: `calc(${(activeStep / (steps.length - 1)) * 100}% - 16px)` }} 
+              />
+              
+              {steps.map((step, idx) => {
+                const isActive = activeStep === idx;
+                const isPast = activeStep > idx;
+                
+                return (
+                  <div key={step.name} className="flex flex-col items-center gap-2">
+                    <div className="relative flex items-center justify-center">
+                      <div className={`w-3 h-3 rounded-full transition-colors duration-300 ${isActive ? 'bg-[#f97316] shadow-[0_0_12px_rgba(249,115,22,0.8)]' : isPast ? 'bg-[#22c55e]' : 'bg-[#222]'}`} />
+                    </div>
+                    <div className="flex flex-col items-center text-center">
+                      <span className={`text-[0.65rem] font-bold uppercase tracking-wider transition-colors ${isActive ? 'text-white' : isPast ? 'text-gray-300' : 'text-gray-600'}`}>
+                        {step.name}
+                      </span>
+                      <span className="text-[0.55rem] text-gray-500 mt-1 whitespace-nowrap hidden xl:block">
+                        {step.desc}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
 
       </section>
 
       {/* RIGHT COLUMN: AUTHENTICATION FORM */}
-      <section className="flex flex-col justify-center items-center h-full overflow-y-auto bg-[#0b0c0d] p-6 sm:p-12">
+      <section className="flex flex-col justify-center items-center h-full bg-[#0b0c0d] p-6 sm:p-12 relative z-20 shadow-2xl">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
