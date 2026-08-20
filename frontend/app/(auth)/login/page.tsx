@@ -106,11 +106,11 @@ export default function LoginPage() {
         </div>
 
         {/* MIDDLE SECTION: Large Isometric Image */}
-        <div className="relative flex-1 w-full flex items-start justify-start overflow-visible">
+        <div className="relative flex-1 min-h-0 w-full flex items-start justify-start overflow-visible">
           <img
             src="/images/auth.png"
             alt="Autonomous ML Environment"
-            className="w-[105%] max-w-none h-auto object-contain object-left-top -ml-4 mt-2"
+            className="w-[105%] max-w-none h-full object-contain object-left-top -ml-4 mt-2"
           />
         </div>
 
@@ -153,7 +153,7 @@ export default function LoginPage() {
       </section>
 
       {/* RIGHT COLUMN: AUTHENTICATION FORM */}
-      <section className="flex flex-col justify-center items-center h-full bg-[#0b0c0d] p-6 sm:p-12 relative z-20 shadow-2xl">
+      <section className="flex flex-col justify-center items-center h-full overflow-y-auto bg-[#0b0c0d] p-6 sm:p-12 relative z-20 shadow-2xl">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
