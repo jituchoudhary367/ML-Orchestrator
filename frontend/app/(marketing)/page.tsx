@@ -9,10 +9,10 @@ import { useAuth } from "@/contexts/AuthContext";
 import { motion, AnimatePresence } from "framer-motion";
 
 const AGENTS_DATA = [
-  { 
+  {
     id: "planner",
-    name: "Planner", 
-    desc: "Strategic planning & orchestration", 
+    name: "Planner",
+    desc: "Strategic planning & orchestration",
     fullDesc: "The core orchestrator of the entire pipeline. It analyzes the user objective and dataset, breaking down the problem into a strategic execution graph, routing tasks to specialized agents.",
     icon: GitBranch,
     capabilities: ["Task Breakdown", "Agent Routing", "Graph Execution State"],
@@ -27,82 +27,82 @@ const AGENTS_DATA = [
     capabilities: ["Statistical Profiling", "Anomaly Detection", "Correlation Mapping"],
     log: "> [Analyst] Scanning 45,211 rows...\n> [Analyst] Detected 2.4% missing values in 'Age'.\n> [Analyst] EDA report generated... DONE"
   },
-  { 
+  {
     id: "cleaner",
-    name: "Cleaner", 
-    desc: "Cleans & prepares the data", 
+    name: "Cleaner",
+    desc: "Cleans & prepares the data",
     fullDesc: "Executes robust data cleaning pipelines. It handles missing value imputation, outlier clipping, and data type inference to ensure a pristine dataset for training.",
     icon: Wrench,
     capabilities: ["Automated Imputation", "Outlier Mitigation", "Type Casting"],
     log: "> [Cleaner] Applying Median Imputer to 'Age'...\n> [Cleaner] Clipping outliers in 'Income' (IQR method)...\n> [Cleaner] Data validation passed... DONE"
   },
-  { 
+  {
     id: "feature-engineer",
-    name: "Feature Engineer", 
-    desc: "Builds powerful features", 
+    name: "Feature Engineer",
+    desc: "Builds powerful features",
     fullDesc: "Synthesizes new predictive signals from raw data. It automatically applies transformations, binning, encodings, and domain-specific heuristics to maximize model performance.",
     icon: Layers,
     capabilities: ["Polynomial Expansion", "Target Encoding", "Dimensional Reduction"],
     log: "> [Feature Eng] Generating polynomial features...\n> [Feature Eng] Applying PCA to high-cardinality groups...\n> [Feature Eng] 14 new features created... DONE"
   },
-  { 
+  {
     id: "selector",
-    name: "Model Selector", 
-    desc: "Selects best algorithms", 
+    name: "Model Selector",
+    desc: "Selects best algorithms",
     fullDesc: "Evaluates the data characteristics and objective to recommend the optimal set of machine learning algorithms for the task, balancing speed, accuracy, and interpretability.",
     icon: Box,
     capabilities: ["Algorithm Matching", "Baseline Scoring", "Ensemble Planning"],
     log: "> [Selector] Objective: Binary Classification.\n> [Selector] Recommending: XGBoost, LightGBM, Random Forest.\n> [Selector] Algorithm matrix locked... DONE"
   },
-  { 
+  {
     id: "trainer",
-    name: "Trainer", 
-    desc: "Trains & optimizes models", 
+    name: "Trainer",
+    desc: "Trains & optimizes models",
     fullDesc: "The powerhouse of the system. It handles distributed model training, hyperparameter tuning via bayesian optimization, and cross-validation to ensure robust generalization.",
     icon: Zap,
     capabilities: ["Hyperparameter Tuning", "Cross-Validation", "Distributed Compute"],
     log: "> [Trainer] Initiating Optuna study (50 trials)...\n> [Trainer] Trial 12 finished with AUC: 0.942.\n> [Trainer] Best model saved (XGBoost_v4)... DONE"
   },
-  { 
+  {
     id: "evaluator",
-    name: "Evaluator", 
-    desc: "Evaluates & explains performance", 
+    name: "Evaluator",
+    desc: "Evaluates & explains performance",
     fullDesc: "Rigorously tests the trained model against holdout sets. It generates comprehensive metrics, confusion matrices, and SHAP-based feature importance for total explainability.",
     icon: LineChart,
     capabilities: ["Metrics Generation", "SHAP Explainability", "Bias Detection"],
     log: "> [Evaluator] Running predictions on test set...\n> [Evaluator] Final AUC: 0.945. Precision: 0.88.\n> [Evaluator] SHAP values computed... DONE"
   },
-  { 
+  {
     id: "reviewer",
-    name: "Reviewer", 
-    desc: "Quality gates & human approval", 
+    name: "Reviewer",
+    desc: "Quality gates & human approval",
     fullDesc: "Acts as the final safeguard before deployment. It checks performance thresholds, fairness constraints, and waits for manual human-in-the-loop approval if configured.",
     icon: CheckCircle,
     capabilities: ["Threshold Gates", "Fairness Auditing", "Human-in-the-loop"],
     log: "> [Reviewer] Model meets 0.90 AUC threshold.\n> [Reviewer] Fairness audit passed (p-value > 0.05).\n> [Reviewer] Awaiting final human sign-off... APPROVED"
   },
-  { 
+  {
     id: "deployer",
-    name: "Deployer", 
-    desc: "Containerizes & deploys models", 
+    name: "Deployer",
+    desc: "Containerizes & deploys models",
     fullDesc: "Takes the approved model artifact, packages it into a production-ready Docker container with a high-performance inference API (FastAPI), and deploys it to the cluster.",
     icon: UploadCloud,
     capabilities: ["Dockerization", "API Generation", "Cluster Scaling"],
     log: "> [Deployer] Packaging model.pkl & dependencies...\n> [Deployer] Building Docker image (infer:v1)...\n> [Deployer] Container running on port 8080... DONE"
   },
-  { 
+  {
     id: "monitor",
-    name: "Monitor", 
-    desc: "Observes & detects data drift", 
+    name: "Monitor",
+    desc: "Observes & detects data drift",
     fullDesc: "Continuously observes the model in production. It tracks inference latency, data drift, and concept drift, alerting the system if performance begins to degrade over time.",
     icon: Activity,
     capabilities: ["Drift Detection", "Latency Tracking", "Alert Routing"],
     log: "> [Monitor] Health check: OK (24ms latency).\n> [Monitor] Analyzing recent 1,000 requests for drift...\n> [Monitor] Feature drift detected in 'Income'. Alerting Planner."
   },
-  { 
+  {
     id: "healer",
-    name: "Self Healer", 
-    desc: "Detects issues & auto-recovers", 
+    name: "Self Healer",
+    desc: "Detects issues & auto-recovers",
     fullDesc: "The autonomous maintenance worker. When the Monitor detects drift or failure, the Self Healer automatically triggers a pipeline retrain or rolls back to the previous stable model.",
     icon: Shield,
     capabilities: ["Automated Retraining", "Model Rollback", "State Recovery"],
@@ -114,12 +114,12 @@ export default function LandingPage() {
   const { user } = useAuth();
   const [isAgentsModalOpen, setIsAgentsModalOpen] = useState(false);
   const [activeAgentId, setActiveAgentId] = useState(AGENTS_DATA[0].id);
-  
+
   const activeAgent = AGENTS_DATA.find(a => a.id === activeAgentId) || AGENTS_DATA[0];
 
   // Subtle parallax
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
-  
+
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
       // Very restrained movement
@@ -127,29 +127,29 @@ export default function LandingPage() {
       const y = (e.clientY / window.innerHeight - 0.5) * 10;
       setMousePosition({ x, y });
     };
-    
+
     // Only apply if the user hasn't requested reduced motion
     const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     if (!mediaQuery.matches) {
       window.addEventListener('mousemove', handleMouseMove);
     }
-    
+
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []);
 
   return (
     <div className="flex flex-col min-h-screen bg-[#0b0c0d] text-white selection:bg-orange-500/30">
-      
+
       {/* 3. HEADER */}
       <header className="sticky top-0 z-50 flex items-center justify-between px-6 py-4 bg-[#0b0c0d]/90 backdrop-blur-md border-b border-[#222]">
         <div className="flex items-center gap-10">
           <Link href="/" className="flex items-center gap-2 group">
             <img src="/logo.png" alt="ML Orchestrator" className="w-7 h-7 object-contain" />
             <span className="text-sm font-semibold tracking-wider text-white group-hover:text-white/90 transition-colors">
-              <span className="text-[#f97316]">ML</span> Orchestrator AI
+              <span className="text-[#f97316]">ML</span> Orchestrator
             </span>
           </Link>
-          
+
           <nav className="hidden lg:flex items-center gap-6">
             <Link href="#product" className="text-xs font-medium text-gray-400 hover:text-white transition-colors">Product</Link>
             <Link href="#how-it-works" className="text-xs font-medium text-gray-400 hover:text-white transition-colors">How It Works</Link>
@@ -157,7 +157,7 @@ export default function LandingPage() {
             <Link href="#agents" className="text-xs font-medium text-gray-400 hover:text-white transition-colors">Agents</Link>
           </nav>
         </div>
-        
+
         <div className="flex items-center gap-4">
           {!user && (
             <Link href="/login" className="text-xs font-medium text-gray-300 hover:text-white transition-colors">
@@ -173,12 +173,12 @@ export default function LandingPage() {
       </header>
 
       <main className="flex-1 flex flex-col items-center w-full">
-        
+
         {/* 4. HERO */}
         <section id="product" className="w-full max-w-7xl px-6 pt-10 pb-12 grid lg:grid-cols-2 gap-12 items-start">
           {/* Left: Text */}
           <div className="flex flex-col items-center lg:items-start text-center lg:text-left z-10 mt-4 lg:mt-8">
-            <motion.h1 
+            <motion.h1
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
@@ -187,8 +187,8 @@ export default function LandingPage() {
               Your Autonomous<br />
               <span className="text-[#f97316]">ML Engineer.</span>
             </motion.h1>
-            
-            <motion.p 
+
+            <motion.p
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
@@ -196,8 +196,8 @@ export default function LandingPage() {
             >
               Turn raw data into production-ready machine learning systems. Simply upload a dataset, describe your objective, and let specialized AI agents orchestrate the entire lifecycle.
             </motion.p>
-            
-            <motion.div 
+
+            <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.6, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
@@ -218,7 +218,7 @@ export default function LandingPage() {
           </div>
 
           {/* Right: Isometric Image */}
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 0.8, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
@@ -229,9 +229,9 @@ export default function LandingPage() {
               transition={{ type: "spring", stiffness: 50, damping: 20, mass: 1 }}
               className="relative w-full h-full max-w-[800px] mx-auto aspect-[4/3]"
             >
-              <Image 
-                src="/images/image3.png" 
-                alt="ML Orchestrator Isometric Dashboard" 
+              <Image
+                src="/images/image3.png"
+                alt="ML Orchestrator Isometric Dashboard"
                 fill
                 priority
                 className="object-contain drop-shadow-[0_0_40px_rgba(249,115,22,0.15)]"
@@ -242,7 +242,7 @@ export default function LandingPage() {
         </section>
 
         {/* 5. HERO CAPABILITY STRIP */}
-        <motion.section 
+        <motion.section
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, delay: 0.5 }}
@@ -266,7 +266,7 @@ export default function LandingPage() {
 
         {/* 6. HOW IT WORKS */}
         <section id="how-it-works" className="w-full max-w-[1400px] px-6 py-8 border-t border-[#222] flex flex-col items-center">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}
@@ -274,8 +274,8 @@ export default function LandingPage() {
             className="w-full relative flex justify-center mt-12"
           >
             {/* The single 6-step strip image containing the text and title */}
-            <img 
-              src="/images/image1.png" 
+            <img
+              src="/images/image1.png"
               alt="ML Orchestrator Steps: Describe, Analyze, Build, Evaluate, Deploy, Monitor"
               className="w-full h-auto object-contain max-w-[1150px]"
             />
@@ -285,7 +285,7 @@ export default function LandingPage() {
         {/* 8. AUTONOMOUS AGENTS SECTION */}
         <section id="agents" className="w-full max-w-7xl px-6 py-16 border-t border-[#222] grid lg:grid-cols-2 gap-12 items-start">
           {/* Left: Text */}
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, x: -30 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true, margin: "-100px" }}
@@ -294,7 +294,7 @@ export default function LandingPage() {
           >
             <span className="text-[0.6rem] font-mono uppercase tracking-[0.2em] text-[#f97316] mb-4 block">Autonomous Agents</span>
             <h2 className="text-4xl md:text-5xl font-medium mb-6 text-white leading-tight">
-              A Team of 11 AI Agents.<br/>One Unified Mission.
+              A Team of 11 AI Agents.<br />One Unified Mission.
             </h2>
             <p className="text-sm font-light text-gray-400 max-w-lg mb-8 leading-relaxed">
               Each agent specializes in a distinct stage of the ML lifecycle, collaborating through LangGraph to deliver reliable, production-grade machine-learning workflows.
@@ -308,7 +308,7 @@ export default function LandingPage() {
           </motion.div>
 
           {/* Right: Agents Image */}
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, scale: 0.95 }}
             whileInView={{ opacity: 1, scale: 1 }}
             viewport={{ once: true, margin: "-100px" }}
@@ -316,9 +316,9 @@ export default function LandingPage() {
             className="w-full relative min-h-[400px] lg:min-h-[500px] flex items-start justify-center"
           >
             <div className="relative w-full h-full max-w-[700px] aspect-[4/3] group">
-              <Image 
-                src="/images/image2.png" 
-                alt="Autonomous Agents Ring" 
+              <Image
+                src="/images/image2.png"
+                alt="Autonomous Agents Ring"
                 fill
                 className="object-contain drop-shadow-[0_0_60px_rgba(249,115,22,0.1)] group-hover:scale-105 transition-transform duration-700 ease-out"
                 sizes="(max-width: 768px) 100vw, 50vw"
@@ -329,15 +329,15 @@ export default function LandingPage() {
 
         {/* 10. FEATURES SECTION */}
         <section id="features" className="w-full max-w-[1400px] px-6 py-16 border-t border-[#222] flex flex-col items-center">
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-100px" }}
             transition={{ duration: 0.8 }}
             className="w-full relative flex justify-center"
           >
-            <img 
-              src="/images/image4.png" 
+            <img
+              src="/images/image4.png"
               alt="ML Orchestrator Features: Real-time Execution, Model Tracking, Self-Healing, Local Deployment, Secure & Enterprise"
               className="w-full h-auto object-contain max-w-[1200px]"
             />
@@ -365,9 +365,9 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
           <div className="flex items-center gap-2">
             <img src="/logo.png" alt="ML Orchestrator" className="w-6 h-6 object-contain" />
-            <span className="text-xs font-semibold tracking-widest text-white uppercase"><span className="text-[#f97316]">ML</span> Orchestrator AI</span>
+            <span className="text-xs font-semibold tracking-widest text-white uppercase"><span className="text-[#f97316]">ML</span> Orchestrator</span>
           </div>
-          
+
           <nav className="flex flex-wrap justify-center gap-6">
             <Link href="#product" className="text-[0.65rem] font-mono uppercase tracking-widest text-gray-500 hover:text-white transition-colors">Product</Link>
             <Link href="#how-it-works" className="text-[0.65rem] font-mono uppercase tracking-widest text-gray-500 hover:text-white transition-colors">How It Works</Link>
@@ -391,7 +391,7 @@ export default function LandingPage() {
       {/* AGENTS SHOWCASE MODAL */}
       <AnimatePresence>
         {isAgentsModalOpen && (
-          <motion.div 
+          <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -407,7 +407,7 @@ export default function LandingPage() {
             >
               {/* Header */}
               <div className="flex-none p-6 sm:p-10 pb-6 border-b border-[#222] relative bg-[#111]">
-                <button 
+                <button
                   onClick={() => setIsAgentsModalOpen(false)}
                   className="absolute top-8 right-8 p-2 rounded-full bg-[#222] hover:bg-[#f97316] text-gray-400 hover:text-[#0b0c0d] transition-colors z-50"
                 >
@@ -458,8 +458,8 @@ export default function LandingPage() {
                     >
                       <div className="flex items-center gap-6 mb-10">
                         <div className="w-24 h-24 flex-shrink-0 rounded-2xl bg-gradient-to-br from-[#f97316]/20 to-transparent border border-[#f97316]/30 flex items-center justify-center shadow-[0_0_40px_rgba(249,115,22,0.15)] relative overflow-hidden">
-                           <div className="absolute inset-0 bg-[#f97316]/10 animate-pulse" />
-                           <activeAgent.icon className="w-12 h-12 text-[#f97316] relative z-10" />
+                          <div className="absolute inset-0 bg-[#f97316]/10 animate-pulse" />
+                          <activeAgent.icon className="w-12 h-12 text-[#f97316] relative z-10" />
                         </div>
                         <div className="flex-1">
                           <h2 className="text-4xl font-medium text-white mb-3 tracking-tight">{activeAgent.name}</h2>
@@ -507,7 +507,7 @@ export default function LandingPage() {
                       </div>
                     </motion.div>
                   </AnimatePresence>
-                  
+
                   {/* Decorative background logo/icon */}
                   <div className="absolute -bottom-20 -right-20 text-[#111] opacity-20 pointer-events-none transition-all duration-700 blur-[2px]">
                     <activeAgent.icon className="w-[400px] h-[400px]" />
