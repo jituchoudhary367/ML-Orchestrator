@@ -93,10 +93,10 @@ export default function LoginPage() {
     <main className="grid grid-cols-1 lg:grid-cols-2 h-[100dvh] w-full overflow-hidden bg-[#0b0c0d] text-white selection:bg-orange-500/30">
 
       {/* LEFT COLUMN: VISUAL HERO */}
-      <section className="hidden lg:flex flex-col h-full border-r border-[#222] bg-[#0b0c0d] p-10 xl:p-14 overflow-visible">
+      <section className="hidden lg:flex flex-col h-full border-r border-[#222] bg-[#0b0c0d] px-10 xl:px-14 pt-2 xl:pt-4 pb-8 xl:pb-10 overflow-visible">
 
         {/* TOP SECTION: Logo & Badge */}
-        <div className="flex-none mb-6 z-10 relative">
+        <div className="flex-none mt-4 mb-2 z-10 relative">
           <div className="flex items-center gap-3">
             <img src="/logo.png" alt="ML Orchestrator" className="w-7 h-7 object-contain" />
             <span className="text-sm font-semibold tracking-wider uppercase text-white">
