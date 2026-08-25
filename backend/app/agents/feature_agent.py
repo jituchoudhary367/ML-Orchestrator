@@ -31,6 +31,9 @@ def _load_for_features(state: MLState) -> pd.DataFrame:
     path = state.cleaned_dataset_path or state.feature_set_path
     est_mb = ctx.get("estimated_memory_mb", 0)
 
+    from app.services.storage_service import StorageService
+    StorageService().download_file(path)
+
     if engine_name == "polars":
         try:
             from app.data.engine import PolarsEngine
@@ -102,6 +105,9 @@ class FeatureAgent:
         features_dir.mkdir(parents=True, exist_ok=True)
         feature_path = features_dir / "feature_set.csv"
         df.to_csv(feature_path, index=False)
+
+        from app.services.storage_service import StorageService
+        StorageService().upload_file(str(feature_path))
 
         state.feature_set_path = str(feature_path)
         state.new_features = all_new_features

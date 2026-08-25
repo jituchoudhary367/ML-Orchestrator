@@ -40,6 +40,9 @@ class LLMClient:
                             elif user.llm_provider == "groq":
                                 base_url = "https://api.groq.com/openai/v1"
                                 self._model = user.llm_model or "llama3-70b-8192"
+                            elif user.llm_provider == "openrouter":
+                                base_url = "https://openrouter.ai/api/v1"
+                                self._model = user.llm_model or "moonshotai/kimi-k2.6:free"
                             elif user.llm_provider == "ollama":
                                 base_url = "http://localhost:11434/v1"
                                 api_key = "ollama"

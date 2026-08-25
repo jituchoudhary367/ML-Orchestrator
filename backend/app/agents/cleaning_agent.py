@@ -33,6 +33,9 @@ def _load_for_cleaning(state: MLState) -> pd.DataFrame:
     path = state.dataset_path
     est_mb = ctx.get("estimated_memory_mb", 0)
 
+    from app.services.storage_service import StorageService
+    StorageService().download_file(path)
+
     if engine_name == "polars":
         try:
             from app.data.engine import PolarsEngine
@@ -130,6 +133,11 @@ class CleaningAgent:
         # ── Save preprocessing objects for inference ───────────────────────
         preprocessor_path = cleaned_dir / "preprocessor.joblib"
         joblib.dump({"imputer": imputer, "encoder": encoder, "scaler": scaler}, preprocessor_path)
+
+        from app.services.storage_service import StorageService
+        storage = StorageService()
+        storage.upload_file(str(cleaned_path))
+        storage.upload_file(str(preprocessor_path))
 
         summary["final_shape"] = {"rows": len(df), "cols": len(df.columns)}
         summary["final_columns"] = list(df.columns)

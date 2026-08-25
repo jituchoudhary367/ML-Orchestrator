@@ -211,6 +211,10 @@ class AWSDeployer:
         deploy_dir.mkdir(parents=True, exist_ok=True)
         manifest_path = deploy_dir / "k8s-manifest.yaml"
         manifest_path.write_text(manifest)
+        
+        from app.services.storage_service import StorageService
+        StorageService().upload_file(str(manifest_path))
+        
         logger.info(f"K8s manifest written: {manifest_path}")
         return str(manifest_path)
 

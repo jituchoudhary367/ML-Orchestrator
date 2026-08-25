@@ -28,6 +28,10 @@ class DatasetService:
         with open(dest_path, "wb") as f:
             f.write(content)
 
+        # Sync to Supabase
+        from app.services.storage_service import StorageService
+        StorageService().upload_file(str(dest_path))
+
         file_size = len(content)
 
         # Calculate file hash for version tracking

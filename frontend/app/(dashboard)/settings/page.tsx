@@ -28,7 +28,7 @@ export default function SettingsPage() {
   const [copied, setCopied] = useState(false);
   
   // LLM Settings tab state
-  const [llmProvider, setLlmProvider] = useState("groq");
+  const [llmProvider, setLlmProvider] = useState("openrouter");
   const [llmApiKey, setLlmApiKey] = useState("");
   const [hasLlmKey, setHasLlmKey] = useState(false);
   const [llmSaving, setLlmSaving] = useState(false);
@@ -36,6 +36,20 @@ export default function SettingsPage() {
   const [llmModel, setLlmModel] = useState("");
   const [availableModels, setAvailableModels] = useState<string[]>([]);
   const [fetchingModels, setFetchingModels] = useState(false);
+  const [isCustomModel, setIsCustomModel] = useState(false);
+
+  const OPENROUTER_FREE_MODELS = [
+    "moonshotai/kimi-k2.6:free",
+    "minimax/minimax-m3:free",
+    "z-ai/glm-5.2:free",
+    "google/gemma-4-26b-a4b-it:free",
+    "minimax/minimax-m2.7:free",
+    "google/gemma-4-31b-it:free",
+    "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "poolside/laguna-s-2.1:free",
+    "nvidia/nemotron-3-super-120b-a12b:free",
+    "cohere/north-mini-code:free",
+  ];
 
   const [teamMembers, setTeamMembers] = useState<{id: string; name: string; email: string; role: string}[]>([]);
   const [notifPrefs, setNotifPrefs] = useState({ in_app: true, email: false, slack: false });
@@ -84,6 +98,8 @@ export default function SettingsPage() {
           setAvailableModels(models);
           if (models.length > 0 && !llmModel) {
             setLlmModel(models[0]);
+          } else if (llmProvider === "openrouter" && !llmModel) {
+            setLlmModel(OPENROUTER_FREE_MODELS[0]);
           }
         }
       } catch (e: any) {
@@ -295,8 +311,8 @@ export default function SettingsPage() {
 
               <div className="space-y-2">
                 <label className="block text-xs" style={{ color: "var(--text-muted)" }}>Provider</label>
-                <div className="grid grid-cols-3 gap-3">
-                  {["groq", "openai", "ollama"].map((p) => (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  {["openrouter", "groq", "openai", "ollama"].map((p) => (
                     <button
                       key={p}
                       type="button"
@@ -308,7 +324,7 @@ export default function SettingsPage() {
                         color: llmProvider === p ? "var(--accent)" : "var(--text-muted)",
                       }}
                     >
-                      {p === "groq" ? "Groq (Llama)" : p === "openai" ? "OpenAI (GPT)" : "Ollama (Local)"}
+                      {p === "openrouter" ? "OpenRouter" : p === "groq" ? "Groq (Llama)" : p === "openai" ? "OpenAI (GPT)" : "Ollama"}
                     </button>
                   ))}
                 </div>
@@ -334,11 +350,29 @@ export default function SettingsPage() {
                 </div>
               )}
 
-              {availableModels.length > 0 ? (
-                <div>
-                  <label className="block text-xs mb-1.5" style={{ color: "var(--text-muted)" }}>
-                    Select Model {fetchingModels && <Loader2 className="inline w-3 h-3 animate-spin ml-1" />}
-                  </label>
+              <div>
+                <label className="flex items-center justify-between block text-xs mb-1.5" style={{ color: "var(--text-muted)" }}>
+                  <span>Select Model {fetchingModels && <Loader2 className="inline w-3 h-3 animate-spin ml-1" />}</span>
+                  <button 
+                    type="button" 
+                    onClick={() => setIsCustomModel(!isCustomModel)}
+                    className="text-xs hover:underline"
+                    style={{ color: "var(--accent)" }}
+                  >
+                    {isCustomModel ? "Select from list" : "Add custom model"}
+                  </button>
+                </label>
+                
+                {isCustomModel ? (
+                  <input
+                    type="text"
+                    value={llmModel}
+                    onChange={(e) => setLlmModel(e.target.value)}
+                    placeholder="Enter model ID (e.g., anthropic/claude-3-opus)"
+                    className="w-full px-3 py-2 rounded text-sm outline-none"
+                    style={{ background: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text-primary)" }}
+                  />
+                ) : (
                   <select
                     value={llmModel}
                     onChange={(e) => setLlmModel(e.target.value)}
@@ -346,16 +380,15 @@ export default function SettingsPage() {
                     style={{ background: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text-primary)" }}
                   >
                     <option value="" disabled>Select a model...</option>
-                    {availableModels.map(m => (
+                    {llmProvider === "openrouter" && OPENROUTER_FREE_MODELS.map(m => (
+                      <option key={m} value={m}>{m} (Free)</option>
+                    ))}
+                    {availableModels.filter(m => llmProvider !== "openrouter" || !OPENROUTER_FREE_MODELS.includes(m)).map(m => (
                       <option key={m} value={m}>{m}</option>
                     ))}
                   </select>
-                </div>
-              ) : fetchingModels ? (
-                <div className="flex items-center gap-2 text-xs text-orange-500">
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" /> Fetching models...
-                </div>
-              ) : null}
+                )}
+              </div>
 
               {llmMessage && (
                 <div

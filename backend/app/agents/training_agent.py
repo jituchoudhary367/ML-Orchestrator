@@ -36,6 +36,9 @@ class TrainingAgent:
         if not feature_path:
             raise ValueError("No feature set path found. Run FeatureAgent first.")
 
+        from app.services.storage_service import StorageService
+        StorageService().download_file(feature_path)
+
         df = pd.read_csv(feature_path)
         target_col = state.target_column
 
@@ -131,6 +134,11 @@ class TrainingAgent:
             {"X_test": X_test, "y_test": y_test, "feature_names": feature_names},
             test_data_path,
         )
+
+        from app.services.storage_service import StorageService
+        storage = StorageService()
+        storage.upload_file(str(best_model_path))
+        storage.upload_file(str(test_data_path))
 
         # Save best model to DB
         metric_name = "accuracy" if problem_type == "classification" else "r2"

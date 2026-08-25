@@ -31,12 +31,17 @@ class EvaluationAgent:
         if not state.best_model_path:
             raise ValueError("No best model path found. Run TrainingAgent first.")
 
+        from app.services.storage_service import StorageService
+        storage = StorageService()
+        storage.download_file(state.best_model_path)
+        
         # Load model and test data
         model = joblib.load(state.best_model_path)
 
         # Test data saved by training agent
         from config import settings
         test_data_path = Path(settings.MODELS_DIR) / state.project_id / "test_data.joblib"
+        storage.download_file(str(test_data_path))
         test_data = joblib.load(test_data_path)
         X_test = test_data["X_test"]
         y_test = test_data["y_test"]

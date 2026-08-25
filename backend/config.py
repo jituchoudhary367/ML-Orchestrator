@@ -45,8 +45,8 @@ class Settings(BaseSettings):
     OPENAI_API_KEY: str = ""
     GROQ_API_KEY: str = ""
     OPENROUTER_API_KEY: str = ""
-    LLM_MODEL: str = "llama3-70b-8192"
-    LLM_BASE_URL: str = "https://api.groq.com/openai/v1"
+    LLM_MODEL: str = "moonshotai/kimi-k2.6:free"
+    LLM_BASE_URL: str = "https://openrouter.ai/api/v1"
 
     # ── MLflow ─────────────────────────────────────────────────────────────
     MLFLOW_TRACKING_URI: str = "http://localhost:5000"
@@ -56,6 +56,9 @@ class Settings(BaseSettings):
     QDRANT_COLLECTION: str = "ml_orchestrator_runs"
 
     # ── Storage ────────────────────────────────────────────────────────────
+    SUPABASE_URL: str = ""
+    SUPABASE_KEY: str = ""
+    SUPABASE_BUCKET: str = "ml-orchestrator-storage"
     STORAGE_DIR: str = "./storage"
     UPLOAD_DIR: str = "./storage/uploads"
     CLEANED_DIR: str = "./storage/cleaned"
