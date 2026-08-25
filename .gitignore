@@ -59,3 +59,6 @@ implementation_plan.md
 implementation_planv2.md
 # Native Services
 .services/
+
+# Agent tools
+.agents/
