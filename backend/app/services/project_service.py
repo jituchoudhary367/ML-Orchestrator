@@ -18,6 +18,7 @@ class ProjectService:
     def create(self, name: str, objective: str) -> Project:
         project = Project(name=name, objective=objective, status="pending")
         self.db.add(project)
+        self.db.flush()
         emit_event(
             self.db,
             DomainEvent.create(

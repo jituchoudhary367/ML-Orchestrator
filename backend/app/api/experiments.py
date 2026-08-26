@@ -16,6 +16,13 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 
+@router.get("", response_model=dict)
+def list_models(skip: int = 0, limit: int = 10, db: Session = Depends(get_db)):
+    """List all models."""
+    service = ExperimentService(db)
+    models, total = service.list_models(skip, limit)
+    return {"models": models, "total": total}
+
 @router.get("/{project_id}", response_model=LeaderboardResponse)
 def get_leaderboard(project_id: str, db: Session = Depends(get_db)):
     """Get the model leaderboard and winner for a project."""

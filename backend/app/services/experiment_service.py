@@ -67,6 +67,12 @@ class ExperimentService:
             .first()
         )
 
+    def list_models(self, skip: int = 0, limit: int = 10) -> tuple[list[MLModel], int]:
+        query = self.db.query(MLModel)
+        total = query.count()
+        models = query.order_by(MLModel.created_at.desc()).offset(skip).limit(limit).all()
+        return models, total
+
     def deploy_model(self, model_id: str) -> DeployResponse | None:
         model = self.db.query(MLModel).filter(MLModel.id == model_id).first()
         if not model:
