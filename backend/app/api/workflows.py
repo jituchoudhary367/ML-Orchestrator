@@ -8,6 +8,7 @@ from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.database.session import get_db
+from app.api.rbac import get_current_user
 from app.events.outbox import emit_event
 from app.events.schemas import DomainEvent
 from app.events.types import EventType
@@ -27,6 +28,7 @@ def start_workflow(
     payload: StartWorkflowRequest,
     background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
+    current_user = Depends(get_current_user),
 ):
     """
     Kick off the full 9-stage ML orchestration pipeline as a background task.
@@ -50,6 +52,7 @@ def start_workflow(
         service.run_pipeline,
         payload.project_id,
         payload.retrain_from_stage,
+        current_user.id,
     )
 
     return StartWorkflowResponse(

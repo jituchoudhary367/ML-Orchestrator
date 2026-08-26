@@ -69,6 +69,7 @@ class PipelineExecutor:
 
         state = MLState(
             project_id=project_id,
+            user_id=triggered_by_user_id,
             dataset_id=dataset.id,
             dataset_path=dataset.file_path,
             objective=project.objective,

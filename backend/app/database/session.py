@@ -44,4 +44,12 @@ def create_tables():
     """Create all tables (called on app startup)."""
     # Import all models so Base knows about them
     from app.database.base import Base
+    import app.database.models.user
+    import app.database.models.project
+    import app.database.models.dataset
+    import app.database.models.experiment
+    import app.database.models.model
+    import app.database.models.workflow
+    import app.events.idempotency
+    
     Base.metadata.create_all(bind=engine)

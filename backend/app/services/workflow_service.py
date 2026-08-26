@@ -44,6 +44,7 @@ class WorkflowService:
         self,
         project_id: str,
         retrain_from_stage: str | None = None,
+        triggered_by_user_id: str | None = None,
     ):
         """
         Run the full ML pipeline (or partial retraining) in a background thread.
@@ -57,7 +58,7 @@ class WorkflowService:
         bg_db = SessionLocal()
         try:
             executor = PipelineExecutor(bg_db)
-            executor.execute(project_id, retrain_from_stage)
+            executor.execute(project_id, retrain_from_stage, triggered_by_user_id)
         except Exception as e:
             logger.error(f"Pipeline failed for project {project_id}: {e}", exc_info=True)
             project_service = ProjectService(bg_db)
