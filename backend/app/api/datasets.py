@@ -12,6 +12,32 @@ from app.services.project_service import ProjectService
 logger = logging.getLogger(__name__)
 router = APIRouter()
 
+@router.get("", response_model=dict)
+def list_datasets(project_id: str | None = None, skip: int = 0, limit: int = 10, db: Session = Depends(get_db)):
+    """List datasets, optionally filtered by project_id."""
+    from app.database.models.dataset import Dataset
+    dataset_service = DatasetService(db)
+    query = dataset_service.db.query(Dataset)
+    if project_id:
+        query = query.filter(Dataset.project_id == project_id)
+    total = query.count()
+    datasets = query.order_by(Dataset.created_at.desc()).offset(skip).limit(limit).all()
+    # Serialize to match what frontend expects
+    datasets_data = [
+        {
+            "id": d.id,
+            "project_id": d.project_id,
+            "filename": d.filename,
+            "file_size": d.file_size,
+            "row_count": d.row_count,
+            "column_count": d.column_count,
+            "created_at": d.created_at.isoformat()
+        }
+        for d in datasets
+    ]
+    return {"datasets": datasets_data, "total": total}
+
+
 
 @router.post("/upload", response_model=DatasetUploadResponse, status_code=201)
 async def upload_dataset(

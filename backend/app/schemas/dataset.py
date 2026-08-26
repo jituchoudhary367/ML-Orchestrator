@@ -8,10 +8,10 @@ from pydantic import BaseModel
 class DatasetUploadResponse(BaseModel):
     id: str
     project_id: str
-    file_name: str
-    file_size_bytes: int | None = None
+    filename: str
+    file_size: int | None = None
     row_count: int | None = None
-    col_count: int | None = None
+    column_count: int | None = None
     created_at: datetime
 
     model_config = {"from_attributes": True}
