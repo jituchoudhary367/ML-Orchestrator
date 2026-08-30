@@ -257,6 +257,7 @@ class PipelineExecutor:
 
             while not success and heal_count <= MAX_SELF_HEAL_RETRIES:
                 try:
+                    idem_result = None
                     # ── Idempotency Check ──────────────────────────────────────
                     idem_key = f"exec:{project_id}:{agent_name}:v{dataset.version}:attempt{heal_count}"
                     idem_result = self.idempotency.check_or_create(
@@ -362,12 +363,14 @@ class PipelineExecutor:
                     success = True
 
                 except Exception as e:
+                    self.db.rollback()
                     err_str = str(e)
                     tb = traceback.format_exc()
                     logger.error(f"[{agent_name}] Failed (heal {heal_count}): {err_str}")
                     state.log_error(agent_name, err_str)
                     
-                    self.idempotency.fail(idem_result.record.id, err_str)
+                    if idem_result:
+                        self.idempotency.fail(idem_result.record.id, err_str)
 
                     if heal_count < MAX_SELF_HEAL_RETRIES:
                         # Diagnose

@@ -13,6 +13,7 @@ logger = logging.getLogger(__name__)
 router = APIRouter()
 
 @router.get("", response_model=dict)
+@router.get("/", response_model=dict)
 def list_datasets(project_id: str | None = None, skip: int = 0, limit: int = 10, db: Session = Depends(get_db)):
     """List datasets, optionally filtered by project_id."""
     from app.database.models.dataset import Dataset

@@ -69,6 +69,7 @@ class LLMClient:
             self._client = OpenAI(
                 api_key=api_key,
                 base_url=base_url,
+                timeout=15.0,
             )
             self._available = True
             logger.info(f"LLM client initialized: {self._model} @ {base_url} (User: {user_id or 'Global'})")

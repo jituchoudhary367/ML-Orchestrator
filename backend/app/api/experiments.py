@@ -17,6 +17,7 @@ router = APIRouter()
 
 
 @router.get("", response_model=dict)
+@router.get("/", response_model=dict)
 def list_models(skip: int = 0, limit: int = 10, db: Session = Depends(get_db)):
     """List all models."""
     service = ExperimentService(db)
