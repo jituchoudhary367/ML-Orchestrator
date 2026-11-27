@@ -25,13 +25,31 @@ from app.database.models.harness import AgentExecutionRecord
 # ── Grounding, Evidence & Provenance (Phase 2) ─────────────────────────────
 from app.database.models.evidence import ClaimModel, EvidenceModel, ProvenanceEdgeModel
 
+# ── Evaluation Engine (Phase 3) ────────────────────────────────────────────
+from app.database.models.evaluation import (
+    CaseResultModel,
+    EvaluationBaselineModel,
+    EvaluationCaseModel,
+    EvaluationDatasetModel,
+    EvaluationRunModel,
+    EvaluatorResultModel,
+    QualityGateModel,
+    QualityGateResultModel,
+)
+
 __all__ = [
     "AgentExecutionRecord",
     "AgentTask",
     "AlertRule",
     "AuditLog",
+    "CaseResultModel",
     "ClaimModel",
     "Dataset",
+    "EvaluationBaselineModel",
+    "EvaluationCaseModel",
+    "EvaluationDatasetModel",
+    "EvaluationRunModel",
+    "EvaluatorResultModel",
     "EventLog",
     # Real-Time Event Infrastructure
     "EventOutbox",
@@ -42,6 +60,9 @@ __all__ = [
     "Notification",
     # Grounding & Provenance
     "ProvenanceEdgeModel",
+    # Quality Gates & Evaluation
+    "QualityGateModel",
+    "QualityGateResultModel",
     # Core
     "Project",
     "Team",
