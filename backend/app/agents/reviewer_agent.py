@@ -6,6 +6,7 @@ Reviewer Agent — QA layer that runs at two checkpoints:
 import logging
 import time
 
+from app.harness.tool_gateway import invoke_tool
 from app.orchestrator.state import MLState
 
 logger = logging.getLogger(__name__)
@@ -98,37 +99,31 @@ class ReviewerAgent:
         if not deploy_url:
             state.reviewer_post_decision = "approved"
             state.reviewer_post_reason = "No deployment URL — skipping post-deploy check."
+            state.agent_outputs["reviewer_post"] = {
+                "decision": "approved",
+                "reason": state.reviewer_post_reason,
+            }
             return state
 
         try:
-            import urllib.error
-            import urllib.request
-
-            start = time.time()
-            # Health endpoint
-            try:
-                req = urllib.request.Request(
-                    f"{deploy_url}/health",
-                    method="GET",
-                )
-                with urllib.request.urlopen(req, timeout=10) as res:
-                    latency_ms = (time.time() - start) * 1000
-                    if res.status != 200:
-                        decision = "blocked"
-                        reason_text = f"Health endpoint returned HTTP {res.status}."
-                    elif latency_ms > QUALITY_GATES["max_prediction_latency_ms"]:
-                        decision = "blocked"
-                        reason_text = (
-                            f"Health check latency {latency_ms:.0f}ms exceeds "
-                            f"threshold {QUALITY_GATES['max_prediction_latency_ms']}ms."
-                        )
-                    else:
-                        reason_text = (
-                            f"Health check passed. Latency: {latency_ms:.0f}ms."
-                        )
-            except urllib.error.URLError as e:
+            probe = invoke_tool(
+                "http_health_check",
+                {"url": f"{deploy_url}/health", "timeout_seconds": 10.0},
+            )
+            if not probe.get("reachable"):
                 decision = "blocked"
-                reason_text = f"Deployment endpoint not reachable: {e}"
+                reason_text = f"Deployment endpoint not reachable: {probe.get('error', 'unknown')}"
+            elif probe.get("status_code") != 200:
+                decision = "blocked"
+                reason_text = f"Health endpoint returned HTTP {probe.get('status_code')}."
+            elif (probe.get("latency_ms") or 0.0) > QUALITY_GATES["max_prediction_latency_ms"]:
+                decision = "blocked"
+                reason_text = (
+                    f"Health check latency {probe.get('latency_ms', 0):.0f}ms exceeds "
+                    f"threshold {QUALITY_GATES['max_prediction_latency_ms']}ms."
+                )
+            else:
+                reason_text = f"Health check passed. Latency: {probe.get('latency_ms', 0):.0f}ms."
 
         except Exception as e:
             logger.warning(f"[ReviewerAgent] Post-deploy check error: {e}")

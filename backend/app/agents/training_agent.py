@@ -14,6 +14,7 @@ import pandas as pd
 from sklearn.model_selection import train_test_split
 from sqlalchemy.orm import Session
 
+from app.harness.tool_gateway import invoke_tool
 from app.ml.training.mlflow_tracker import MLflowTracker
 from app.ml.training.trainer import ModelTrainer
 from app.orchestrator.state import MLState
@@ -36,10 +37,8 @@ class TrainingAgent:
         if not feature_path:
             raise ValueError("No feature set path found. Run FeatureAgent first.")
 
-        from app.services.storage_service import StorageService
-        StorageService().download_file(feature_path)
-
-        df = pd.read_csv(feature_path)
+        invoke_tool("storage_download", {"local_path": feature_path})
+        df = invoke_tool("data_read", {"path": feature_path, "engine": "pandas", "purpose": "training"})
         target_col = state.target_column
 
         if not target_col or target_col not in df.columns:
@@ -68,17 +67,9 @@ class TrainingAgent:
         if not leaderboard or leaderboard[0].get("model") is None:
             raise RuntimeError("All models failed to train.")
 
-        # ── MLflow tracking ────────────────────────────────────────────────
-        mlflow_tracker = MLflowTracker(
-            tracking_uri=settings.MLFLOW_TRACKING_URI,
-            experiment_name=f"project_{state.project_id[:8]}",
-        )
-
-        # ── Persist experiments to DB + log to MLflow ──────────────────────
+        # ── Persist experiments to DB + log to MLflow via ToolGateway ─────
         models_dir = Path(settings.MODELS_DIR) / state.project_id
-        models_dir.mkdir(parents=True, exist_ok=True)
-
-        experiment_service = ExperimentService(self.db) if self.db else None
+        experiment_name = f"project_{state.project_id[:8]}"
         training_results = {}
 
         for entry in leaderboard:
@@ -101,7 +92,17 @@ class TrainingAgent:
                 "training_time_s": entry.get("training_time_s", 0),
             }
 
-            run_id = mlflow_tracker.log_run(model_name, params, metrics, model_obj)
+            run_id = invoke_tool(
+                "mlflow_log_run",
+                {
+                    "tracking_uri": settings.MLFLOW_TRACKING_URI,
+                    "experiment_name": experiment_name,
+                    "model_name": model_name,
+                    "params": params,
+                    "metrics": metrics,
+                    "model": model_obj,
+                },
+            )
 
             training_results[model_name] = {
                 "cv_score": cv_score,
@@ -110,40 +111,39 @@ class TrainingAgent:
                 "mlflow_run_id": run_id,
             }
 
-            if experiment_service:
-                experiment_service.save_experiment(
-                    project_id=state.project_id,
-                    model_name=model_name,
-                    parameters=params,
-                    metrics=metrics,
-                    primary_metric=cv_score,
-                    mlflow_run_id=run_id,
+            if self.db:
+                invoke_tool(
+                    "db_persist_experiment",
+                    {
+                        "db": self.db,
+                        "project_id": state.project_id,
+                        "model_name": model_name,
+                        "parameters": params,
+                        "metrics": metrics,
+                        "primary_metric": cv_score,
+                        "mlflow_run_id": run_id,
+                    },
                 )
 
-        # ── Save best model ───────────────────────────────────────────────
+        # ── Save best model & test data via ToolGateway ───────────────────
         best = leaderboard[0]
         best_model_obj = best["model"]
         best_model_name = best["model_name"]
         best_model_path = models_dir / f"{best_model_name}.joblib"
+        invoke_tool("artifact_write_joblib", {"path": str(best_model_path), "payload": best_model_obj})
 
-        joblib.dump(best_model_obj, best_model_path)
-
-        # Also save X_test / y_test for evaluation + monitoring
         test_data_path = models_dir / "test_data.joblib"
-        joblib.dump(
-            {"X_test": X_test, "y_test": y_test, "feature_names": feature_names},
-            test_data_path,
+        invoke_tool(
+            "artifact_write_joblib",
+            {"path": str(test_data_path), "payload": {"X_test": X_test, "y_test": y_test, "feature_names": feature_names}},
         )
 
-        from app.services.storage_service import StorageService
-        storage = StorageService()
-        storage.upload_file(str(best_model_path))
-        storage.upload_file(str(test_data_path))
+        invoke_tool("storage_upload", {"local_path": str(best_model_path)})
+        invoke_tool("storage_upload", {"local_path": str(test_data_path)})
 
         # Save best model to DB
         metric_name = "accuracy" if problem_type == "classification" else "r2"
-        if experiment_service:
-            # Get the experiment we just created
+        if self.db:
             from app.database.models.experiment import Experiment
             exp = (
                 self.db.query(Experiment)
@@ -154,14 +154,18 @@ class TrainingAgent:
                 .order_by(Experiment.created_at.desc())
                 .first()
             )
-            ml_model = experiment_service.save_model(
-                project_id=state.project_id,
-                experiment_id=exp.id if exp else None,
-                model_name=best_model_name,
-                file_path=str(best_model_path),
-                primary_metric_name=metric_name,
-                primary_metric_value=best["cv_score"],
-                evaluation_json={},
+            ml_model = invoke_tool(
+                "db_persist_model",
+                {
+                    "db": self.db,
+                    "project_id": state.project_id,
+                    "experiment_id": exp.id if exp else None,
+                    "model_name": best_model_name,
+                    "file_path": str(best_model_path),
+                    "primary_metric_name": metric_name,
+                    "primary_metric_value": best["cv_score"],
+                    "evaluation_json": {},
+                },
             )
             state.best_model_id = ml_model.id
 

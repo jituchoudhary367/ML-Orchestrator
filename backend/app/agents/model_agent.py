@@ -8,6 +8,7 @@ import logging
 
 import pandas as pd
 
+from app.harness.tool_gateway import invoke_tool
 from app.orchestrator.state import MLState
 
 logger = logging.getLogger(__name__)
@@ -77,13 +78,10 @@ class ModelAgent:
         problem_type = state.problem_type or "classification"
         n_rows = 0
 
-        # Get dataset size for candidate filtering
+        # Get dataset size for candidate filtering via ToolGateway
         if state.feature_set_path:
             try:
-                pd.read_csv(state.feature_set_path, nrows=1)
-                # Approximate row count
-                with open(state.feature_set_path) as f:
-                    n_rows = sum(1 for _ in f) - 1
+                n_rows = invoke_tool("data_inspect_rows", {"path": state.feature_set_path})
             except Exception:
                 n_rows = 1000  # safe default
 

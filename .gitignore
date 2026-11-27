@@ -60,5 +60,9 @@ implementation_planv2.md
 # Native Services
 .services/
 
+# Logs
+*.log
+ml_orchestrator.json.log
+
 # Agent tools
 .agents/

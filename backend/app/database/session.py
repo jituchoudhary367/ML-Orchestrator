@@ -50,6 +50,7 @@ def create_tables():
     import app.database.models.experiment
     import app.database.models.model
     import app.database.models.workflow
+    import app.database.models.harness
     import app.events.idempotency
     
     Base.metadata.create_all(bind=engine)

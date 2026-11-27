@@ -15,6 +15,8 @@ class MLState(BaseModel):
     dataset_id: str | None = None
     dataset_path: str
     objective: str
+    workflow_id: str | None = None
+    trace_id: str | None = None
 
     # ── Problem context ────────────────────────────────────────────────────
     problem_type: str | None = None

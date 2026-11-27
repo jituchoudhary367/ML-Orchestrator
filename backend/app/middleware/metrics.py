@@ -37,6 +37,33 @@ pipeline_stage_duration_seconds = Histogram(
     ["stage_name"]
 )
 
+# ── Agent Harness Metrics ──────────────────────────────────────────────────
+harness_executions_total = Counter(
+    "ml_harness_executions_total",
+    "Total harness-managed agent executions",
+    ["agent_id", "outcome"]
+)
+harness_execution_duration_seconds = Histogram(
+    "ml_harness_execution_duration_seconds",
+    "Duration of harness-managed agent executions in seconds",
+    ["agent_id"]
+)
+harness_tool_calls_total = Counter(
+    "ml_harness_tool_calls_total",
+    "Total tool calls routed through the Tool Gateway",
+    ["agent_id", "tool_name", "status"]
+)
+harness_validation_failures_total = Counter(
+    "ml_harness_validation_failures_total",
+    "Total harness input/output/state validation failures",
+    ["agent_id", "validation_stage"]
+)
+harness_budget_exhaustions_total = Counter(
+    "ml_harness_budget_exhaustions_total",
+    "Total harness execution budget exhaustions",
+    ["agent_id", "budget_name"]
+)
+
 class PrometheusMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request: Request, call_next):
         method = request.method

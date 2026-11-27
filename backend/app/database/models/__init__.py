@@ -19,7 +19,11 @@ from app.events.idempotency import IdempotencyKey
 # ── Real-Time Event Infrastructure (Phase 3) ───────────────────────────────
 from app.events.outbox import EventLog, EventOutbox
 
+# ── Agent Harness Foundation ───────────────────────────────────────────────
+from app.database.models.harness import AgentExecutionRecord
+
 __all__ = [
+    "AgentExecutionRecord",
     "AgentTask",
     "AlertRule",
     "AuditLog",

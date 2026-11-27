@@ -18,6 +18,7 @@ import pandas as pd
 from scipy import stats
 from sqlalchemy.orm import Session
 
+from app.harness.tool_gateway import invoke_tool
 from app.orchestrator.state import MLState
 from config import settings
 
@@ -37,7 +38,7 @@ class MonitoringAgent:
         if not feature_path or not Path(feature_path).exists():
             raise ValueError("Feature set not found for monitoring.")
 
-        df_train = pd.read_csv(feature_path)
+        df_train = invoke_tool("data_read", {"path": feature_path, "engine": "pandas", "purpose": "monitoring"})
         target_col = state.target_column
 
         feature_cols = [c for c in df_train.columns if c != target_col]
@@ -71,14 +72,14 @@ class MonitoringAgent:
 
         if state.best_model_path and Path(state.best_model_path).exists():
             try:
-                model = joblib.load(state.best_model_path)
+                model = invoke_tool("artifact_load_joblib", {"path": state.best_model_path})
 
                 # Load test data
                 test_data_path = (
                     Path(settings.MODELS_DIR) / state.project_id / "test_data.joblib"
                 )
                 if test_data_path.exists():
-                    test_data = joblib.load(test_data_path)
+                    test_data = invoke_tool("artifact_load_joblib", {"path": str(test_data_path)})
                     X_test = test_data["X_test"]
                     y_test = test_data["y_test"]
 

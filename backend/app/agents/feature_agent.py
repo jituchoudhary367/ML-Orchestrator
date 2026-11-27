@@ -10,6 +10,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from app.harness.tool_gateway import invoke_tool
 from app.ml.analysis.schema_detector import SchemaDetector
 from app.ml.features.datetime_features import DatetimeFeatureExtractor
 from app.ml.features.selector import FeatureSelector
@@ -21,28 +22,23 @@ logger = logging.getLogger(__name__)
 
 
 def _load_for_features(state: MLState) -> pd.DataFrame:
-    """
-    Load the cleaned dataset for feature engineering.
-    Uses Polars for performance when available; falls back to Pandas.
-    The cleaned dataset is already sized correctly, so Dask is rarely needed here.
-    """
+    """Load the cleaned dataset for feature engineering via ToolGateway."""
     ctx = state.data_execution_context or {}
     engine_name = ctx.get("engine", "pandas")
     path = state.cleaned_dataset_path or state.feature_set_path
-    est_mb = ctx.get("estimated_memory_mb", 0)
+    est_mb = float(ctx.get("estimated_memory_mb", 0) or 0)
 
-    from app.services.storage_service import StorageService
-    StorageService().download_file(path)
-
-    if engine_name == "polars":
-        try:
-            from app.data.engine import PolarsEngine
-            return PolarsEngine().to_pandas(PolarsEngine().read_lazy(path), estimated_mb=est_mb)
-        except Exception as e:
-            logger.warning(f"[FeatureAgent] Polars load failed ({e}), falling back to pandas.")
-
-    # Always safe to use pandas for the cleaned (already processed) file
-    return pd.read_csv(path)
+    invoke_tool("storage_download", {"local_path": path})
+    return invoke_tool(
+        "data_read",
+        {
+            "path": path,
+            "engine": "polars" if engine_name == "polars" else "pandas",
+            "mode": ctx.get("mode", "eager"),
+            "estimated_memory_mb": est_mb,
+            "purpose": "feature_engineering",
+        },
+    )
 
 
 class FeatureAgent:
@@ -100,14 +96,11 @@ class FeatureAgent:
             f"Remaining: {len(selected_features)}"
         )
 
-        # ── Save feature set ───────────────────────────────────────────────
+        # ── Save feature set via ToolGateway ───────────────────────────────
         features_dir = Path(settings.FEATURES_DIR) / state.project_id
-        features_dir.mkdir(parents=True, exist_ok=True)
         feature_path = features_dir / "feature_set.csv"
-        df.to_csv(feature_path, index=False)
-
-        from app.services.storage_service import StorageService
-        StorageService().upload_file(str(feature_path))
+        invoke_tool("artifact_write_csv", {"path": str(feature_path), "dataframe": df})
+        invoke_tool("storage_upload", {"local_path": str(feature_path)})
 
         state.feature_set_path = str(feature_path)
         state.new_features = all_new_features

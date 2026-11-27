@@ -29,6 +29,15 @@ class EventType:
     AGENT_RETRYING = "agent.retrying"
     AGENT_SKIPPED = "agent.skipped"
 
+    # ── Harness Governance & Telemetry ─────────────────────────────────────
+    HARNESS_EXECUTION_STARTED = "harness.execution_started"
+    HARNESS_EXECUTION_COMPLETED = "harness.execution_completed"
+    HARNESS_VALIDATION_FAILED = "harness.validation_failed"
+    HARNESS_BUDGET_EXHAUSTED = "harness.budget_exhausted"
+    HARNESS_POLICY_VIOLATION = "harness.policy_violation"
+    HARNESS_STATE_REJECTED = "harness.state_rejected"
+    HARNESS_RECOVERY_ATTEMPTED = "harness.recovery_attempted"
+
     # ── Dataset ────────────────────────────────────────────────────────────
     DATASET_UPLOADED = "dataset.uploaded"
     DATASET_VALIDATING = "dataset.validating"

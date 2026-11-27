@@ -1,5 +1,7 @@
 import json
 import logging
+import time
+import uuid
 from sqlalchemy.orm import Session
 from app.database.session import SessionLocal
 from app.database.models.user import User
@@ -13,6 +15,8 @@ class LLMClient:
         self._client = None
         self._available = False
         self._model = None
+        self.last_usage: dict | None = None
+        self.call_count: int = 0
         self._try_init(user_id)
 
     def _try_init(self, user_id: str | None):
@@ -87,10 +91,22 @@ class LLMClient:
         temperature: float = 0.2,
         max_tokens: int = 1024,
     ) -> str | None:
-        """Make a completion call. Returns text or None if unavailable."""
+        """Make a completion call. Enforces active harness budgets/cancellation when present."""
         if not self._available or not self._client:
             return None
 
+        from app.harness.session import LLMCallRecord, get_active_session
+        from app.harness.types import HarnessError
+
+        session = get_active_session()
+        if session is not None:
+            if session.context.is_cancelled():
+                from app.harness.types import ExecutionCancelledError
+                raise ExecutionCancelledError("Execution cancelled before LLM call.")
+            session.budget.reserve_llm_call()
+
+        t0 = time.monotonic()
+        call_id = f"llm_{uuid.uuid4().hex[:12]}"
         try:
             response = self._client.chat.completions.create(
                 model=self._model,
@@ -101,8 +117,55 @@ class LLMClient:
                 temperature=temperature,
                 max_tokens=max_tokens,
             )
+            duration_ms = round((time.monotonic() - t0) * 1000.0, 2)
+            self.call_count += 1
+
+            usage = getattr(response, "usage", None)
+            prompt_tokens = int(getattr(usage, "prompt_tokens", 0) or 0) if usage else 0
+            completion_tokens = int(getattr(usage, "completion_tokens", 0) or 0) if usage else 0
+            total_tokens = int(getattr(usage, "total_tokens", 0) or (prompt_tokens + completion_tokens)) if usage else 0
+            self.last_usage = {
+                "model": self._model,
+                "prompt_tokens": prompt_tokens,
+                "completion_tokens": completion_tokens,
+                "total_tokens": total_tokens,
+                "duration_ms": duration_ms,
+            }
+
+            if session is not None:
+                session.llm_records.append(
+                    LLMCallRecord(
+                        call_id=call_id,
+                        model=self._model,
+                        prompt_tokens=prompt_tokens,
+                        completion_tokens=completion_tokens,
+                        total_tokens=total_tokens,
+                        duration_ms=duration_ms,
+                        status="success",
+                    )
+                )
+                session.budget.record_llm_usage(
+                    prompt_tokens=prompt_tokens,
+                    completion_tokens=completion_tokens,
+                    total_tokens=total_tokens,
+                )
+
             return response.choices[0].message.content
+        except HarnessError:
+            raise
         except Exception as e:
+            duration_ms = round((time.monotonic() - t0) * 1000.0, 2)
+            if session is not None:
+                session.llm_records.append(
+                    LLMCallRecord(
+                        call_id=call_id,
+                        model=self._model,
+                        duration_ms=duration_ms,
+                        status="failed",
+                        error=str(e),
+                    )
+                )
+                session.budget.record_llm_usage()
             logger.warning(f"LLM call failed: {e}")
             return None
 

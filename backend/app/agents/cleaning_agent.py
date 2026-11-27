@@ -12,6 +12,7 @@ from pathlib import Path
 import joblib
 import pandas as pd
 
+from app.harness.tool_gateway import invoke_tool
 from app.ml.preprocessing.deduplicator import Deduplicator
 from app.ml.preprocessing.encoder import CategoricalEncoder
 from app.ml.preprocessing.imputer import SmartImputer
@@ -23,45 +24,23 @@ logger = logging.getLogger(__name__)
 
 
 def _load_for_cleaning(state: MLState) -> pd.DataFrame:
-    """
-    Load the raw dataset for the cleaning stage.
-    Uses engine context from state; falls back to pd.read_csv.
-    For Dask, materialises to pandas (cleaning requires full mutations).
-    """
+    """Load the raw dataset for the cleaning stage via the centralized ToolGateway."""
     ctx = state.data_execution_context or {}
     engine_name = ctx.get("engine", "pandas")
     path = state.dataset_path
-    est_mb = ctx.get("estimated_memory_mb", 0)
+    est_mb = float(ctx.get("estimated_memory_mb", 0) or 0)
 
-    from app.services.storage_service import StorageService
-    StorageService().download_file(path)
-
-    if engine_name == "polars":
-        try:
-            from app.data.engine import PolarsEngine
-            return PolarsEngine().to_pandas(PolarsEngine().read_lazy(path), estimated_mb=est_mb)
-        except Exception as e:
-            logger.warning(f"[CleaningAgent] Polars load failed ({e}), falling back to pandas.")
-
-    elif engine_name == "dask":
-        try:
-            from app.data.engine import DaskEngine
-            from app.data.memory import get_available_memory_mb, is_safe_to_load
-            dask_df = DaskEngine().read(path)
-            avail = get_available_memory_mb()
-            if is_safe_to_load(est_mb, avail):
-                return dask_df.compute()
-            else:
-                # Sample down to safe limit
-                from config import settings as cfg
-                logger.warning(
-                    "[CleaningAgent] Dask materialise would exceed safe memory; sampling."
-                )
-                return dask_df.head(n=cfg.DATA_ENGINE_SAMPLE_ROWS, compute=True)
-        except Exception as e:
-            logger.warning(f"[CleaningAgent] Dask load failed ({e}), falling back to pandas.")
-
-    return pd.read_csv(path)
+    invoke_tool("storage_download", {"local_path": path})
+    return invoke_tool(
+        "data_read",
+        {
+            "path": path,
+            "engine": engine_name,
+            "mode": ctx.get("mode", "eager"),
+            "estimated_memory_mb": est_mb,
+            "purpose": "cleaning",
+        },
+    )
 
 
 class CleaningAgent:
@@ -124,20 +103,19 @@ class CleaningAgent:
             df.drop(columns=non_numeric, inplace=True)
             summary["steps"].append({"step": "drop_non_numeric", "dropped": non_numeric})
 
-        # ── Save cleaned dataset ───────────────────────────────────────────
+        # ── Save cleaned dataset & preprocessor via ToolGateway ────────────
         cleaned_dir = Path(settings.CLEANED_DIR) / state.project_id
-        cleaned_dir.mkdir(parents=True, exist_ok=True)
         cleaned_path = cleaned_dir / "cleaned_dataset.csv"
-        df.to_csv(cleaned_path, index=False)
+        invoke_tool("artifact_write_csv", {"path": str(cleaned_path), "dataframe": df})
 
-        # ── Save preprocessing objects for inference ───────────────────────
         preprocessor_path = cleaned_dir / "preprocessor.joblib"
-        joblib.dump({"imputer": imputer, "encoder": encoder, "scaler": scaler}, preprocessor_path)
+        invoke_tool(
+            "artifact_write_joblib",
+            {"path": str(preprocessor_path), "payload": {"imputer": imputer, "encoder": encoder, "scaler": scaler}},
+        )
 
-        from app.services.storage_service import StorageService
-        storage = StorageService()
-        storage.upload_file(str(cleaned_path))
-        storage.upload_file(str(preprocessor_path))
+        invoke_tool("storage_upload", {"local_path": str(cleaned_path)})
+        invoke_tool("storage_upload", {"local_path": str(preprocessor_path)})
 
         summary["final_shape"] = {"rows": len(df), "cols": len(df.columns)}
         summary["final_columns"] = list(df.columns)

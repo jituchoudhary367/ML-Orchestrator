@@ -29,6 +29,8 @@ from app.middleware.metrics import (
     pipeline_stages_completed,
     pipelines_active,
 )
+from app.harness.engine import AgentHarness
+from app.harness.types import ExecutionOutcome
 from app.orchestrator.self_healer import MAX_SELF_HEAL_RETRIES, SelfHealer
 from app.orchestrator.state import MLState
 from app.services.project_service import ProjectService
@@ -43,6 +45,16 @@ class PipelineExecutor:
         self.healer = SelfHealer(db)
         self.idempotency = IdempotencyService(db)
         self._correlation_id: str = str(uuid.uuid4())
+        self._workflow_id: str = f"wf_{uuid.uuid4().hex[:16]}"
+        self._trace_id: str = f"trace_{uuid.uuid4().hex[:16]}"
+        self.harness = AgentHarness(
+            db=self.db,
+            healer=self.healer,
+            workflow_id=self._workflow_id,
+            trace_id=self._trace_id,
+            correlation_id=self._correlation_id,
+        )
+        self.last_state: MLState | None = None
 
     def execute(
         self,
@@ -57,6 +69,23 @@ class PipelineExecutor:
         project = self.project_service.get(project_id)
         if not project:
             raise ValueError(f"Project {project_id} not found")
+
+        if project.status in ("cancel_requested", "cancelled"):
+            self.project_service.update_status(project_id, "cancelled")
+            emit_event(
+                self.db,
+                DomainEvent.create(
+                    event_type=EventType.WORKFLOW_CANCELLED,
+                    entity_id=project_id,
+                    project_id=project_id,
+                    workflow_id=self._workflow_id,
+                    user_id=triggered_by_user_id,
+                    correlation_id=self._correlation_id,
+                    payload={"project_id": project_id, "cancelled_at_stage": "pre_start"},
+                ),
+            )
+            self.db.commit()
+            return None
 
         dataset = (
             self.db.query(Dataset)
@@ -73,9 +102,21 @@ class PipelineExecutor:
             dataset_id=dataset.id,
             dataset_path=dataset.file_path,
             objective=project.objective,
+            workflow_id=self._workflow_id,
+            trace_id=self._trace_id,
             status="running",
             retrain_from_stage=retrain_from_stage,
         )
+        self.last_state = state
+
+        def _is_project_cancelled() -> bool:
+            try:
+                self.db.refresh(project)
+                return project.status in ("cancel_requested", "cancelled")
+            except Exception:
+                return False
+
+        self.harness.cancel_check = _is_project_cancelled
 
         # ── Emit workflow.started ─────────────────────────────────────────
         self.project_service.update_status(project_id, "running")
@@ -256,33 +297,67 @@ class PipelineExecutor:
             heal_count = 0
 
             while not success and heal_count <= MAX_SELF_HEAL_RETRIES:
+                idem_result = None
                 try:
-                    idem_result = None
-                    # ── Idempotency Check ──────────────────────────────────────
-                    idem_key = f"exec:{project_id}:{agent_name}:v{dataset.version}:attempt{heal_count}"
+                    # ── Idempotency Check (scoped to project + workflow + dataset + attempt) ──
+                    idem_key = f"exec:{project_id}:{self._workflow_id}:{agent_name}:v{dataset.version}:attempt{heal_count}"
                     idem_result = self.idempotency.check_or_create(
                         key=idem_key,
                         operation=f"run_stage_{agent_name}",
                         user_id=triggered_by_user_id,
                     )
-                    
+
                     if idem_result.already_exists and idem_result.record.status == "completed":
                         logger.info(f"[{agent_name}] Skipping execution (idempotent replay).")
                         if idem_result.cached_response:
                             state.agent_outputs[agent_name] = idem_result.cached_response
-                            if "state_updates" in idem_result.cached_response:
-                                # Apply any persisted state changes if necessary
-                                pass
                         success = True
                         break
 
-                    logger.info(f"[{agent_name}] Running (heal attempt {heal_count})...")
-                    state = agent_fn(state)
+                    logger.info(f"[{agent_name}] Running via AgentHarness (heal attempt {heal_count})...")
+                    harness_res = self.harness.execute_agent(
+                        agent_name,
+                        agent_fn,
+                        state,
+                        attempt=heal_count,
+                        idempotency_key=idem_key,
+                    )
+                    state = harness_res.state
+                    self.last_state = state
 
-                    # ── Reviewer gate: pre-deployment ──────────────────────
+                    if harness_res.outcome == ExecutionOutcome.CANCELLED:
+                        self.project_service.update_status(project_id, "cancelled")
+                        emit_event(
+                            self.db,
+                            DomainEvent.create(
+                                event_type=EventType.WORKFLOW_CANCELLED,
+                                entity_id=project_id,
+                                project_id=project_id,
+                                workflow_id=self._workflow_id,
+                                correlation_id=self._correlation_id,
+                                payload={"project_id": project_id, "cancelled_at_stage": agent_name},
+                            ),
+                        )
+                        self.db.commit()
+                        pipelines_active.dec()
+                        return state
+
+                    if not harness_res.succeeded:
+                        raise RuntimeError(harness_res.error or f"Harness rejected '{agent_name}' ({harness_res.outcome.value})")
+
+                    # ── Reviewer gate: pre-deployment (via AgentHarness) ───
                     if agent_name == "evaluator":
                         from app.agents.reviewer_agent import ReviewerAgent
-                        state = ReviewerAgent().run_pre_deploy(state)
+                        rev_pre = self.harness.execute_agent(
+                            "reviewer_pre",
+                            ReviewerAgent().run_pre_deploy,
+                            state,
+                            parent_execution_id=harness_res.execution_id,
+                        )
+                        state = rev_pre.state
+                        self.last_state = state
+                        if not rev_pre.succeeded:
+                            raise RuntimeError(rev_pre.error or "Pre-deployment reviewer failed validation.")
                         self._persist_reviewer(project_id, "reviewer_pre", state)
                         if state.status == "blocked":
                             task.status = "done"
@@ -297,6 +372,7 @@ class PipelineExecutor:
                                     event_type=EventType.WORKFLOW_FAILED,
                                     entity_id=project_id,
                                     project_id=project_id,
+                                    workflow_id=self._workflow_id,
                                     correlation_id=self._correlation_id,
                                     payload={
                                         "project_id": project_id,
@@ -312,13 +388,23 @@ class PipelineExecutor:
                                 current_stage="reviewer_pre",
                                 error=state.reviewer_pre_reason,
                             )
+                            pipelines_active.dec()
                             logger.warning(f"Pipeline BLOCKED by Reviewer: {state.reviewer_pre_reason}")
-                            return
+                            return state
 
-                    # ── Reviewer gate: post-deployment ─────────────────────
+                    # ── Reviewer gate: post-deployment (via AgentHarness) ──
                     if agent_name == "deployer":
                         from app.agents.reviewer_agent import ReviewerAgent
-                        state = ReviewerAgent().run_post_deploy(state)
+                        rev_post = self.harness.execute_agent(
+                            "reviewer_post",
+                            ReviewerAgent().run_post_deploy,
+                            state,
+                            parent_execution_id=harness_res.execution_id,
+                        )
+                        state = rev_post.state
+                        self.last_state = state
+                        if not rev_post.succeeded:
+                            logger.warning(f"Post-deployment reviewer failed harness validation: {rev_post.error}")
                         self._persist_reviewer(project_id, "reviewer_post", state)
 
                     task.status = "done"
@@ -373,40 +459,55 @@ class PipelineExecutor:
                         self.idempotency.fail(idem_result.record.id, err_str)
 
                     if heal_count < MAX_SELF_HEAL_RETRIES:
-                        # Diagnose
+                        # Diagnose & apply bounded repair via RecoveryController + SelfHealer
                         task.status = "healing"
-
-                        # ── Emit agent.retrying ───────────────────────────
-                        emit_event(
-                            self.db,
-                            DomainEvent.create(
-                                event_type=EventType.AGENT_RETRYING,
-                                entity_id=f"{project_id}:{agent_name}",
-                                project_id=project_id,
-                                correlation_id=self._correlation_id,
-                                payload={
-                                    "agent_name": agent_name,
-                                    "project_id": project_id,
-                                    "task_id": task.id,
-                                    "heal_attempt": heal_count,
-                                    "error": err_str,
-                                },
-                            ),
+                        contract = self.harness.contracts.get(agent_name)
+                        recovery_err = harness_res.error if "harness_res" in locals() and harness_res.error else err_str
+                        decision = self.harness.recovery.decide_and_recover(
+                            error=recovery_err,
+                            agent_id=agent_name,
+                            state=state,
+                            budget=self.harness.workflow_budget,
+                            contract=contract,
+                            heal_count=heal_count,
+                            task=task,
+                            db=self.db,
                         )
-                        self.db.commit()
+                        diagnosis = decision.diagnosis or {
+                            "cause": decision.category.value,
+                            "fix_id": "manual_review",
+                            "description": decision.reason,
+                            "auto_fixable": False,
+                        }
 
-                        diagnosis = self.healer.diagnose(err_str, agent_name, state)
-
-                        if self.healer.can_auto_fix(diagnosis):
-                            state = self.healer.apply_fix(diagnosis, state)
-                            self.healer.log_attempt(diagnosis, "retrying", agent_name, task, self.db)
+                        if decision.action in ("retry_with_healer", "retry_direct"):
+                            # ── Emit agent.retrying ───────────────────────
+                            emit_event(
+                                self.db,
+                                DomainEvent.create(
+                                    event_type=EventType.AGENT_RETRYING,
+                                    entity_id=f"{project_id}:{agent_name}",
+                                    project_id=project_id,
+                                    workflow_id=self._workflow_id,
+                                    correlation_id=self._correlation_id,
+                                    payload={
+                                        "agent_name": agent_name,
+                                        "project_id": project_id,
+                                        "task_id": task.id,
+                                        "heal_attempt": heal_count,
+                                        "error": err_str,
+                                        "failure_category": decision.category.value,
+                                        "fix_id": diagnosis.get("fix_id"),
+                                    },
+                                ),
+                            )
+                            self.db.commit()
                             heal_count += 1
                             continue
                         else:
-                            # Not auto-fixable — pause for human
-                            self.healer.log_attempt(diagnosis, "paused_for_review", agent_name, task, self.db)
+                            # Not auto-fixable — pause for human / terminate
                             task.status = "failed"
-                            task.error = f"[{diagnosis['cause']}] {diagnosis['description']}\n\nOriginal error: {err_str}"
+                            task.error = f"[{diagnosis.get('cause', decision.category.value)}] {diagnosis.get('description', decision.reason)}\n\nOriginal error: {err_str}"
                             task.completed_at = datetime.utcnow()
 
                             # ── Emit agent.failed + workflow.failed ───────
@@ -416,6 +517,7 @@ class PipelineExecutor:
                                     event_type=EventType.AGENT_FAILED,
                                     entity_id=f"{project_id}:{agent_name}",
                                     project_id=project_id,
+                                    workflow_id=self._workflow_id,
                                     correlation_id=self._correlation_id,
                                     payload={
                                         "agent_name": agent_name,
@@ -424,6 +526,7 @@ class PipelineExecutor:
                                         "error": task.error,
                                         "unrecoverable": True,
                                         "diagnosis_cause": diagnosis.get("cause"),
+                                        "failure_category": decision.category.value,
                                     },
                                 ),
                             )
@@ -433,6 +536,7 @@ class PipelineExecutor:
                                     event_type=EventType.WORKFLOW_FAILED,
                                     entity_id=project_id,
                                     project_id=project_id,
+                                    workflow_id=self._workflow_id,
                                     correlation_id=self._correlation_id,
                                     payload={
                                         "project_id": project_id,
@@ -448,7 +552,7 @@ class PipelineExecutor:
                                 current_stage=agent_name,
                                 error=task.error,
                             )
-                            return
+                            return state
                     else:
                         task.status = "failed"
                         task.error = f"{err_str}\n\nTraceback:\n{tb}"
@@ -524,6 +628,7 @@ class PipelineExecutor:
             logger.warning(f"Knowledge base embedding failed (non-critical): {e}")
 
         logger.info(f"Pipeline completed for project {project_id}")
+        return state
 
     def _persist_reviewer(self, project_id: str, stage: str, state: MLState):
         """Create/update an AgentTask record for a reviewer checkpoint."""
@@ -564,9 +669,11 @@ class PipelineExecutor:
         ]
 
         if retrain_from_stage:
+            stage_aliases = {"training": "trainer", "evaluation": "evaluator", "deployment": "deployer"}
+            normalized = stage_aliases.get(retrain_from_stage, retrain_from_stage)
             stage_names = [name for name, _ in all_stages]
             try:
-                idx = stage_names.index(retrain_from_stage)
+                idx = stage_names.index(normalized)
                 return all_stages[idx:]
             except ValueError:
                 pass
@@ -592,5 +699,21 @@ class PipelineExecutor:
             self.db.commit()
             self.db.refresh(task)
         return task
+
+
+async def execute_pipeline(
+    db: Session,
+    project_id: str,
+    retrain_from_stage: str | None = None,
+    triggered_by_user_id: str | None = None,
+) -> MLState:
+    """Async entrypoint used by Celery worker tasks."""
+    executor = PipelineExecutor(db)
+    result = executor.execute(
+        project_id,
+        retrain_from_stage=retrain_from_stage,
+        triggered_by_user_id=triggered_by_user_id,
+    )
+    return result or executor.last_state
 
 

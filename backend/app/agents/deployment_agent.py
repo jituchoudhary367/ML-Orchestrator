@@ -16,6 +16,7 @@ from pathlib import Path
 
 from sqlalchemy.orm import Session
 
+from app.harness.tool_gateway import invoke_tool
 from app.orchestrator.state import MLState
 from config import settings
 
@@ -42,54 +43,49 @@ class DeploymentAgent:
         problem_type = state.problem_type or "classification"
 
         deploy_dir = Path(settings.DEPLOYMENTS_DIR) / project_id
-        deploy_dir.mkdir(parents=True, exist_ok=True)
 
-        # ── 1. Generate FastAPI prediction server ──────────────────────────
+        # ── 1. Generate FastAPI prediction server via ToolGateway ──────────
         server_code = self._generate_server_code(model_path, feature_names, problem_type)
         server_path = deploy_dir / "server.py"
-        server_path.write_text(server_code)
+        invoke_tool("artifact_write_text", {"path": str(server_path), "content": server_code})
 
         # ── 2. Generate requirements for model server ──────────────────────
         reqs = self._generate_requirements()
-        (deploy_dir / "requirements.txt").write_text(reqs)
+        invoke_tool("artifact_write_text", {"path": str(deploy_dir / "requirements.txt"), "content": reqs})
 
         # ── 3. Generate Dockerfile ─────────────────────────────────────────
         dockerfile = self._generate_dockerfile()
-        (deploy_dir / "Dockerfile").write_text(dockerfile)
+        invoke_tool("artifact_write_text", {"path": str(deploy_dir / "Dockerfile"), "content": dockerfile})
 
-        # Copy model file into deploy dir
-        import shutil
-        shutil.copy2(model_path, deploy_dir / "model.joblib")
+        # Copy model & preprocessor artifacts via ToolGateway
+        invoke_tool("artifact_copy", {"src_path": model_path, "dst_path": str(deploy_dir / "model.joblib")})
 
-        # Copy preprocessor if available
         if state.preprocessor_path and Path(state.preprocessor_path).exists():
-            shutil.copy2(state.preprocessor_path, deploy_dir / "preprocessor.joblib")
+            invoke_tool(
+                "artifact_copy",
+                {"src_path": state.preprocessor_path, "dst_path": str(deploy_dir / "preprocessor.joblib")},
+            )
 
-        # ── 4. Build Docker image ─────────────────────────────────────────
+        # ── 4. Build Docker image via ToolGateway ──────────────────────────
         image_tag = f"ml-orchestrator-{project_id[:8]}:latest"
         build_success = False
 
         try:
-            result = subprocess.run(
-                ["docker", "build", "-t", image_tag, "."],
-                cwd=str(deploy_dir),
-                capture_output=True,
-                text=True,
-                timeout=120,
+            build_res = invoke_tool(
+                "docker_build",
+                {"image_tag": image_tag, "deploy_dir": str(deploy_dir), "timeout_seconds": 120},
             )
-            if result.returncode == 0:
+            if not build_res.get("available", True):
+                logger.warning("Docker not found. Skipping container build.")
+            elif build_res.get("returncode") == 0:
                 build_success = True
                 logger.info(f"Docker image built: {image_tag}")
             else:
-                logger.warning(f"Docker build failed: {result.stderr[:500]}")
-        except FileNotFoundError:
-            logger.warning("Docker not found. Skipping container build.")
-        except subprocess.TimeoutExpired:
-            logger.warning("Docker build timed out.")
+                logger.warning(f"Docker build failed: {build_res.get('stderr', '')[:500]}")
         except Exception as e:
             logger.warning(f"Docker build error: {e}")
 
-        # ── 5. Run container locally ───────────────────────────────────────
+        # ── 5. Run container locally via ToolGateway ───────────────────────
         deploy_url = None
         deploy_status = "not_started"
         container_id = None
@@ -97,29 +93,29 @@ class DeploymentAgent:
         if build_success:
             port = self._get_available_port(project_id)
             try:
-                result = subprocess.run(
-                    [
-                        "docker", "run", "-d",
-                        "-p", f"{port}:8000",
-                        "--name", f"ml-orch-{project_id[:8]}",
-                        image_tag,
-                    ],
-                    capture_output=True, text=True, timeout=30,
+                run_res = invoke_tool(
+                    "docker_run",
+                    {
+                        "image_tag": image_tag,
+                        "container_name": f"ml-orch-{project_id[:8]}",
+                        "host_port": port,
+                        "container_port": 8000,
+                        "timeout_seconds": 30,
+                    },
                 )
-                if result.returncode == 0:
-                    container_id = result.stdout.strip()[:12]
+                if run_res.get("returncode") == 0:
+                    container_id = run_res.get("container_id")
                     deploy_url = f"http://localhost:{port}"
                     deploy_status = "running"
                     logger.info(f"Container started: {container_id} → {deploy_url}")
-                    time.sleep(2)  # Give server a moment to start
+                    time.sleep(2)
                 else:
                     deploy_status = "failed"
-                    logger.warning(f"Docker run failed: {result.stderr[:200]}")
+                    logger.warning(f"Docker run failed: {run_res.get('stderr', '')[:200]}")
             except Exception as e:
                 deploy_status = "failed"
                 logger.warning(f"Docker run error: {e}")
         else:
-            # Fallback: provide instructions to run without Docker
             deploy_url = f"http://localhost:{DEPLOY_PORT_BASE}"
             deploy_status = "docker_unavailable"
 
@@ -129,20 +125,21 @@ class DeploymentAgent:
         # TODO: Azure ML: azure.ai.ml endpoint deployment
         # TODO: Kubernetes: kubectl apply -f deployment.yaml
 
-        # ── Update DB model record ─────────────────────────────────────────
+        # ── Update DB model record via ToolGateway ─────────────────────────
         if self.db and state.best_model_id:
             try:
-                from app.database.models.model import MLModel
-                ml_model = (
-                    self.db.query(MLModel)
-                    .filter(MLModel.id == state.best_model_id)
-                    .first()
+                invoke_tool(
+                    "db_update_model",
+                    {
+                        "db": self.db,
+                        "model_id": state.best_model_id,
+                        "updates": {
+                            "docker_image": image_tag if build_success else None,
+                            "deploy_url": deploy_url,
+                            "status": "production",
+                        },
+                    },
                 )
-                if ml_model:
-                    ml_model.docker_image = image_tag if build_success else None
-                    ml_model.deploy_url = deploy_url
-                    ml_model.status = "production"
-                    self.db.commit()
             except Exception as e:
                 logger.warning(f"Could not update deployment info in DB: {e}")
 

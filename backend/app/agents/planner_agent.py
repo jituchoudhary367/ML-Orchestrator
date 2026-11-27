@@ -57,6 +57,7 @@ class PlannerAgent:
 
         # Try LLM first; fall back to keyword heuristics
         problem_type = self._detect_with_llm(objective, llm_client)
+        llm_used = bool(problem_type) and llm_client.call_count > 0
         if not problem_type:
             problem_type = self._detect_with_keywords(objective)
 
@@ -68,7 +69,7 @@ class PlannerAgent:
             "objective": objective,
             "problem_type": problem_type,
             "execution_plan": execution_plan,
-            "llm_used": llm_client.available,
+            "llm_used": llm_used,
         }
 
         logger.info(f"[PlannerAgent] Problem type: {problem_type} | Plan: {execution_plan}")
