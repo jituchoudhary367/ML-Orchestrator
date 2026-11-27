@@ -7,7 +7,7 @@ Planner Agent (Stage 2)
 """
 import logging
 
-from app.llm.client import get_llm_client
+from app.llm.client import get_llm_client, wrap_untrusted_data
 from app.llm.prompts.planner import PLANNER_SYSTEM_PROMPT
 from app.orchestrator.state import MLState
 
@@ -80,7 +80,7 @@ class PlannerAgent:
             return None
         result = llm_client.complete_json(
             system_prompt=PLANNER_SYSTEM_PROMPT,
-            user_message=f"Objective: {objective}",
+            user_message=wrap_untrusted_data("user_objective", objective, max_len=2000),
         )
         if result and "problem_type" in result:
             pt = result["problem_type"].lower()

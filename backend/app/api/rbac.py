@@ -123,3 +123,43 @@ def check_project_access(project, user: User, require_write: bool = False) -> No
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Viewers cannot perform write operations.",
         )
+
+
+def list_accessible_project_ids(db: Session, user: User) -> list[str] | None:
+    """
+    Return None for admin (unrestricted access), or list of accessible project IDs
+    for non-admin users based on project ownership or team membership.
+    """
+    if user.role == UserRole.admin:
+        return None
+    from sqlalchemy import or_
+    from app.database.models.project import Project
+
+    rows = (
+        db.query(Project.id)
+        .filter(
+            or_(
+                Project.owner_id == user.id,
+                (Project.team_id == user.team_id) & (Project.team_id.isnot(None)),
+            )
+        )
+        .all()
+    )
+    return [r[0] for r in rows]
+
+
+def verify_project_id_access(
+    db: Session,
+    project_id: str,
+    user: User,
+    *,
+    require_write: bool = False,
+):
+    """Fetch project by ID and enforce project-level RBAC access."""
+    from app.database.models.project import Project
+
+    project = db.query(Project).filter(Project.id == project_id).first()
+    if not project:
+        raise HTTPException(status_code=404, detail="Project not found")
+    check_project_access(project, user, require_write=require_write)
+    return project

@@ -95,8 +95,9 @@ class KnowledgeService:
         top_k: int = 5,
         workflow_id: str | None = None,
         current_project_id: str | None = None,
+        allowed_project_ids: list[str] | None = None,
     ) -> list[dict]:
-        """Query Qdrant for past runs similar to the given objective and ground as RAG evidence."""
+        """Query Qdrant for past runs similar to the given objective with tenant scoping & evidence grounding."""
         client = self._get_client()
         embedder = self._get_embedder()
         if not client or not embedder:
@@ -104,19 +105,32 @@ class KnowledgeService:
 
         try:
             vector = embedder.encode(objective).tolist()
+            query_filter = None
+            if allowed_project_ids is not None:
+                if not allowed_project_ids:
+                    return []
+                from qdrant_client.models import FieldCondition, Filter, MatchAny
+                query_filter = Filter(
+                    must=[FieldCondition(key="project_id", match=MatchAny(any=allowed_project_ids))]
+                )
             results = client.search(
                 collection_name=self.COLLECTION,
                 query_vector=vector,
+                query_filter=query_filter,
                 limit=top_k,
                 score_threshold=0.5,
             )
             runs = []
             for r in results:
                 payload = r.payload or {}
+                pid = payload.get("project_id")
+                if allowed_project_ids is not None and pid not in allowed_project_ids:
+                    continue
+                from app.llm.client import sanitize_untrusted_text
                 run_dict = {
-                    "project_id": payload.get("project_id"),
-                    "objective": payload.get("objective"),
-                    "best_model_name": payload.get("best_model_name"),
+                    "project_id": pid,
+                    "objective": sanitize_untrusted_text(payload.get("objective"), max_len=500),
+                    "best_model_name": sanitize_untrusted_text(payload.get("best_model_name"), max_len=120),
                     "best_model_score": payload.get("best_model_score"),
                     "similarity_score": r.score,
                     "evidence_type": "rag_reference",

@@ -14,6 +14,7 @@ For production multi-node Redis, upgrade to redlock-py.
 """
 import contextlib
 import logging
+import threading
 import time
 import uuid
 
@@ -24,6 +25,16 @@ logger = logging.getLogger(__name__)
 DEFAULT_LOCK_TTL_SECONDS = 300   # 5 minutes
 DEFAULT_ACQUIRE_TIMEOUT_SECONDS = 30
 DEFAULT_RETRY_INTERVAL_SECONDS = 0.5
+
+_LOCAL_LOCKS_GUARD = threading.Lock()
+_LOCAL_LOCKS: dict[str, threading.Lock] = {}
+
+
+def _get_local_lock(lock_key: str) -> threading.Lock:
+    with _LOCAL_LOCKS_GUARD:
+        if lock_key not in _LOCAL_LOCKS:
+            _LOCAL_LOCKS[lock_key] = threading.Lock()
+        return _LOCAL_LOCKS[lock_key]
 
 
 class DistributedLock:
@@ -63,10 +74,14 @@ class DistributedLock:
         """
         r = redis_streams._ensure_client()
         if not r:
-            # Redis unavailable — log warning and allow operation to proceed.
-            logger.warning(f"Redis unavailable; skipping lock for {self.lock_key}")
-            self._owner_token = "__no_redis__"
-            return True
+            # Redis unavailable — enforce process-local mutex to prevent single-node races.
+            local_lock = _get_local_lock(self.lock_key)
+            acquired = local_lock.acquire(timeout=max(0.05, min(timeout, 5.0)))
+            if acquired:
+                self._owner_token = "__local_lock__"
+                return True
+            logger.warning(f"Local fallback lock acquisition timed out: {self.lock_key}")
+            return False
 
         token = str(uuid.uuid4())
         deadline = time.monotonic() + timeout
@@ -89,6 +104,14 @@ class DistributedLock:
         """
         if not self._owner_token:
             return False
+
+        if self._owner_token == "__local_lock__":
+            self._owner_token = None
+            try:
+                _get_local_lock(self.lock_key).release()
+            except RuntimeError:
+                pass
+            return True
 
         if self._owner_token == "__no_redis__":
             self._owner_token = None

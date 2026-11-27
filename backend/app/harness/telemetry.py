@@ -51,6 +51,7 @@ _SECRET_KEY_FRAGMENTS = (
     "id_token",
 )
 _TOKEN_VALUE_RE = re.compile(r"(sk-[A-Za-z0-9_\-]{12,}|gsk_[A-Za-z0-9_\-]{12,}|Bearer\s+[A-Za-z0-9._\-]+)")
+_DB_URI_SECRET_RE = re.compile(r"([a-zA-Z0-9+._-]+://[^:\s/@]+:)([^@\s/]+)(@)")
 
 
 def _is_secret_key(key_lower: str) -> bool:
@@ -78,6 +79,7 @@ def redact_sensitive(value: Any, *, max_str_len: int = 500) -> Any:
         return [redact_sensitive(item, max_str_len=max_str_len) for item in value]
     if isinstance(value, str):
         masked = _TOKEN_VALUE_RE.sub("***REDACTED_TOKEN***", value)
+        masked = _DB_URI_SECRET_RE.sub(r"\1***REDACTED***\3", masked)
         if len(masked) > max_str_len:
             return masked[: max_str_len - 3] + "..."
         return masked

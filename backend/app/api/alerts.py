@@ -1,11 +1,11 @@
-"""Alert rules API routes."""
+"""Alert rules API routes — authenticated and tenant-isolated."""
 import json
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from app.api.rbac import get_current_user
+from app.api.rbac import get_current_user, require_data_scientist, verify_project_id_access
 from app.database.models.notification import AlertRule
 from app.database.models.user import User
 from app.database.session import get_db
@@ -29,6 +29,7 @@ def list_alert_rules(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
+    verify_project_id_access(db, project_id, current_user)
     rules = (
         db.query(AlertRule)
         .filter(AlertRule.project_id == project_id)
@@ -52,9 +53,10 @@ def list_alert_rules(
 @router.post("")
 def create_alert_rule(
     req: AlertRuleCreate,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_data_scientist),
     db: Session = Depends(get_db),
 ):
+    verify_project_id_access(db, req.project_id, current_user, require_write=True)
     rule = AlertRule(
         project_id=req.project_id,
         user_id=current_user.id,
@@ -75,12 +77,13 @@ def create_alert_rule(
 def update_alert_rule(
     rule_id: str,
     enabled: bool | None = None,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_data_scientist),
     db: Session = Depends(get_db),
 ):
     rule = db.query(AlertRule).filter(AlertRule.id == rule_id).first()
     if not rule:
         raise HTTPException(status_code=404, detail="Alert rule not found")
+    verify_project_id_access(db, rule.project_id, current_user, require_write=True)
     if enabled is not None:
         rule.enabled = enabled
     db.commit()
@@ -90,12 +93,13 @@ def update_alert_rule(
 @router.delete("/{rule_id}")
 def delete_alert_rule(
     rule_id: str,
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(require_data_scientist),
     db: Session = Depends(get_db),
 ):
     rule = db.query(AlertRule).filter(AlertRule.id == rule_id).first()
     if not rule:
         raise HTTPException(status_code=404, detail="Alert rule not found")
+    verify_project_id_access(db, rule.project_id, current_user, require_write=True)
     db.delete(rule)
     db.commit()
     return {"status": "deleted"}

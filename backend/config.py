@@ -129,6 +129,27 @@ class Settings(BaseSettings):
     REALTIME_HEARTBEAT_INTERVAL: int = 20  # seconds between SSE heartbeats
     REALTIME_RECONNECT_BACKOFF_MAX: int = 30  # seconds max SSE reconnect delay
 
+    # ── Production Hardening Limits ───────────────────────────────────────
+    MAX_UPLOAD_BYTES: int = 100 * 1024 * 1024  # 100 MB dataset upload cap
+    MAX_JSON_BODY_BYTES: int = 10 * 1024 * 1024  # 10 MB API JSON payload cap
+    ALLOW_INSECURE_DEV_DEFAULTS: bool = True
+
+    def validate_security_config(self) -> list[str]:
+        """Return list of insecure configuration warnings (blocks insecure defaults in strict production)."""
+        warnings: list[str] = []
+        if "change-me" in self.JWT_SECRET:
+            warnings.append("JWT_SECRET uses insecure default placeholder.")
+        if "change-me" in self.SECRET_KEY:
+            warnings.append("SECRET_KEY uses insecure default placeholder.")
+        if self.ENCRYPTION_KEY == "3kR5mR_uM8mO5M3b6P8W0U2t1P7g9K2n":
+            warnings.append("ENCRYPTION_KEY uses default fallback value.")
+        if not self.DEBUG and not self.ALLOW_INSECURE_DEV_DEFAULTS and warnings:
+            raise RuntimeError(
+                "Refusing to start in production mode with insecure default secrets: "
+                + "; ".join(warnings)
+            )
+        return warnings
+
     def get_storage_path(self, subdir: str) -> Path:
         path = Path(subdir)
         path.mkdir(parents=True, exist_ok=True)

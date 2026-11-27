@@ -7,6 +7,8 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
+from app.api.rbac import get_current_user, require_team_lead
+from app.database.models.user import User, UserRole
 from app.database.models.evaluation import (
     CaseResultModel,
     EvaluationBaselineModel,
@@ -156,7 +158,9 @@ def _persist_run_to_db(db: Session, run: EvaluationRunResponse) -> None:
 # ── Evaluators Catalog ─────────────────────────────────────────────────────────
 
 @router.get("/evaluators", response_model=List[Dict[str, Any]])
-def list_evaluators() -> List[Dict[str, Any]]:
+def list_evaluators(
+    current_user: User = Depends(get_current_user),
+) -> List[Dict[str, Any]]:
     """List all registered evaluators and their descriptions."""
     return EvaluatorRegistry.list_evaluators()
 
@@ -167,13 +171,17 @@ def list_evaluators() -> List[Dict[str, Any]]:
 def list_cases(
     category: Optional[CaseCategory] = Query(None, description="Filter by case category"),
     target_id: Optional[str] = Query(None, description="Filter by target agent or workflow"),
+    current_user: User = Depends(get_current_user),
 ) -> List[Dict[str, Any]]:
     """List available evaluation cases."""
     return _evaluation_engine.list_cases(category=category, target_id=target_id)
 
 
 @router.get("/cases/{case_id}", response_model=Dict[str, Any])
-def get_case(case_id: str) -> Dict[str, Any]:
+def get_case(
+    case_id: str,
+    current_user: User = Depends(get_current_user),
+) -> Dict[str, Any]:
     """Get a specific evaluation case by ID."""
     case = _evaluation_engine.get_case(case_id)
     if not case:
@@ -182,8 +190,11 @@ def get_case(case_id: str) -> Dict[str, Any]:
 
 
 @router.post("/cases", response_model=Dict[str, Any], status_code=status.HTTP_201_CREATED)
-def register_case(case_in: EvaluationCaseCreate) -> Dict[str, Any]:
-    """Register a new evaluation case in the catalog."""
+def register_case(
+    case_in: EvaluationCaseCreate,
+    current_user: User = Depends(require_team_lead),
+) -> Dict[str, Any]:
+    """Register a new evaluation case in the catalog (team_lead+)."""
     case_dict = case_in.model_dump()
     _evaluation_engine.register_case(case_dict)
     return case_dict
@@ -194,9 +205,12 @@ def register_case(case_in: EvaluationCaseCreate) -> Dict[str, Any]:
 @router.post("/runs", response_model=EvaluationRunResponse, status_code=status.HTTP_201_CREATED)
 def execute_evaluation_run(
     request: EvaluationRunCreate,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> EvaluationRunResponse:
     """Execute an evaluation run across specified cases, categories, or agents."""
+    if isinstance(current_user, User) and current_user.role == UserRole.viewer:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Viewers cannot trigger evaluation runs.")
     run = _evaluation_engine.run_suite(request=request)
     session = _valid_db(db)
     if session is not None:
@@ -205,8 +219,13 @@ def execute_evaluation_run(
 
 
 @router.post("/cases/{case_id}/run", response_model=CaseEvaluationSummary)
-def execute_single_case(case_id: str) -> CaseEvaluationSummary:
+def execute_single_case(
+    case_id: str,
+    current_user: User = Depends(get_current_user),
+) -> CaseEvaluationSummary:
     """Execute an individual evaluation case and return detailed scoring."""
+    if isinstance(current_user, User) and current_user.role == UserRole.viewer:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Viewers cannot execute evaluation cases.")
     case = _evaluation_engine.get_case(case_id)
     if not case:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"Case '{case_id}' not found")
@@ -219,9 +238,10 @@ def execute_single_case(case_id: str) -> CaseEvaluationSummary:
 def create_baseline(
     request: BaselineCreate,
     current_run: EvaluationRunResponse,
+    current_user: User = Depends(require_team_lead),
     db: Session = Depends(get_db),
 ) -> BaselineResponse:
-    """Create a new versioned reference baseline from an evaluation run."""
+    """Create a new versioned reference baseline from an evaluation run (team_lead+)."""
     bl = _baseline_manager.create_baseline(request=request, run_data=current_run)
     session = _valid_db(db)
     if session is not None:
@@ -251,13 +271,16 @@ def create_baseline(
 
 
 @router.get("/baselines", response_model=List[BaselineResponse])
-def list_baselines() -> List[BaselineResponse]:
+def list_baselines(current_user: User = Depends(get_current_user)) -> List[BaselineResponse]:
     """List all registered baselines."""
     return _baseline_manager.list_baselines()
 
 
 @router.get("/baselines/{baseline_id}", response_model=BaselineResponse)
-def get_baseline(baseline_id: str) -> BaselineResponse:
+def get_baseline(
+    baseline_id: str,
+    current_user: User = Depends(get_current_user),
+) -> BaselineResponse:
     """Get a baseline by ID."""
     bl = _baseline_manager.get_baseline(baseline_id)
     if not bl:
@@ -269,6 +292,7 @@ def get_baseline(baseline_id: str) -> BaselineResponse:
 def compare_run_to_baseline(
     baseline_id: str,
     current_run: EvaluationRunResponse,
+    current_user: User = Depends(get_current_user),
 ) -> RegressionReport:
     """Compare a current evaluation run against a pinned baseline to detect regressions."""
     baseline = _baseline_manager.get_baseline(baseline_id)
@@ -280,7 +304,7 @@ def compare_run_to_baseline(
 # ── Quality Gates ─────────────────────────────────────────────────────────────
 
 @router.get("/gates", response_model=List[QualityGateResponse])
-def list_quality_gates() -> List[QualityGateResponse]:
+def list_quality_gates(current_user: User = Depends(get_current_user)) -> List[QualityGateResponse]:
     """List available quality gates."""
     return list(_quality_gate_engine._gates.values())
 
@@ -290,6 +314,7 @@ def evaluate_quality_gate(
     gate_id: str,
     current_run: EvaluationRunResponse,
     baseline_id: Optional[str] = None,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> QualityGateEvaluationResult:
     """Evaluate an evaluation run against a Quality Gate to determine promotion status."""

@@ -14,12 +14,14 @@ Usage:
     # ... do work ...
     IdempotencyService(db).complete(key.id, response_data)
 """
+import hashlib
 import json
 import uuid
 from datetime import datetime, timezone, timedelta
 from typing import Any
 
 from sqlalchemy import Column, DateTime, Index, String, Text
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database.base import Base
@@ -89,9 +91,11 @@ class IdempotencyService:
         )
 
         if existing:
+            if request_hash and existing.request_hash and existing.request_hash != request_hash:
+                raise ValueError(f"Idempotency key '{key}' reused with conflicting request payload.")
             return IdempotencyResult(existing, already_exists=True)
 
-        # Create new key
+        # Create new key safely under concurrent races using unique key constraint
         record = IdempotencyKey(
             key=key,
             user_id=user_id,
@@ -100,10 +104,23 @@ class IdempotencyService:
             status="pending",
             expires_at=now + timedelta(hours=self.EXPIRY_HOURS),
         )
-        self.db.add(record)
-        self.db.commit()
-        self.db.refresh(record)
-        return IdempotencyResult(record, already_exists=False)
+        try:
+            self.db.add(record)
+            self.db.commit()
+            self.db.refresh(record)
+            return IdempotencyResult(record, already_exists=False)
+        except IntegrityError:
+            self.db.rollback()
+            raced = (
+                self.db.query(IdempotencyKey)
+                .filter(IdempotencyKey.key == key)
+                .first()
+            )
+            if raced is None:
+                raise
+            if request_hash and raced.request_hash and raced.request_hash != request_hash:
+                raise ValueError(f"Idempotency key '{key}' reused with conflicting request payload.")
+            return IdempotencyResult(raced, already_exists=True)
 
     def complete(
         self,

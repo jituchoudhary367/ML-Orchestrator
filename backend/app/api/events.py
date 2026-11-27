@@ -16,9 +16,11 @@ from collections.abc import AsyncGenerator
 
 from fastapi import APIRouter, Depends, Header, Query, Request
 from fastapi.responses import StreamingResponse
+from sqlalchemy.orm import Session
 
-from app.api.rbac import get_current_user
+from app.api.rbac import get_current_user, verify_project_id_access
 from app.database.models.user import User
+from app.database.session import get_db
 from app.events.redis_streams import (
     GLOBAL_STREAM,
     notification_stream_key,
@@ -130,14 +132,12 @@ async def stream_project_events(
     last_event_id: str | None = Header(None, alias="Last-Event-ID"),
     cursor: str = Query("0", description="Start cursor. Default 0 to get full history."),
     current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
 ):
     """
-    Stream events specific to a project.
-    By default, starts at '0' to fetch the full workflow history, allowing
-    the frontend to rebuild the current state without a separate REST fetch.
+    Stream events specific to a project (RBAC tenant-isolated).
     """
-    # TODO: Validate user has access to the project
-    
+    verify_project_id_access(db, project_id, current_user)
     start_cursor = last_event_id or cursor
     stream_keys = [project_stream_key(project_id)]
     

@@ -41,6 +41,8 @@ logging.getLogger("uvicorn.access").setLevel(logging.WARNING)
 async def lifespan(app: FastAPI):
     """Application lifespan — startup and shutdown hooks."""
     logger.info("Starting ML Orchestrator AI...")
+    for w in settings.validate_security_config():
+        logger.warning(f"[SecurityConfig] {w}")
     # Ensure storage directories exist
     settings.ensure_dirs()
     # Create all DB tables (idempotent)
@@ -97,6 +99,43 @@ app.add_middleware(
 )
 app.add_middleware(RateLimitMiddleware)
 app.add_middleware(AuditMiddleware)
+
+
+@app.middleware("http")
+async def security_hardening_middleware(request, call_next):
+    """Enforce JSON body size caps on non-multipart requests and add security response headers."""
+    from fastapi.responses import JSONResponse
+
+    content_type = request.headers.get("content-type", "")
+    content_length = request.headers.get("content-length")
+    if content_length and "multipart/form-data" not in content_type:
+        try:
+            if int(content_length) > settings.MAX_JSON_BODY_BYTES:
+                return JSONResponse(
+                    status_code=413,
+                    content={"detail": "Request payload exceeds maximum allowed size."},
+                )
+        except ValueError:
+            return JSONResponse(status_code=400, content={"detail": "Invalid Content-Length header."})
+
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    if request.url.path.startswith("/api/"):
+        response.headers.setdefault("Cache-Control", "no-store")
+    return response
+
+
+@app.exception_handler(Exception)
+async def safe_unhandled_exception_handler(request, exc: Exception):
+    """Prevent leaking tracebacks, credentials, or internal paths in unhandled 500 responses."""
+    from fastapi.responses import JSONResponse
+    from app.harness.telemetry import redact_sensitive
+
+    logger.error("Unhandled exception on %s: %s", request.url.path, redact_sensitive(str(exc)), exc_info=True)
+    detail = redact_sensitive(str(exc)) if settings.DEBUG else "Internal server error"
+    return JSONResponse(status_code=500, content={"detail": detail})
 
 
 # ── Routers ─────────────────────────────────────────────────────────────────

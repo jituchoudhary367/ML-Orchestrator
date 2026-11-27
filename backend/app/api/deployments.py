@@ -6,7 +6,12 @@ from datetime import datetime
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from app.api.rbac import get_current_user, require_team_lead
+from app.api.rbac import (
+    get_current_user,
+    list_accessible_project_ids,
+    require_team_lead,
+    verify_project_id_access,
+)
 from app.database.models.model import MLModel, ModelStage
 from app.database.models.user import User
 from app.database.session import get_db
@@ -31,10 +36,17 @@ def list_deployments(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    """List deployed models with pagination and filtering."""
+    """List deployed models accessible to the current user with pagination and filtering."""
     q = db.query(MLModel).filter(MLModel.stage.in_([ModelStage.staging, ModelStage.production]))
     if project_id:
+        verify_project_id_access(db, project_id, current_user)
         q = q.filter(MLModel.project_id == project_id)
+    else:
+        allowed_ids = list_accessible_project_ids(db, current_user)
+        if allowed_ids is not None:
+            if not allowed_ids:
+                return {"total": 0, "deployments": []}
+            q = q.filter(MLModel.project_id.in_(allowed_ids))
     if environment:
         q = q.filter(MLModel.stage == environment)
 
@@ -56,6 +68,7 @@ def get_deployment(
     model = db.query(MLModel).filter(MLModel.id == model_id).first()
     if not model:
         raise HTTPException(status_code=404, detail="Deployment not found")
+    verify_project_id_access(db, model.project_id, current_user)
     return _model_to_deployment(model, include_history=True)
 
 
@@ -72,6 +85,7 @@ def rollback_deployment(
 
     if not current or not target:
         raise HTTPException(status_code=404, detail="Model version not found")
+    verify_project_id_access(db, current.project_id, current_user, require_write=True)
     if current.project_id != target.project_id:
         raise HTTPException(status_code=400, detail="Cannot rollback across projects")
 
@@ -124,6 +138,7 @@ def promote_deployment(
     model = db.query(MLModel).filter(MLModel.id == model_id).first()
     if not model:
         raise HTTPException(status_code=404, detail="Model not found")
+    verify_project_id_access(db, model.project_id, current_user, require_write=True)
 
     valid_stages = {
         ModelStage.development: ModelStage.staging,
