@@ -37,6 +37,12 @@ from app.database.models.evaluation import (
     QualityGateResultModel,
 )
 
+# ── Observability & Incidents (Phase 4) ────────────────────────────────────
+from app.database.models.observability import (
+    ObservabilityAlertRule,
+    ObservabilityIncident,
+)
+
 __all__ = [
     "AgentExecutionRecord",
     "AgentTask",
@@ -58,6 +64,8 @@ __all__ = [
     "IdempotencyKey",
     "MLModel",
     "Notification",
+    "ObservabilityAlertRule",
+    "ObservabilityIncident",
     # Grounding & Provenance
     "ProvenanceEdgeModel",
     # Quality Gates & Evaluation

@@ -18,10 +18,12 @@ from typing import Any
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from dataclasses import asdict
 from app.database.models.harness import AgentExecutionRecord
 from app.events.outbox import emit_event
 from app.events.schemas import DomainEvent
 from app.events.types import EventType
+from app.harness.session import LLMCallRecord
 from app.harness.tool_gateway import ToolExecutionRecord
 from app.harness.types import ExecutionOutcome, FailureCategory, ValidationStatus
 from app.harness.validation import ValidationResult
@@ -100,6 +102,7 @@ class ExecutionTelemetry(BaseModel):
     input_artifacts: list[dict[str, Any]] = Field(default_factory=list)
     output_artifacts: list[dict[str, Any]] = Field(default_factory=list)
     tool_records: list[ToolExecutionRecord] = Field(default_factory=list)
+    llm_records: list[dict[str, Any]] = Field(default_factory=list)
     llm_calls_count: int = 0
     prompt_tokens: int = 0
     completion_tokens: int = 0
@@ -128,6 +131,7 @@ class TelemetryEmitter:
     ) -> None:
         safe_error = redact_sensitive(telemetry.error_message) if telemetry.error_message else None
         safe_tools = [redact_sensitive(t.model_dump()) for t in telemetry.tool_records]
+        safe_llms = [redact_sensitive(item) for item in telemetry.llm_records]
         safe_budget = redact_sensitive(telemetry.budget_usage)
         safe_mutations = redact_sensitive(telemetry.state_mutation_summary)
         safe_recovery = redact_sensitive(telemetry.recovery_outcome) if telemetry.recovery_outcome else None
@@ -192,6 +196,7 @@ class TelemetryEmitter:
                 input_artifacts_json=json.dumps(telemetry.input_artifacts, default=str),
                 output_artifacts_json=json.dumps(telemetry.output_artifacts, default=str),
                 tool_records_json=json.dumps(safe_tools, default=str),
+                llm_records_json=json.dumps(safe_llms, default=str) if safe_llms else None,
                 validation_result_json=json.dumps(val_dict, default=str) if val_dict else None,
                 budget_usage_json=json.dumps(safe_budget, default=str),
                 state_mutation_json=json.dumps(safe_mutations, default=str),
@@ -243,6 +248,31 @@ class TelemetryEmitter:
             db.commit()
         except Exception as exc:
             logger.warning(f"[HarnessTelemetry] Failed to persist telemetry record: {exc}")
+            try:
+                db.rollback()
+            except Exception:
+                pass
+
+    @staticmethod
+    def record_recovery_decision(
+        db: Session | None,
+        execution_id: str,
+        recovery_payload: dict[str, Any],
+    ) -> None:
+        """Persist SelfHealer recovery decision onto the failed AgentExecutionRecord."""
+        if db is None or not execution_id:
+            return
+        try:
+            rec = (
+                db.query(AgentExecutionRecord)
+                .filter(AgentExecutionRecord.execution_id == execution_id)
+                .first()
+            )
+            if rec:
+                rec.recovery_outcome_json = json.dumps(redact_sensitive(recovery_payload), default=str)
+                db.commit()
+        except Exception as exc:
+            logger.debug(f"Could not attach recovery outcome to {execution_id}: {exc}")
             try:
                 db.rollback()
             except Exception:

@@ -479,6 +479,25 @@ class PipelineExecutor:
                             "description": decision.reason,
                             "auto_fixable": False,
                         }
+                        if "harness_res" in locals() and getattr(harness_res, "execution_id", None):
+                            from app.harness.telemetry import TelemetryEmitter
+                            TelemetryEmitter.record_recovery_decision(
+                                self.db,
+                                harness_res.execution_id,
+                                {
+                                    "failure_detected": True,
+                                    "repair_attempted": decision.action in ("retry_with_healer", "retry_direct"),
+                                    "repair_accepted": decision.auto_fix_applied and decision.state_validated,
+                                    "repair_rejected": bool(decision.diagnosis and decision.diagnosis.get("auto_fixable") and not decision.state_validated),
+                                    "action": decision.action,
+                                    "category": decision.category.value,
+                                    "fix_id": diagnosis.get("fix_id"),
+                                    "cause": diagnosis.get("cause"),
+                                    "source": diagnosis.get("source"),
+                                    "reason": decision.reason,
+                                    "escalated": decision.action == "escalate",
+                                },
+                            )
 
                         if decision.action in ("retry_with_healer", "retry_direct"):
                             # ── Emit agent.retrying ───────────────────────

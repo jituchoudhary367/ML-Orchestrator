@@ -320,6 +320,8 @@ class AgentHarness:
 
         tool_records = session.tool_records if session else []
         llm_records = session.llm_records if session else []
+        from dataclasses import asdict
+        llm_records_dump = [asdict(r) for r in llm_records]
         budget_snap = agent_budget.snapshot()
         usage = budget_snap.get("usage", {})
 
@@ -350,6 +352,7 @@ class AgentHarness:
             input_artifacts=input_artifacts_dump,
             output_artifacts=output_artifacts_dump,
             tool_records=tool_records,
+            llm_records=llm_records_dump,
             llm_calls_count=usage.get("llm_calls", len(llm_records)),
             prompt_tokens=usage.get("prompt_tokens", 0),
             completion_tokens=usage.get("completion_tokens", 0),
@@ -434,6 +437,23 @@ class AgentHarness:
                 db=self.db,
             )
             result.recovery_decision = decision
+            TelemetryEmitter.record_recovery_decision(
+                self.db,
+                result.execution_id,
+                {
+                    "failure_detected": True,
+                    "repair_attempted": decision.action in ("retry_with_healer", "retry_direct"),
+                    "repair_accepted": decision.auto_fix_applied and decision.state_validated,
+                    "repair_rejected": bool(decision.diagnosis and decision.diagnosis.get("auto_fixable") and not decision.state_validated),
+                    "action": decision.action,
+                    "category": decision.category.value,
+                    "fix_id": (decision.diagnosis or {}).get("fix_id"),
+                    "cause": (decision.diagnosis or {}).get("cause"),
+                    "source": (decision.diagnosis or {}).get("source"),
+                    "reason": decision.reason,
+                    "escalated": decision.action == "escalate",
+                },
+            )
 
             if decision.action in ("retry_with_healer", "retry_direct") and heal_count < max_attempts:
                 heal_count += 1

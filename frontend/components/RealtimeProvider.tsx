@@ -1,81 +1,81 @@
 "use client";
 
 import React, { useEffect, useRef } from "react";
+import { useAuth } from "@/contexts/AuthContext";
 import { useEventStore } from "../lib/stores/useEventStore";
 
 interface RealtimeProviderProps {
   children: React.ReactNode;
-  projectId?: string; // If provided, scope SSE to project; otherwise, global
+  projectId?: string;
 }
 
 export function RealtimeProvider({ children, projectId }: RealtimeProviderProps) {
-  const { setConnectionStatus, dispatch, lastEventId } = useEventStore();
+  const { token: authToken } = useAuth();
+  const setConnectionStatus = useEventStore((s) => s.setConnectionStatus);
+  const dispatch = useEventStore((s) => s.dispatch);
   const eventSourceRef = useRef<EventSource | null>(null);
 
   useEffect(() => {
-    // Determine SSE endpoint based on scope
+    const token =
+      authToken ||
+      localStorage.getItem("ml_token") ||
+      sessionStorage.getItem("ml_token");
+    if (!token) {
+      setConnectionStatus("disconnected");
+      return;
+    }
+
     const baseUrl = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
-    const endpoint = projectId 
+    const endpoint = projectId
       ? `${baseUrl}/api/v1/events/stream/${projectId}`
       : `${baseUrl}/api/v1/events/stream`;
 
-    // Append cursor if we have a lastEventId, otherwise default to $ for global or 0 for project
-    let url = endpoint;
-    if (lastEventId) {
-      url += `?cursor=${lastEventId}`;
-    } else {
-      url += `?cursor=${projectId ? '0' : '$'}`; // Project stream defaults to replay history
-    }
+    const cursor = useEventStore.getState().lastEventId || (projectId ? "0" : "$");
+    const url = `${endpoint}?cursor=${encodeURIComponent(cursor)}&token=${encodeURIComponent(token)}`;
 
-    const token = localStorage.getItem("ml_token");
-    
-    // We use standard EventSource. Since it doesn't natively support custom headers,
-    // we could use a polyfill or pass token in URL. For simplicity in this demo,
-    // we assume the backend might allow token in query param or we use a polyfill.
-    // Assuming backend accepts `?token=` if we want auth on SSE.
-    if (token) {
-      url += `&token=${token}`;
-    }
-
-    console.log(`[RealtimeProvider] Connecting to ${url}`);
     setConnectionStatus("connecting");
-
     const es = new EventSource(url);
     eventSourceRef.current = es;
 
     es.onopen = () => {
-      console.log("[RealtimeProvider] Connected.");
       setConnectionStatus("connected");
     };
 
-    es.onerror = (err) => {
-      console.error("[RealtimeProvider] SSE Error:", err);
+    es.onerror = () => {
       setConnectionStatus("error");
-      // EventSource auto-reconnects, but we track status
     };
 
-    // We rely on the backend yielding "event: message" 
     es.onmessage = (e) => {
       if (!e.data || e.data === ": heartbeat") return;
       try {
-        const payload = JSON.parse(e.data);
-        dispatch(payload);
-      } catch (err) {
-        console.error("Failed to parse SSE data", err);
+        const raw = JSON.parse(e.data);
+        const parsedPayload =
+          typeof raw.payload === "string"
+            ? JSON.parse(raw.payload)
+            : raw.payload || {};
+        dispatch(
+          {
+            ...raw,
+            sequence: Number(raw.sequence || 0),
+            version: Number(raw.version || 1),
+            payload: parsedPayload,
+          },
+          e.lastEventId || undefined
+        );
+      } catch {
+        // Ignore malformed non-JSON frame
       }
     };
 
-    // Listen for custom system errors from the backend
-    es.addEventListener("system.error", (e: any) => {
-      console.error("[RealtimeProvider] System Error Event:", e.data);
+    es.addEventListener("system.error", () => {
+      setConnectionStatus("error");
     });
 
     return () => {
-      console.log("[RealtimeProvider] Disconnecting...");
       es.close();
       setConnectionStatus("disconnected");
     };
-  }, [projectId, setConnectionStatus, dispatch, lastEventId]);
+  }, [authToken, projectId, setConnectionStatus, dispatch]);
 
   return <>{children}</>;
 }

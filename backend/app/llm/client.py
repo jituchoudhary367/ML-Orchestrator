@@ -2,9 +2,11 @@ import json
 import logging
 import time
 import uuid
+from datetime import datetime, timezone
 from sqlalchemy.orm import Session
 from app.database.session import SessionLocal
 from app.database.models.user import User
+from app.observability.pricing import calculate_llm_cost, infer_provider_from_base_url
 from app.services.security import decrypt_api_key
 
 logger = logging.getLogger(__name__)
@@ -15,6 +17,7 @@ class LLMClient:
         self._client = None
         self._available = False
         self._model = None
+        self._provider = "unknown"
         self.last_usage: dict | None = None
         self.call_count: int = 0
         self._try_init(user_id)
@@ -70,6 +73,7 @@ class LLMClient:
                 logger.info("No LLM API key configured — running in rule-based mode.")
                 return
 
+            self._provider = infer_provider_from_base_url(base_url)
             self._client = OpenAI(
                 api_key=api_key,
                 base_url=base_url,
@@ -90,12 +94,14 @@ class LLMClient:
         user_message: str,
         temperature: float = 0.2,
         max_tokens: int = 1024,
+        prompt_version: str = "v1",
     ) -> str | None:
         """Make a completion call. Enforces active harness budgets/cancellation when present."""
         if not self._available or not self._client:
             return None
 
         from app.harness.session import LLMCallRecord, get_active_session
+        from app.harness.telemetry import redact_sensitive
         from app.harness.types import HarnessError
 
         session = get_active_session()
@@ -105,8 +111,12 @@ class LLMClient:
                 raise ExecutionCancelledError("Execution cancelled before LLM call.")
             session.budget.reserve_llm_call()
 
+        started_iso = datetime.now(timezone.utc).isoformat()
         t0 = time.monotonic()
         call_id = f"llm_{uuid.uuid4().hex[:12]}"
+        safe_prompt_preview = redact_sensitive(
+            f"[sys] {system_prompt[:200]} | [usr] {user_message[:300]}", max_str_len=500
+        )
         try:
             response = self._client.chat.completions.create(
                 model=self._model,
@@ -118,17 +128,26 @@ class LLMClient:
                 max_tokens=max_tokens,
             )
             duration_ms = round((time.monotonic() - t0) * 1000.0, 2)
+            completed_iso = datetime.now(timezone.utc).isoformat()
             self.call_count += 1
 
             usage = getattr(response, "usage", None)
             prompt_tokens = int(getattr(usage, "prompt_tokens", 0) or 0) if usage else 0
             completion_tokens = int(getattr(usage, "completion_tokens", 0) or 0) if usage else 0
             total_tokens = int(getattr(usage, "total_tokens", 0) or (prompt_tokens + completion_tokens)) if usage else 0
+            cost_usd, cost_source = calculate_llm_cost(self._provider, self._model, prompt_tokens, completion_tokens)
+            content = response.choices[0].message.content
+            safe_resp_preview = redact_sensitive(content or "", max_str_len=500) if content else None
+
             self.last_usage = {
+                "provider": self._provider,
                 "model": self._model,
+                "prompt_version": prompt_version,
                 "prompt_tokens": prompt_tokens,
                 "completion_tokens": completion_tokens,
                 "total_tokens": total_tokens,
+                "cost_usd": cost_usd,
+                "cost_source": cost_source,
                 "duration_ms": duration_ms,
             }
 
@@ -137,32 +156,47 @@ class LLMClient:
                     LLMCallRecord(
                         call_id=call_id,
                         model=self._model,
+                        provider=self._provider,
+                        prompt_version=prompt_version,
                         prompt_tokens=prompt_tokens,
                         completion_tokens=completion_tokens,
                         total_tokens=total_tokens,
+                        cost_usd=cost_usd,
+                        cost_source=cost_source,
                         duration_ms=duration_ms,
+                        started_at=started_iso,
+                        completed_at=completed_iso,
                         status="success",
+                        prompt_preview=safe_prompt_preview,
+                        response_preview=safe_resp_preview,
                     )
                 )
                 session.budget.record_llm_usage(
                     prompt_tokens=prompt_tokens,
                     completion_tokens=completion_tokens,
                     total_tokens=total_tokens,
+                    cost_usd=cost_usd or 0.0,
                 )
 
-            return response.choices[0].message.content
+            return content
         except HarnessError:
             raise
         except Exception as e:
             duration_ms = round((time.monotonic() - t0) * 1000.0, 2)
+            completed_iso = datetime.now(timezone.utc).isoformat()
             if session is not None:
                 session.llm_records.append(
                     LLMCallRecord(
                         call_id=call_id,
                         model=self._model,
+                        provider=self._provider,
+                        prompt_version=prompt_version,
                         duration_ms=duration_ms,
+                        started_at=started_iso,
+                        completed_at=completed_iso,
                         status="failed",
-                        error=str(e),
+                        error=redact_sensitive(str(e), max_str_len=300),
+                        prompt_preview=safe_prompt_preview,
                     )
                 )
                 session.budget.record_llm_usage()

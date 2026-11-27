@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard, FolderKanban, Database, GitBranch,
   FlaskConical, Brain, Rocket, Activity, FileText, Settings,
+  Eye, Workflow, Cpu, ShieldCheck, CheckSquare, RefreshCw, DollarSign, Server, BellRing,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -22,17 +23,29 @@ const NAV_MODELS = [
   { label: "Monitoring",  href: "/monitoring",    icon: Activity },
 ];
 
+const NAV_OBSERVABILITY = [
+  { label: "Overview",         href: "/observability",              icon: Eye, exact: true },
+  { label: "Workflow Traces",  href: "/observability/traces",       icon: Workflow },
+  { label: "Agent Performance",href: "/observability/agents",       icon: Cpu },
+  { label: "Evaluations",      href: "/observability/evaluations",  icon: CheckSquare },
+  { label: "Grounding",        href: "/observability/grounding",    icon: ShieldCheck },
+  { label: "Self-Healing",     href: "/observability/self-healing", icon: RefreshCw },
+  { label: "Costs & Resources",href: "/observability/costs",        icon: DollarSign },
+  { label: "System Health",    href: "/observability/health",       icon: Server },
+  { label: "Alerts & Incidents",href: "/observability/alerts",      icon: BellRing },
+];
+
 const NAV_SYSTEM = [
   { label: "Reports",     href: "/reports",       icon: FileText },
   { label: "Settings",    href: "/settings",      icon: Settings },
 ];
 
-function NavGroup({ items }: { items: typeof NAV_PRIMARY }) {
+function NavGroup({ items }: { items: Array<{ label: string; href: string; icon: any; exact?: boolean }> }) {
   const pathname = usePathname();
   return (
     <>
-      {items.map(({ label, href }) => {
-        const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
+      {items.map(({ label, href, exact }) => {
+        const active = exact ? pathname === href : (href === "/" ? pathname === "/" : pathname.startsWith(href));
         return (
           <Link
             key={href}
@@ -79,6 +92,10 @@ export function Sidebar() {
         <div className="my-2 border-t border-white/5 mx-2" />
         <div className="px-3 pb-1 text-[0.65rem] font-mono uppercase tracking-widest text-white/30">Lifecycle</div>
         <NavGroup items={NAV_MODELS} />
+
+        <div className="my-2 border-t border-white/5 mx-2" />
+        <div className="px-3 pb-1 text-[0.65rem] font-mono uppercase tracking-widest text-white/30">Observability</div>
+        <NavGroup items={NAV_OBSERVABILITY} />
 
         <div className="my-2 border-t border-white/5 mx-2" />
         <div className="px-3 pb-1 text-[0.65rem] font-mono uppercase tracking-widest text-white/30">System</div>

@@ -14,6 +14,7 @@ from app.api.projects import router as projects_router
 from app.api.reports import router as reports_router
 from app.api.workflows import router as workflows_router
 from app.api.evaluation import router as evaluation_router
+from app.api.observability import router as observability_router
 from app.observability.health import router as health_router
 
 api_router = APIRouter()
@@ -38,8 +39,9 @@ api_router.include_router(overrides_router, prefix="/overrides", tags=["Reviewer
 # ── Real-Time Gateway (Phase 3) ────────────────────────────────────────────
 api_router.include_router(events_router, prefix="/events", tags=["Real-Time Events"])
 
-# ── Observability (Phase 3) ──────────────────────────────────────────────
+# ── Observability (Phase 3 & Phase 4) ────────────────────────────────────
 api_router.include_router(health_router, prefix="/observability", tags=["Observability"])
+api_router.include_router(observability_router, prefix="/observability", tags=["Observability"])
 
 # ── Evaluation Engine (Phase 3) ──────────────────────────────────────────
 api_router.include_router(evaluation_router)

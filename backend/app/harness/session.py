@@ -15,13 +15,20 @@ if TYPE_CHECKING:
 class LLMCallRecord:
     call_id: str
     model: str | None
+    provider: str | None = None
+    prompt_version: str = "v1"
     prompt_tokens: int = 0
     completion_tokens: int = 0
     total_tokens: int = 0
-    cost_usd: float = 0.0
+    cost_usd: float | None = None
+    cost_source: str = "unavailable"
     duration_ms: float = 0.0
+    started_at: str | None = None
+    completed_at: str | None = None
     status: str = "success"
     error: str | None = None
+    prompt_preview: str | None = None
+    response_preview: str | None = None
 
 
 @dataclass

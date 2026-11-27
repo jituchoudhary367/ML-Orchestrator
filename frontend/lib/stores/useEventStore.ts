@@ -19,20 +19,26 @@ export interface DomainEvent {
 
 type EventListener = (event: DomainEvent) => void;
 
+const MAX_DEDUP_IDS = 500;
+
 interface EventStoreState {
   connectionStatus: 'disconnected' | 'connecting' | 'connected' | 'error';
   lastEventId: string | null;
+  lastEventTimestamp: string | null;
+  recentEventIds: string[];
   listeners: Record<string, EventListener[]>;
   setConnectionStatus: (status: 'disconnected' | 'connecting' | 'connected' | 'error') => void;
   setLastEventId: (id: string) => void;
   subscribe: (eventType: string, listener: EventListener) => () => void;
-  dispatch: (event: DomainEvent) => void;
+  dispatch: (event: DomainEvent, streamCursorId?: string) => void;
   clearListeners: () => void;
 }
 
 export const useEventStore = create<EventStoreState>()((set, get) => ({
   connectionStatus: 'disconnected',
   lastEventId: null,
+  lastEventTimestamp: null,
+  recentEventIds: [],
   listeners: {},
 
   setConnectionStatus: (status) => set({ connectionStatus: status }),
@@ -49,7 +55,6 @@ export const useEventStore = create<EventStoreState>()((set, get) => ({
       };
     });
 
-    // Return unsubscribe function
     return () => {
       set((state) => {
         const currentListeners = state.listeners[eventType] || [];
@@ -63,11 +68,24 @@ export const useEventStore = create<EventStoreState>()((set, get) => ({
     };
   },
 
-  dispatch: (event) => {
-    // 1. Update last seen ID for reconnection
-    get().setLastEventId(event.event_id); // we might want to use msg_id from SSE
+  dispatch: (event, streamCursorId) => {
+    // 1. Deduplicate events by event_id across SSE reconnect/replay
+    const seen = get().recentEventIds;
+    if (event.event_id && seen.includes(event.event_id)) {
+      return;
+    }
 
-    // 2. Notify exact event matches (e.g. 'workflow.started')
+    const nextSeen = event.event_id
+      ? [...seen.slice(-(MAX_DEDUP_IDS - 1)), event.event_id]
+      : seen;
+
+    set({
+      recentEventIds: nextSeen,
+      lastEventId: streamCursorId || event.event_id || get().lastEventId,
+      lastEventTimestamp: event.timestamp || new Date().toISOString(),
+    });
+
+    // 2. Notify exact event matches
     const exactListeners = get().listeners[event.event_type] || [];
     exactListeners.forEach((listener) => {
       try {
@@ -77,7 +95,7 @@ export const useEventStore = create<EventStoreState>()((set, get) => ({
       }
     });
 
-    // 3. Notify wildcard matches (e.g. 'workflow.*' or '*')
+    // 3. Notify wildcard prefix matches (e.g. 'harness.*', 'workflow.*', 'alert.*')
     const prefix = event.event_type.split('.')[0] + '.*';
     const wildcardListeners = get().listeners[prefix] || [];
     wildcardListeners.forEach((listener) => {
@@ -93,7 +111,7 @@ export const useEventStore = create<EventStoreState>()((set, get) => ({
       try {
         listener(event);
       } catch (err) {
-        console.error(`Error in global listener:`, err);
+        console.error('Error in global listener:', err);
       }
     });
   },

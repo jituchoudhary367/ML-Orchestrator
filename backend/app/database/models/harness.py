@@ -41,6 +41,7 @@ class AgentExecutionRecord(Base):
     input_artifacts_json = Column(Text, nullable=True)
     output_artifacts_json = Column(Text, nullable=True)
     tool_records_json = Column(Text, nullable=True)
+    llm_records_json = Column(Text, nullable=True)
     validation_result_json = Column(Text, nullable=True)
     budget_usage_json = Column(Text, nullable=True)
     state_mutation_json = Column(Text, nullable=True)
@@ -50,4 +51,6 @@ class AgentExecutionRecord(Base):
     __table_args__ = (
         Index("ix_exec_project_agent", "project_id", "agent_id"),
         Index("ix_exec_workflow_agent", "workflow_id", "agent_id"),
+        Index("ix_exec_workflow_started", "workflow_id", "started_at"),
+        Index("ix_exec_agent_status", "agent_id", "status"),
     )
