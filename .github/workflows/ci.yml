@@ -60,7 +60,7 @@ jobs:
           ENCRYPTION_KEY: ci-test-encryption-key-not-for-prod
         run: |
           cd backend
-          pytest -c pyproject.toml tests/test_harness_core.py tests/test_evidence_grounding.py tests/test_evaluation_engine.py tests/test_observability_api.py tests/test_hardening_suite.py -v --tb=short
+          pytest -c pyproject.toml tests/test_harness_core.py tests/test_evidence_grounding.py tests/test_evaluation_engine.py tests/test_observability_api.py tests/test_hardening_suite.py tests/test_phase6_benchmarks.py -v --tb=short
 
       - name: Run Evaluation Quality Gate check
         run: |
