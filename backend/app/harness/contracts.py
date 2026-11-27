@@ -15,6 +15,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from app.evidence.types import GroundingPolicyLevel
 from app.harness.types import FailureCategory
 
 
@@ -147,14 +148,21 @@ class SelfHealerInput(BaseAgentInput):
 
 # ── Agent Output Schemas ─────────────────────────────────────────────────────
 
-class PlannerOutput(BaseModel):
+class BaseAgentOutput(BaseModel):
+    claims: list[dict[str, Any]] = Field(default_factory=list)
+    evidence_refs: list[str] = Field(default_factory=list)
+
+    model_config = {"extra": "allow"}
+
+
+class PlannerOutput(BaseAgentOutput):
     objective: str
     problem_type: Literal["classification", "regression", "timeseries"]
     execution_plan: list[str] = Field(..., min_length=1)
     llm_used: bool
 
 
-class AnalystOutput(BaseModel):
+class AnalystOutput(BaseAgentOutput):
     rows: int = Field(..., ge=0)
     columns: int = Field(..., ge=1)
     overall_missing_percentage: float = Field(..., ge=0.0, le=100.0)
@@ -165,28 +173,28 @@ class AnalystOutput(BaseModel):
     engine_used: str = "pandas"
 
 
-class CleanerOutput(BaseModel):
+class CleanerOutput(BaseAgentOutput):
     cleaned_dataset_path: str = Field(..., min_length=1)
     final_shape: dict[str, int]
     steps_applied: int = Field(..., ge=0)
     summary: dict[str, Any]
 
 
-class FeatureEngineerOutput(BaseModel):
+class FeatureEngineerOutput(BaseAgentOutput):
     feature_set_path: str = Field(..., min_length=1)
     new_features_created: list[str]
     selected_features: list[str]
     total_features: int = Field(..., ge=1)
 
 
-class ModelSelectorOutput(BaseModel):
+class ModelSelectorOutput(BaseAgentOutput):
     problem_type: str
     dataset_size: int = Field(..., ge=0)
     candidates: list[dict[str, Any]] = Field(..., min_length=1)
     rationale: str
 
 
-class TrainerOutput(BaseModel):
+class TrainerOutput(BaseAgentOutput):
     leaderboard: list[dict[str, Any]] = Field(..., min_length=1)
     winner: str = Field(..., min_length=1)
     winner_score: float
@@ -194,7 +202,7 @@ class TrainerOutput(BaseModel):
     model_path: str = Field(..., min_length=1)
 
 
-class EvaluatorOutput(BaseModel):
+class EvaluatorOutput(BaseAgentOutput):
     model_name: str | None = None
     primary_metric_name: str = Field(..., min_length=1)
     primary_metric_value: float
@@ -203,14 +211,14 @@ class EvaluatorOutput(BaseModel):
     plain_english_summary: str = Field(..., min_length=1)
 
 
-class ReviewerOutput(BaseModel):
+class ReviewerOutput(BaseAgentOutput):
     decision: Literal["approved", "blocked", "override"]
     reason: str = Field(..., min_length=1)
     gates_checked: list[str] | None = None
     score: float | None = None
 
 
-class DeployerOutput(BaseModel):
+class DeployerOutput(BaseAgentOutput):
     deploy_url: str | None = None
     docker_image: str | None = None
     deployment_status: Literal["running", "failed", "docker_unavailable", "not_started"]
@@ -218,7 +226,7 @@ class DeployerOutput(BaseModel):
     dockerfile_path: str = Field(..., min_length=1)
 
 
-class MonitorOutput(BaseModel):
+class MonitorOutput(BaseAgentOutput):
     drift_detected: bool
     drift_score: float = Field(..., ge=0.0)
     drift_threshold: float = Field(..., ge=0.0)
@@ -227,7 +235,7 @@ class MonitorOutput(BaseModel):
     retrain_reason: str | None = None
 
 
-class SelfHealerOutput(BaseModel):
+class SelfHealerOutput(BaseAgentOutput):
     cause: str = Field(..., min_length=1)
     fix_id: str = Field(..., min_length=1)
     description: str = Field(..., min_length=1)
@@ -410,7 +418,7 @@ def _build_default_contracts() -> dict[str, AgentContract]:
             input_schema=ReviewerInput,
             output_schema=ReviewerOutput,
             required_state_fields=["project_id"],
-            readable_state_fields=[*_BASE_READABLE, "problem_type", "evaluation_report", "best_model_score", "deployment_url"],
+            readable_state_fields=[*_BASE_READABLE, "problem_type", "evaluation_report", "best_model_score", "best_model_path", "best_model_name", "deployment_url"],
             writable_state_fields=["reviewer_pre_decision", "reviewer_pre_reason", "reviewer_post_decision", "reviewer_post_reason", "status"],
             allowed_tools=["http_health_check"],
             restricted_operations=[*_ALL_RESTRICTED_SHELL_AND_IO, "docker_build", "docker_run", "artifact_write_csv", "artifact_write_joblib", "mlflow_log_run"],
@@ -429,7 +437,7 @@ def _build_default_contracts() -> dict[str, AgentContract]:
             input_schema=ReviewerPreInput,
             output_schema=ReviewerOutput,
             required_state_fields=["project_id", "evaluation_report"],
-            readable_state_fields=[*_BASE_READABLE, "problem_type", "evaluation_report", "best_model_score"],
+            readable_state_fields=[*_BASE_READABLE, "problem_type", "evaluation_report", "best_model_score", "best_model_path", "best_model_name"],
             writable_state_fields=["reviewer_pre_decision", "reviewer_pre_reason", "status"],
             allowed_tools=[],
             restricted_operations=[*_ALL_RESTRICTED_SHELL_AND_IO, "docker_build", "docker_run", "http_health_check", "artifact_write_csv", "artifact_write_joblib"],

@@ -19,6 +19,11 @@ from sqlalchemy.orm import Session
 from app.events.outbox import emit_event
 from app.events.schemas import DomainEvent
 from app.events.types import EventType
+from app.evidence.policies import GroundingPolicyEngine, default_grounding_policy_engine
+from app.evidence.provenance import ProvenanceTracker, default_provenance_tracker
+from app.evidence.registry import EvidenceRegistry, default_evidence_registry
+from app.evidence.schemas import ProvenancePointer
+from app.evidence.verification import ClaimVerificationEngine
 from app.harness.budgets import BudgetController, default_workflow_budget
 from app.harness.context import (
     ExecutionContext,
@@ -91,6 +96,10 @@ class AgentHarness:
         tool_gateway: ToolGateway | None = None,
         workflow_budget: BudgetController | None = None,
         healer: SelfHealer | None = None,
+        evidence_registry: EvidenceRegistry | None = None,
+        provenance_tracker: ProvenanceTracker | None = None,
+        policy_engine: GroundingPolicyEngine | None = None,
+        verification_engine: ClaimVerificationEngine | None = None,
         workflow_id: str | None = None,
         trace_id: str | None = None,
         correlation_id: str | None = None,
@@ -102,6 +111,10 @@ class AgentHarness:
         self.workflow_budget = workflow_budget or default_workflow_budget()
         self.healer = healer or SelfHealer(db)
         self.recovery = RecoveryController(healer=self.healer, contracts=self.contracts)
+        self.evidence_registry = evidence_registry or (EvidenceRegistry(db=db) if db else default_evidence_registry)
+        self.provenance_tracker = provenance_tracker or (ProvenanceTracker(db=db) if db else default_provenance_tracker)
+        self.policy_engine = policy_engine or default_grounding_policy_engine
+        self.verification_engine = verification_engine or ClaimVerificationEngine(self.evidence_registry)
         self.workflow_id = workflow_id or f"wf_{uuid.uuid4().hex[:16]}"
         self.trace_id = trace_id or f"trace_{uuid.uuid4().hex[:16]}"
         self.correlation_id = correlation_id or self.trace_id
@@ -216,13 +229,27 @@ class AgentHarness:
             agent_budget.check_time_budget()
             agent_budget.check_memory_budget()
 
-            # Step 7 & 8 & 10: Capture execution metadata, validate output contract & provenance
+            # Step 7 & 8 & 10: Capture execution metadata, validate output contract, evidence & provenance
+            pointer = ProvenancePointer(
+                workflow_id=self.workflow_id,
+                project_id=state.project_id,
+                agent_id=agent_id,
+                execution_id=execution_id,
+                trace_id=self.trace_id,
+                parent_execution_id=parent_execution_id,
+            )
             validation_result = OutputValidator.validate(
                 agent_id=agent_id,
                 contract=contract,
                 state_after=candidate_after,
                 tool_records=session.tool_records,
                 llm_records=session.llm_records,
+                state_before=bounded_before,
+                evidence_registry=self.evidence_registry,
+                provenance_tracker=self.provenance_tracker,
+                policy_engine=self.policy_engine,
+                verification_engine=self.verification_engine,
+                pointer=pointer,
             )
             if not validation_result.is_acceptable:
                 if validation_result.status == ValidationStatus.UNVERIFIED:

@@ -22,19 +22,26 @@ from app.events.outbox import EventLog, EventOutbox
 # ── Agent Harness Foundation ───────────────────────────────────────────────
 from app.database.models.harness import AgentExecutionRecord
 
+# ── Grounding, Evidence & Provenance (Phase 2) ─────────────────────────────
+from app.database.models.evidence import ClaimModel, EvidenceModel, ProvenanceEdgeModel
+
 __all__ = [
     "AgentExecutionRecord",
     "AgentTask",
     "AlertRule",
     "AuditLog",
+    "ClaimModel",
     "Dataset",
     "EventLog",
     # Real-Time Event Infrastructure
     "EventOutbox",
+    "EvidenceModel",
     "Experiment",
     "IdempotencyKey",
     "MLModel",
     "Notification",
+    # Grounding & Provenance
+    "ProvenanceEdgeModel",
     # Core
     "Project",
     "Team",

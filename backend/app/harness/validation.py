@@ -33,6 +33,9 @@ class ValidationResult(BaseModel):
     checked_rules: list[str] = Field(default_factory=list)
     evidence_verified: bool = True
     provenance: dict[str, Any] = Field(default_factory=dict)
+    grounding_report: dict[str, Any] | None = None
+    evidence_ids: list[str] = Field(default_factory=list)
+    claim_ids: list[str] = Field(default_factory=list)
 
     @property
     def is_acceptable(self) -> bool:
@@ -54,6 +57,7 @@ class OutputValidator:
     """Deterministic validator for agent outputs, state consistency, and execution provenance."""
 
     @classmethod
+    @classmethod
     def validate(
         cls,
         *,
@@ -63,11 +67,20 @@ class OutputValidator:
         tool_records: list[ToolExecutionRecord],
         llm_records: list[LLMCallRecord],
         raw_output: dict[str, Any] | None = None,
+        state_before: MLState | None = None,
+        evidence_registry: Any = None,
+        provenance_tracker: Any = None,
+        policy_engine: Any = None,
+        verification_engine: Any = None,
+        pointer: Any = None,
     ) -> ValidationResult:
         errors: list[str] = []
         warnings: list[str] = []
         checked_rules: list[str] = []
         evidence_verified = True
+        grounding_report_dict: dict[str, Any] | None = None
+        evidence_ids: list[str] = []
+        claim_ids: list[str] = []
         provenance: dict[str, Any] = {
             "tool_calls_observed": len(tool_records),
             "llm_calls_observed": len(llm_records),
@@ -114,6 +127,68 @@ class OutputValidator:
                 evidence_verified = False
             provenance.update(v_prov)
 
+        # 4. Phase 2 Grounding, Evidence & Provenance Verification
+        if evidence_registry is not None and pointer is not None:
+            from app.evidence.extractor import ClaimExtractor
+            from app.evidence.cross_agent import CrossAgentConsistencyChecker
+            from app.evidence.types import GroundingPolicyLevel
+
+            # A. Process evidence and claim extraction + provenance lineage recording
+            extracted_evs, extracted_claims, recorded_edges = ClaimExtractor.process_agent_execution(
+                agent_id=agent_id,
+                state_before=state_before or state_after,
+                state_after=state_after,
+                payload=payload,
+                tool_records=tool_records,
+                registry=evidence_registry,
+                tracker=provenance_tracker,
+                pointer=pointer,
+            )
+            evidence_ids = [e.evidence_id for e in extracted_evs]
+            claim_ids = [c.claim_id for c in extracted_claims]
+            checked_rules.append("grounding_claim_extraction")
+
+            # B. Verify each claim deterministically
+            v_results = []
+            if verification_engine is not None:
+                for claim in extracted_claims:
+                    vr = verification_engine.verify_claim(claim)
+                    v_results.append(vr)
+                    evidence_registry.update_claim_verification(
+                        claim.claim_id,
+                        vr.outcome,
+                        details={"discrepancies": vr.discrepancy_details, "rule": vr.rule_name},
+                    )
+                checked_rules.append("claim_deterministic_verification")
+
+            # C. Check cross-agent consistency
+            cross_res = CrossAgentConsistencyChecker.check_stage(agent_id, state_after)
+            if not cross_res.is_consistent:
+                errors.extend(cross_res.errors)
+                warnings.extend(cross_res.warnings)
+                evidence_verified = False
+            checked_rules.append("cross_agent_consistency")
+
+            # D. Evaluate Grounding Policy
+            if policy_engine is not None:
+                g_report = policy_engine.evaluate(
+                    workflow_id=pointer.workflow_id,
+                    project_id=pointer.project_id,
+                    agent_id=agent_id,
+                    execution_id=pointer.execution_id,
+                    claims=extracted_claims,
+                    verification_results=v_results,
+                )
+                grounding_report_dict = g_report.model_dump()
+                checked_rules.append(f"grounding_policy_{g_report.policy_level.value}")
+
+                if not g_report.passed:
+                    if g_report.policy_level in (GroundingPolicyLevel.STRICT, GroundingPolicyLevel.CRITICAL):
+                        errors.extend(g_report.blocking_reasons)
+                        evidence_verified = False
+                    else:
+                        warnings.extend(g_report.blocking_reasons)
+
         # Determine final status
         if errors:
             status = ValidationStatus.INVALID
@@ -131,6 +206,9 @@ class OutputValidator:
             checked_rules=checked_rules,
             evidence_verified=evidence_verified,
             provenance=provenance,
+            grounding_report=grounding_report_dict,
+            evidence_ids=evidence_ids,
+            claim_ids=claim_ids,
         )
 
     @staticmethod

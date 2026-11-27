@@ -89,8 +89,14 @@ class KnowledgeService:
         except Exception as e:
             logger.warning(f"[KnowledgeService] Embedding failed: {e}")
 
-    def find_similar_runs(self, objective: str, top_k: int = 5) -> list[dict]:
-        """Query Qdrant for past runs similar to the given objective."""
+    def find_similar_runs(
+        self,
+        objective: str,
+        top_k: int = 5,
+        workflow_id: str | None = None,
+        current_project_id: str | None = None,
+    ) -> list[dict]:
+        """Query Qdrant for past runs similar to the given objective and ground as RAG evidence."""
         client = self._get_client()
         embedder = self._get_embedder()
         if not client or not embedder:
@@ -104,16 +110,45 @@ class KnowledgeService:
                 limit=top_k,
                 score_threshold=0.5,
             )
-            return [
-                {
-                    "project_id": r.payload.get("project_id"),
-                    "objective": r.payload.get("objective"),
-                    "best_model_name": r.payload.get("best_model_name"),
-                    "best_model_score": r.payload.get("best_model_score"),
+            runs = []
+            for r in results:
+                payload = r.payload or {}
+                run_dict = {
+                    "project_id": payload.get("project_id"),
+                    "objective": payload.get("objective"),
+                    "best_model_name": payload.get("best_model_name"),
+                    "best_model_score": payload.get("best_model_score"),
                     "similarity_score": r.score,
+                    "evidence_type": "rag_reference",
+                    "source_type": "qdrant",
                 }
-                for r in results
-            ]
+
+                # Register as RAG evidence if workflow context is provided
+                if workflow_id and current_project_id:
+                    try:
+                        from app.evidence.registry import default_evidence_registry
+                        from app.evidence.schemas import EvidenceRecord
+                        from app.evidence.types import EvidenceType, SourceType, VerificationOutcome
+
+                        ev = EvidenceRecord(
+                            evidence_type=EvidenceType.RAG_REFERENCE,
+                            source_type=SourceType.QDRANT,
+                            source_identifier="ml_orchestrator_runs",
+                            workflow_id=workflow_id,
+                            project_id=current_project_id,
+                            agent_id="planner",
+                            execution_id=f"rag_exec_{workflow_id[:8]}",
+                            verification_status=VerificationOutcome.VERIFIED,
+                            metadata={"similarity_score": r.score, "past_project_id": payload.get("project_id")},
+                            payload_summary=run_dict,
+                        )
+                        default_evidence_registry.register_evidence(ev)
+                        run_dict["evidence_id"] = ev.evidence_id
+                    except Exception as reg_err:
+                        logger.debug(f"Failed to register RAG evidence in registry: {reg_err}")
+
+                runs.append(run_dict)
+            return runs
         except Exception as e:
             logger.warning(f"[KnowledgeService] Similarity search failed: {e}")
             return []
