@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronDown, Search, Sparkles, X, Check } from "lucide-react";
+import { ChevronDown, Sparkles, Check } from "lucide-react";
 import type { LLMModelMetadata } from "@/lib/api";
 
 interface SearchableModelSelectProps {
@@ -71,13 +71,11 @@ export function SearchableModelSelect({
   onChange,
   loading = false,
   disabled = false,
-  placeholder = "Search and select a model...",
+  placeholder = "Select a model...",
   emptyMessage = "No models available for this provider yet.",
 }: SearchableModelSelectProps) {
   const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
   const containerRef = useRef<HTMLDivElement | null>(null);
-  const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     const handleOutside = (event: MouseEvent) => {
@@ -98,14 +96,6 @@ export function SearchableModelSelect({
     };
   }, []);
 
-  useEffect(() => {
-    if (open) {
-      setTimeout(() => searchInputRef.current?.focus(), 0);
-    } else {
-      setQuery("");
-    }
-  }, [open]);
-
   const dedupedModels = useMemo(() => {
     const seen = new Set<string>();
     const list: LLMModelMetadata[] = [];
@@ -122,26 +112,6 @@ export function SearchableModelSelect({
     [dedupedModels, value]
   );
 
-  const filteredModels = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return dedupedModels;
-    return dedupedModels.filter((m) => {
-      const haystack = [
-        m.id,
-        m.name,
-        m.category,
-        m.owned_by ?? "",
-        m.is_free ? "free" : "",
-        m.is_preview ? "preview" : "",
-        m.is_recommended ? "recommended" : "",
-        ...(m.modalities ?? []),
-      ]
-        .join(" ")
-        .toLowerCase();
-      return haystack.includes(q);
-    });
-  }, [dedupedModels, query]);
-
   const groupedSections = useMemo(() => {
     const buckets: Record<GroupKey, LLMModelMetadata[]> = {
       recommended: [],
@@ -151,7 +121,7 @@ export function SearchableModelSelect({
       preview: [],
       other: [],
     };
-    for (const m of filteredModels) {
+    for (const m of dedupedModels) {
       buckets[resolvePrimaryGroup(m)].push(m);
     }
     return GROUP_ORDER.filter((key) => buckets[key].length > 0).map((key) => ({
@@ -159,7 +129,7 @@ export function SearchableModelSelect({
       label: GROUP_LABELS[key],
       items: buckets[key],
     }));
-  }, [filteredModels]);
+  }, [dedupedModels]);
 
   return (
     <div ref={containerRef} className="relative w-full">
@@ -236,34 +206,6 @@ export function SearchableModelSelect({
             borderColor: "var(--border)",
           }}
         >
-          {/* Search Input */}
-          <div
-            className="p-2 border-b flex items-center gap-2"
-            style={{ borderColor: "var(--border)", background: "var(--bg-input)" }}
-          >
-            <Search className="w-3.5 h-3.5 shrink-0" style={{ color: "var(--text-muted)" }} />
-            <input
-              ref={searchInputRef}
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search model name, ID, free, preview..."
-              className="w-full bg-transparent text-xs outline-none"
-              style={{ color: "var(--text-primary)" }}
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery("")}
-                className="p-0.5 rounded hover:opacity-80"
-                style={{ color: "var(--text-muted)" }}
-                aria-label="Clear search"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            )}
-          </div>
-
           {/* Grouped Option List */}
           <div role="listbox" className="max-h-72 overflow-y-auto py-1">
             {loading && dedupedModels.length === 0 ? (
@@ -272,7 +214,7 @@ export function SearchableModelSelect({
               </div>
             ) : groupedSections.length === 0 ? (
               <div className="px-3 py-6 text-center text-xs" style={{ color: "var(--text-muted)" }}>
-                {query ? `No models matched "${query}".` : emptyMessage}
+                {emptyMessage}
               </div>
             ) : (
               groupedSections.map((section) => (

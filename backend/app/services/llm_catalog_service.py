@@ -124,6 +124,7 @@ class LLMModelCatalogResponse(BaseModel):
     models: list[str] = Field(default_factory=list)
     catalog: list[LLMModelMetadata] = Field(default_factory=list)
     cached: bool = False
+    source: str = "live"  # live | baseline
     fetched_at: str
     warnings: list[str] = Field(default_factory=list)
 
@@ -784,6 +785,90 @@ _FETCHERS: dict[
 }
 
 
+# ── Baseline Catalogs (used before an API key is entered or when local Ollama is offline) ──
+
+def _build_baseline_catalog(provider: str) -> list[LLMModelMetadata]:
+    """Return known official catalog entries for a provider so the selector is never empty."""
+    specs: dict[str, list[dict[str, Any]]] = {
+        "openrouter": [
+            {"id": "openrouter/free", "name": "OpenRouter: Free Models Router", "category": "free", "is_free": True, "is_recommended": True, "ctx": 200000, "pricing": LLMModelPricing(prompt_per_1m=0.0, completion_per_1m=0.0, display="Free"), "caps": ["chat", "free-router"]},
+            {"id": "deepseek/deepseek-r1:free", "name": "DeepSeek: R1 (free)", "category": "free", "is_free": True, "is_recommended": True, "ctx": 163840, "pricing": LLMModelPricing(prompt_per_1m=0.0, completion_per_1m=0.0, display="Free"), "caps": ["chat", "reasoning"]},
+            {"id": "meta-llama/llama-3.3-70b-instruct:free", "name": "Meta: Llama 3.3 70B Instruct (free)", "category": "free", "is_free": True, "is_recommended": True, "ctx": 131072, "pricing": LLMModelPricing(prompt_per_1m=0.0, completion_per_1m=0.0, display="Free"), "caps": ["chat"]},
+            {"id": "google/gemini-2.5-flash", "name": "Google: Gemini 2.5 Flash", "category": "paid", "is_free": False, "is_recommended": True, "ctx": 1048576, "caps": ["chat", "vision"]},
+            {"id": "anthropic/claude-sonnet-4", "name": "Anthropic: Claude Sonnet 4", "category": "paid", "is_free": False, "is_recommended": True, "ctx": 200000, "caps": ["chat", "vision", "tools"]},
+            {"id": "openai/gpt-4o-mini", "name": "OpenAI: GPT-4o Mini", "category": "paid", "is_free": False, "is_recommended": True, "ctx": 128000, "caps": ["chat", "vision"]},
+        ],
+        "groq": [
+            {"id": "llama-3.3-70b-versatile", "name": "Llama 3.3 70B Versatile", "category": "production", "is_recommended": True, "ctx": 131072, "owned_by": "Meta", "caps": ["chat"]},
+            {"id": "llama-3.1-8b-instant", "name": "Llama 3.1 8B Instant", "category": "production", "is_recommended": True, "ctx": 131072, "owned_by": "Meta", "caps": ["chat"]},
+            {"id": "openai/gpt-oss-120b", "name": "OpenAI GPT-OSS 120B", "category": "production", "is_recommended": True, "ctx": 131072, "owned_by": "OpenAI", "caps": ["chat", "reasoning"]},
+            {"id": "openai/gpt-oss-20b", "name": "OpenAI GPT-OSS 20B", "category": "production", "is_recommended": True, "ctx": 131072, "owned_by": "OpenAI", "caps": ["chat"]},
+            {"id": "qwen/qwen3-32b", "name": "Qwen 3 32B", "category": "production", "is_recommended": True, "ctx": 131072, "owned_by": "Alibaba Cloud", "caps": ["chat"]},
+            {"id": "meta-llama/llama-4-scout-17b-16e-instruct", "name": "Llama 4 Scout 17B 16E Instruct", "category": "preview", "is_preview": True, "ctx": 131072, "owned_by": "Meta", "mods": ["text", "image"], "caps": ["chat", "vision"]},
+            {"id": "meta-llama/llama-4-maverick-17b-128e-instruct", "name": "Llama 4 Maverick 17B 128E Instruct", "category": "preview", "is_preview": True, "ctx": 131072, "owned_by": "Meta", "mods": ["text", "image"], "caps": ["chat", "vision"]},
+            {"id": "gemma2-9b-it", "name": "Gemma 2 9B IT", "category": "production", "ctx": 8192, "owned_by": "Google", "caps": ["chat"]},
+        ],
+        "openai": [
+            {"id": "gpt-4o", "name": "GPT-4o", "category": "production", "is_recommended": True, "ctx": 128000, "owned_by": "OpenAI", "mods": ["text", "image"], "caps": ["chat", "vision"]},
+            {"id": "gpt-4o-mini", "name": "GPT-4o Mini", "category": "production", "is_recommended": True, "ctx": 128000, "owned_by": "OpenAI", "mods": ["text", "image"], "caps": ["chat", "vision"]},
+            {"id": "gpt-4.1", "name": "GPT-4.1", "category": "production", "is_recommended": True, "ctx": 1047576, "owned_by": "OpenAI", "caps": ["chat"]},
+            {"id": "gpt-4.1-mini", "name": "GPT-4.1 Mini", "category": "production", "is_recommended": True, "ctx": 1047576, "owned_by": "OpenAI", "caps": ["chat"]},
+            {"id": "o3", "name": "o3", "category": "production", "is_recommended": True, "ctx": 200000, "owned_by": "OpenAI", "caps": ["chat", "reasoning"]},
+            {"id": "o4-mini", "name": "o4-mini", "category": "production", "is_recommended": True, "ctx": 200000, "owned_by": "OpenAI", "caps": ["chat", "reasoning"]},
+            {"id": "gpt-5", "name": "GPT-5", "category": "production", "is_recommended": True, "ctx": 400000, "owned_by": "OpenAI", "caps": ["chat", "reasoning"]},
+            {"id": "gpt-5-mini", "name": "GPT-5 Mini", "category": "production", "is_recommended": True, "ctx": 400000, "owned_by": "OpenAI", "caps": ["chat", "reasoning"]},
+            {"id": "gpt-4.1-nano", "name": "GPT-4.1 Nano", "category": "production", "ctx": 1047576, "owned_by": "OpenAI", "caps": ["chat"]},
+        ],
+        "anthropic": [
+            {"id": "claude-sonnet-4-20250514", "name": "Claude Sonnet 4", "category": "production", "is_recommended": True, "ctx": 200000, "owned_by": "Anthropic", "mods": ["text", "image"], "caps": ["chat", "vision", "tools"]},
+            {"id": "claude-3-7-sonnet-20250219", "name": "Claude 3.7 Sonnet", "category": "production", "is_recommended": True, "ctx": 200000, "owned_by": "Anthropic", "mods": ["text", "image"], "caps": ["chat", "vision", "tools"]},
+            {"id": "claude-3-5-sonnet-20241022", "name": "Claude 3.5 Sonnet", "category": "production", "is_recommended": True, "ctx": 200000, "owned_by": "Anthropic", "mods": ["text", "image"], "caps": ["chat", "vision", "tools"]},
+            {"id": "claude-3-5-haiku-20241022", "name": "Claude 3.5 Haiku", "category": "production", "is_recommended": True, "ctx": 200000, "owned_by": "Anthropic", "caps": ["chat", "tools"]},
+            {"id": "claude-opus-4-20250514", "name": "Claude Opus 4", "category": "production", "ctx": 200000, "owned_by": "Anthropic", "mods": ["text", "image"], "caps": ["chat", "vision", "tools"]},
+        ],
+        "google": [
+            {"id": "gemini-2.5-pro", "name": "Gemini 2.5 Pro", "category": "production", "is_recommended": True, "ctx": 1048576, "owned_by": "Google", "mods": ["text", "image"], "caps": ["chat", "vision", "tools"]},
+            {"id": "gemini-2.5-flash", "name": "Gemini 2.5 Flash", "category": "production", "is_recommended": True, "ctx": 1048576, "owned_by": "Google", "mods": ["text", "image"], "caps": ["chat", "vision", "tools"]},
+            {"id": "gemini-2.0-flash", "name": "Gemini 2.0 Flash", "category": "production", "is_recommended": True, "ctx": 1048576, "owned_by": "Google", "mods": ["text", "image"], "caps": ["chat", "vision", "tools"]},
+            {"id": "gemini-2.5-flash-lite", "name": "Gemini 2.5 Flash-Lite", "category": "production", "ctx": 1048576, "owned_by": "Google", "caps": ["chat", "tools"]},
+            {"id": "gemini-1.5-pro", "name": "Gemini 1.5 Pro", "category": "production", "ctx": 2097152, "owned_by": "Google", "mods": ["text", "image"], "caps": ["chat", "vision"]},
+        ],
+        "ollama": [
+            {"id": "llama3.3:latest", "name": "llama3.3:latest", "category": "production", "is_free": True, "owned_by": "Ollama", "caps": ["chat", "local"]},
+            {"id": "llama3.1:8b", "name": "llama3.1:8b", "category": "production", "is_free": True, "owned_by": "Ollama", "caps": ["chat", "local"]},
+            {"id": "qwen2.5:14b", "name": "qwen2.5:14b", "category": "production", "is_free": True, "owned_by": "Ollama", "caps": ["chat", "local"]},
+            {"id": "mistral:latest", "name": "mistral:latest", "category": "production", "is_free": True, "owned_by": "Ollama", "caps": ["chat", "local"]},
+            {"id": "deepseek-r1:8b", "name": "deepseek-r1:8b", "category": "production", "is_free": True, "owned_by": "Ollama", "caps": ["chat", "local"]},
+        ],
+    }
+
+    rows = specs.get(provider, [])
+    catalog: list[LLMModelMetadata] = []
+    for row in rows:
+        cat = row.get("category", "production")
+        cats = [cat]
+        if row.get("is_recommended"):
+            cats.append("recommended")
+        catalog.append(
+            LLMModelMetadata(
+                id=row["id"],
+                name=row["name"],
+                provider=provider,
+                category=cat,
+                categories=cats,
+                is_free=bool(row.get("is_free", False)),
+                is_preview=bool(row.get("is_preview", False)),
+                is_recommended=bool(row.get("is_recommended", False)),
+                pricing=row.get("pricing"),
+                context_length=row.get("ctx"),
+                modalities=list(row.get("mods", ["text"])),
+                capabilities=list(row.get("caps", ["chat"])),
+                owned_by=row.get("owned_by"),
+            )
+        )
+    return sorted(_dedupe_models(catalog), key=_category_sort_rank)
+
+
 # ── Public Service API ───────────────────────────────────────────────────────
 
 def get_provider_models(
@@ -798,6 +883,23 @@ def get_provider_models(
     """Fetch and normalize official models for the specified provider with tenant-isolated caching."""
     normalized = normalize_provider(provider)
     tenant_scope = build_tenant_cache_scope(user_id, team_id)
+
+    # For providers whose `/models` endpoint requires an API key, serve the known baseline catalog
+    # immediately when no key is provided yet so the selector always stays populated.
+    if normalized in ("groq", "openai", "anthropic", "google") and not api_key:
+        baseline = _build_baseline_catalog(normalized)
+        display = PROVIDER_DISPLAY_NAMES.get(normalized, normalized)
+        return LLMModelCatalogResponse(
+            provider=normalized,
+            models=[m.id for m in baseline],
+            catalog=baseline,
+            cached=False,
+            source="baseline",
+            fetched_at=datetime.now(timezone.utc).isoformat(),
+            warnings=[
+                f"Showing standard {display} models. Enter your {display} API key to load your account's live model list."
+            ],
+        )
 
     # OpenRouter's public `/models` endpoint returns the full catalog even without a key;
     # share public cache cleanly ONLY when no API key is attached.
@@ -820,11 +922,34 @@ def get_provider_models(
     try:
         with _create_http_client(transport=transport) as client:
             catalog, warnings = fetcher(client, api_key)
+            source = "live"
     except CatalogFetchError:
         raise
     except httpx.TimeoutException:
+        if normalized == "ollama":
+            baseline = _build_baseline_catalog("ollama")
+            return LLMModelCatalogResponse(
+                provider="ollama",
+                models=[m.id for m in baseline],
+                catalog=baseline,
+                cached=False,
+                source="baseline",
+                fetched_at=datetime.now(timezone.utc).isoformat(),
+                warnings=["Local Ollama daemon timed out; showing common Ollama model IDs."],
+            )
         raise CatalogFetchError(504, f"Timed out while contacting {display} model catalog API.", retryable=True)
     except httpx.RequestError as exc:
+        if normalized == "ollama":
+            baseline = _build_baseline_catalog("ollama")
+            return LLMModelCatalogResponse(
+                provider="ollama",
+                models=[m.id for m in baseline],
+                catalog=baseline,
+                cached=False,
+                source="baseline",
+                fetched_at=datetime.now(timezone.utc).isoformat(),
+                warnings=["Local Ollama daemon is not reachable on localhost:11434; showing common Ollama model IDs."],
+            )
         safe_msg = sanitize_error_text(str(exc), (api_key,))
         raise CatalogFetchError(502, f"Unable to reach {display} API: {safe_msg}", retryable=True)
     except ValueError:
@@ -839,6 +964,7 @@ def get_provider_models(
         models=[m.id for m in catalog],
         catalog=catalog,
         cached=False,
+        source=source,
         fetched_at=datetime.now(timezone.utc).isoformat(),
         warnings=warnings,
     )

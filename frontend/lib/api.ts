@@ -132,7 +132,7 @@ export interface SimilarRun {
 
 function getToken(): string {
   if (typeof window === "undefined") return "";
-  return localStorage.getItem("ml_token") || "";
+  return localStorage.getItem("ml_token") || sessionStorage.getItem("ml_token") || "";
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
@@ -184,6 +184,7 @@ export interface LLMModelsCatalogResponse {
   models: string[];
   catalog: LLMModelMetadata[];
   cached: boolean;
+  source?: string;
   fetched_at: string;
   warnings: string[];
 }

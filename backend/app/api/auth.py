@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, EmailStr
 from sqlalchemy.orm import Session
 
-from app.api.rbac import get_current_user, require_admin, require_team_lead
+from app.api.rbac import get_current_user, get_optional_user, require_admin, require_team_lead
 from app.database.models.user import User, UserRole
 from app.database.session import get_db
 from app.services.auth_service import AuthService, create_access_token
@@ -294,7 +294,7 @@ def _resolve_and_fetch_models(
     provider: str,
     api_key: str | None,
     refresh: bool,
-    current_user: User,
+    current_user: User | None,
 ) -> dict:
     from app.services.llm_catalog_service import (
         PROVIDER_ALIASES,
@@ -310,20 +310,25 @@ def _resolve_and_fetch_models(
         raise HTTPException(status_code=exc.status_code, detail=exc.detail)
 
     saved_provider_norm = None
-    if current_user.llm_provider:
+    if current_user and current_user.llm_provider:
         low_saved = current_user.llm_provider.strip().lower()
         saved_provider_norm = PROVIDER_ALIASES.get(low_saved, low_saved)
 
     key_to_use = api_key.strip() if api_key else None
-    if not key_to_use and current_user.encrypted_llm_api_key and saved_provider_norm == normalized_provider:
+    if (
+        not key_to_use
+        and current_user is not None
+        and current_user.encrypted_llm_api_key
+        and saved_provider_norm == normalized_provider
+    ):
         key_to_use = decrypt_api_key(current_user.encrypted_llm_api_key)
 
     try:
         catalog_resp = get_provider_models(
             normalized_provider,
             key_to_use,
-            user_id=str(current_user.id),
-            team_id=str(current_user.team_id) if current_user.team_id else None,
+            user_id=str(current_user.id) if current_user else None,
+            team_id=str(current_user.team_id) if current_user and current_user.team_id else None,
             force_refresh=refresh,
         )
         return catalog_resp.model_dump()
@@ -336,7 +341,7 @@ def list_llm_models(
     provider: str,
     api_key: str | None = None,
     refresh: bool = False,
-    current_user: User = Depends(get_current_user),
+    current_user: User | None = Depends(get_optional_user),
 ):
     return _resolve_and_fetch_models(provider, api_key, refresh, current_user)
 
@@ -344,7 +349,7 @@ def list_llm_models(
 @router.post("/me/llm-models")
 def fetch_llm_models_catalog(
     req: ListLLMModelsRequest,
-    current_user: User = Depends(get_current_user),
+    current_user: User | None = Depends(get_optional_user),
 ):
     return _resolve_and_fetch_models(req.provider, req.api_key, req.refresh, current_user)
 

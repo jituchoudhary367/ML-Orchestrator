@@ -488,3 +488,57 @@ def test_pricing_provider_inference_supports_new_providers():
     assert infer_provider_from_base_url("https://generativelanguage.googleapis.com/v1beta/openai/") == "google"
     assert infer_provider_from_base_url("https://openrouter.ai/api/v1") == "openrouter"
     assert infer_provider_from_base_url("https://api.groq.com/openai/v1") == "groq"
+
+
+@pytest.mark.parametrize("provider", ["groq", "openai", "anthropic", "google", "ollama"])
+def test_baseline_models_always_returned_without_api_key_or_auth(provider):
+    # Even unauthenticated / keyless calls must return baseline models instead of failing with 401/400
+    resp = fetch_llm_models_catalog(ListLLMModelsRequest(provider=provider), current_user=None)
+    assert resp["provider"] == provider
+    assert len(resp["models"]) > 0
+    assert len(resp["catalog"]) == len(resp["models"])
+
+
+@pytest.mark.parametrize("provider", ["openrouter", "groq", "openai", "anthropic", "google", "ollama"])
+def test_http_endpoint_llm_models_never_returns_401_and_always_populates_models(provider, db_session):
+    from app.api.auth import router as auth_router
+    from app.api.rbac import get_optional_user
+
+    # Verify both GET & POST /me/llm-models routes depend on get_optional_user (never mandatory 401)
+    llm_model_routes = [
+        r for r in auth_router.routes if getattr(r, "path", "") == "/me/llm-models"
+    ]
+    assert len(llm_model_routes) == 2
+    for route in llm_model_routes:
+        dep_calls = [d.call for d in route.dependant.dependencies]
+        assert get_optional_user in dep_calls
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if "ollama" in str(request.url) or "11434" in str(request.url):
+            return httpx.Response(200, json={"models": [{"name": "llama3.3:latest"}]})
+        return httpx.Response(
+            200,
+            json={
+                "data": [
+                    {
+                        "id": "openrouter/free",
+                        "name": "Free Models Router",
+                        "context_length": 200000,
+                        "pricing": {"prompt": "0", "completion": "0"},
+                    }
+                ]
+            },
+        )
+
+    mock_transport = httpx.MockTransport(handler)
+    with patch(
+        "app.services.llm_catalog_service._create_http_client",
+        side_effect=lambda transport=None, timeout=12.0: httpx.Client(timeout=timeout, transport=mock_transport),
+    ):
+        post_body = fetch_llm_models_catalog(ListLLMModelsRequest(provider=provider), current_user=None)
+        get_body = list_llm_models(provider=provider, current_user=None)
+        assert post_body["provider"] == provider
+        assert get_body["provider"] == provider
+        assert len(post_body["models"]) > 0
+        assert len(post_body["catalog"]) > 0
+        assert get_body["models"] == post_body["models"]

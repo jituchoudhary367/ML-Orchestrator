@@ -94,15 +94,26 @@ export default function SettingsPage() {
     finally { setSaving(false); }
   };
 
-  const fetchProviderCatalog = useCallback(
-    async (targetProvider: string, apiKeyInput: string, hasSavedForProvider: boolean, forceRefresh = false) => {
-      // OpenRouter exposes a public model catalog; cloud key providers require a key first.
-      if (targetProvider !== "ollama" && targetProvider !== "openrouter" && !hasSavedForProvider && !apiKeyInput.trim()) {
-        setCatalogError(null);
-        setCatalogWarnings([]);
-        return;
+  const parseApiErrorMessage = (err: unknown, fallback: string): string => {
+    const raw = (err as any)?.message || fallback;
+    const match = typeof raw === "string" ? raw.match(/^API\s+(\d+):\s*(.+)$/) : null;
+    if (match) {
+      const status = Number(match[1]);
+      if (status === 401) {
+        return "Your session is not authenticated or has expired. Please sign in again to save settings.";
       }
+      try {
+        const parsed = JSON.parse(match[2]);
+        if (parsed?.detail) return String(parsed.detail);
+      } catch {
+        return match[2];
+      }
+    }
+    return raw;
+  };
 
+  const fetchProviderCatalog = useCallback(
+    async (targetProvider: string, apiKeyInput: string, forceRefresh = false) => {
       setFetchingModels(true);
       setCatalogError(null);
       setCatalogWarnings([]);
@@ -124,7 +135,7 @@ export default function SettingsPage() {
           });
         }
       } catch (e: any) {
-        setCatalogError(e?.message || `Failed to load models for ${targetProvider}.`);
+        setCatalogError(parseApiErrorMessage(e, `Failed to load models for ${targetProvider}.`));
       } finally {
         setFetchingModels(false);
       }
@@ -137,21 +148,12 @@ export default function SettingsPage() {
     setCatalogError(null);
     setCatalogWarnings([]);
 
-    if (
-      llmProvider !== "ollama" &&
-      llmProvider !== "openrouter" &&
-      !activeHasSavedKey &&
-      !activeApiKey.trim()
-    ) {
-      return;
-    }
-
     let cancelled = false;
     const timeout = setTimeout(() => {
       if (!cancelled) {
-        fetchProviderCatalog(llmProvider, activeApiKey, activeHasSavedKey, false);
+        fetchProviderCatalog(llmProvider, activeApiKey, false);
       }
-    }, activeApiKey.trim() ? 450 : 100);
+    }, activeApiKey.trim() ? 450 : 80);
 
     return () => {
       cancelled = true;
@@ -185,7 +187,10 @@ export default function SettingsPage() {
         text: `Saved ${activeProviderMeta.label} (${activeModel.trim()}) successfully.`,
       });
     } catch (e: any) {
-      setLlmMessage({ type: "error", text: e.message || "Failed to update LLM Settings" });
+      setLlmMessage({
+        type: "error",
+        text: parseApiErrorMessage(e, "Failed to update LLM Settings"),
+      });
     } finally {
       setLlmSaving(false);
     }
@@ -438,11 +443,8 @@ export default function SettingsPage() {
                     {!activeIsCustom && (
                       <button
                         type="button"
-                        disabled={
-                          fetchingModels ||
-                          (llmProvider !== "ollama" && llmProvider !== "openrouter" && !activeHasSavedKey && !activeApiKey.trim())
-                        }
-                        onClick={() => fetchProviderCatalog(llmProvider, activeApiKey, activeHasSavedKey, true)}
+                        disabled={fetchingModels}
+                        onClick={() => fetchProviderCatalog(llmProvider, activeApiKey, true)}
                         className="inline-flex items-center gap-1 text-xs hover:underline disabled:opacity-40"
                         style={{ color: "var(--text-muted)" }}
                       >
@@ -485,22 +487,8 @@ export default function SettingsPage() {
                     onChange={(modelId) =>
                       setProviderModels((prev) => ({ ...prev, [llmProvider]: modelId }))
                     }
-                    placeholder={
-                      llmProvider !== "ollama" &&
-                      llmProvider !== "openrouter" &&
-                      !activeHasSavedKey &&
-                      !activeApiKey.trim()
-                        ? `Enter your ${activeProviderMeta.label} API key to load models...`
-                        : `Search ${activeProviderMeta.label} models...`
-                    }
-                    emptyMessage={
-                      llmProvider !== "ollama" &&
-                      llmProvider !== "openrouter" &&
-                      !activeHasSavedKey &&
-                      !activeApiKey.trim()
-                        ? `Enter your ${activeProviderMeta.label} API key above to load official models.`
-                        : `No models returned from ${activeProviderMeta.label}.`
-                    }
+                    placeholder={`Select ${activeProviderMeta.label} model...`}
+                    emptyMessage={`No models returned from ${activeProviderMeta.label}.`}
                   />
                 )}
               </div>
