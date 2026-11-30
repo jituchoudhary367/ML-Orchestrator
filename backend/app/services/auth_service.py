@@ -151,7 +151,7 @@ class AuthService:
     async def google_login(self, code: str, redirect_uri: str | None = None) -> User | None:
         """Exchange Google OAuth code for user info and upsert user."""
         try:
-            async with httpx.AsyncClient() as client:
+            async with httpx.AsyncClient(timeout=10.0) as client:
                 # Exchange code for tokens
                 token_res = await client.post(
                     "https://oauth2.googleapis.com/token",
@@ -175,6 +175,8 @@ class AuthService:
                     headers={"Authorization": f"Bearer {access_token}"},
                 )
                 info = user_res.json()
+                if "email" not in info or "id" not in info:
+                    raise ValueError("Google userinfo response missing email or id.")
 
             return self._upsert_oauth_user(
                 email=info["email"],
@@ -190,7 +192,7 @@ class AuthService:
     async def github_login(self, code: str, redirect_uri: str | None = None) -> User | None:
         """Exchange GitHub OAuth code for user info and upsert user."""
         try:
-            async with httpx.AsyncClient() as client:
+            async with httpx.AsyncClient(timeout=10.0) as client:
                 token_res = await client.post(
                     "https://github.com/login/oauth/access_token",
                     data={
