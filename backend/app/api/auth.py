@@ -195,9 +195,15 @@ def generate_api_key(
 
 @router.get("/me/llm-settings")
 def get_llm_settings(current_user: User = Depends(get_current_user)):
+    from app.services.llm_catalog_service import PROVIDER_ALIASES
+
     has_key = bool(current_user.encrypted_llm_api_key)
+    provider = current_user.llm_provider
+    if provider:
+        low = provider.strip().lower()
+        provider = PROVIDER_ALIASES.get(low, low)
     return {
-        "llm_provider": current_user.llm_provider,
+        "llm_provider": provider,
         "llm_model": current_user.llm_model,
         "has_key": has_key,
     }
@@ -207,6 +213,13 @@ class UpdateLLMSettingsRequest(BaseModel):
     llm_provider: str
     llm_model: str | None = None
     llm_api_key: str | None = None
+    allow_custom_model: bool = False
+
+
+class ListLLMModelsRequest(BaseModel):
+    provider: str
+    api_key: str | None = None
+    refresh: bool = False
 
 
 @router.put("/me/llm-settings")
@@ -215,64 +228,125 @@ def update_llm_settings(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    from app.services.security import encrypt_api_key
-    
-    current_user.llm_provider = req.llm_provider
+    from app.services.llm_catalog_service import (
+        PROVIDER_ALIASES,
+        CatalogFetchError,
+        normalize_provider,
+        validate_llm_selection,
+    )
+    from app.services.security import decrypt_api_key, encrypt_api_key
+
+    try:
+        normalized_provider = normalize_provider(req.llm_provider)
+    except CatalogFetchError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+
+    saved_provider_norm = None
+    if current_user.llm_provider:
+        low_saved = current_user.llm_provider.strip().lower()
+        saved_provider_norm = PROVIDER_ALIASES.get(low_saved, low_saved)
+
+    saved_decrypted_key: str | None = None
+    if current_user.encrypted_llm_api_key and saved_provider_norm == normalized_provider:
+        saved_decrypted_key = decrypt_api_key(current_user.encrypted_llm_api_key)
+
+    submitted_key = req.llm_api_key.strip() if req.llm_api_key else None
+    effective_key = submitted_key or saved_decrypted_key
+
+    try:
+        validate_llm_selection(
+            normalized_provider,
+            req.llm_model,
+            submitted_key,
+            effective_api_key=effective_key,
+            allow_custom_model=req.allow_custom_model,
+            existing_saved_provider=saved_provider_norm,
+            existing_saved_model=current_user.llm_model,
+            user_id=str(current_user.id),
+            team_id=str(current_user.team_id) if current_user.team_id else None,
+        )
+    except CatalogFetchError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+
+    current_user.llm_provider = normalized_provider
     if req.llm_model is not None:
-        current_user.llm_model = req.llm_model
-        
-    if req.llm_api_key:
-        if req.llm_provider == "ollama":
+        current_user.llm_model = req.llm_model.strip()
+
+    if submitted_key:
+        if normalized_provider == "ollama":
             current_user.encrypted_llm_api_key = encrypt_api_key("ollama")
         else:
-            current_user.encrypted_llm_api_key = encrypt_api_key(req.llm_api_key)
-            
+            current_user.encrypted_llm_api_key = encrypt_api_key(submitted_key)
+    elif normalized_provider == "ollama":
+        current_user.encrypted_llm_api_key = encrypt_api_key("ollama")
+
     db.commit()
-    return {"status": "ok", "message": "LLM Settings updated successfully"}
+    return {
+        "status": "ok",
+        "message": "LLM Settings updated successfully",
+        "llm_provider": current_user.llm_provider,
+        "llm_model": current_user.llm_model,
+        "has_key": bool(current_user.encrypted_llm_api_key),
+    }
+
+
+def _resolve_and_fetch_models(
+    provider: str,
+    api_key: str | None,
+    refresh: bool,
+    current_user: User,
+) -> dict:
+    from app.services.llm_catalog_service import (
+        PROVIDER_ALIASES,
+        CatalogFetchError,
+        get_provider_models,
+        normalize_provider,
+    )
+    from app.services.security import decrypt_api_key
+
+    try:
+        normalized_provider = normalize_provider(provider)
+    except CatalogFetchError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail)
+
+    saved_provider_norm = None
+    if current_user.llm_provider:
+        low_saved = current_user.llm_provider.strip().lower()
+        saved_provider_norm = PROVIDER_ALIASES.get(low_saved, low_saved)
+
+    key_to_use = api_key.strip() if api_key else None
+    if not key_to_use and current_user.encrypted_llm_api_key and saved_provider_norm == normalized_provider:
+        key_to_use = decrypt_api_key(current_user.encrypted_llm_api_key)
+
+    try:
+        catalog_resp = get_provider_models(
+            normalized_provider,
+            key_to_use,
+            user_id=str(current_user.id),
+            team_id=str(current_user.team_id) if current_user.team_id else None,
+            force_refresh=refresh,
+        )
+        return catalog_resp.model_dump()
+    except CatalogFetchError as exc:
+        raise HTTPException(status_code=exc.status_code, detail=exc.detail)
 
 
 @router.get("/me/llm-models")
 def list_llm_models(
     provider: str,
     api_key: str | None = None,
+    refresh: bool = False,
     current_user: User = Depends(get_current_user),
 ):
-    import httpx
-    from app.services.security import decrypt_api_key
+    return _resolve_and_fetch_models(provider, api_key, refresh, current_user)
 
-    # Resolve API Key
-    key_to_use = api_key
-    if not key_to_use and current_user.encrypted_llm_api_key and current_user.llm_provider == provider:
-        key_to_use = decrypt_api_key(current_user.encrypted_llm_api_key)
 
-    if provider != "ollama" and not key_to_use:
-        raise HTTPException(status_code=400, detail="API key is required to fetch models")
-
-    try:
-        if provider == "groq":
-            headers = {"Authorization": f"Bearer {key_to_use}"}
-            resp = httpx.get("https://api.groq.com/openai/v1/models", headers=headers, timeout=10.0)
-            resp.raise_for_status()
-            models = [m["id"] for m in resp.json().get("data", [])]
-            return {"models": sorted(models)}
-
-        elif provider == "openai":
-            headers = {"Authorization": f"Bearer {key_to_use}"}
-            resp = httpx.get("https://api.openai.com/v1/models", headers=headers, timeout=10.0)
-            resp.raise_for_status()
-            models = [m["id"] for m in resp.json().get("data", []) if "gpt" in m["id"] or "o1" in m["id"]]
-            return {"models": sorted(models)}
-
-        elif provider == "ollama":
-            resp = httpx.get("http://localhost:11434/api/tags", timeout=5.0)
-            resp.raise_for_status()
-            models = [m["name"] for m in resp.json().get("models", [])]
-            return {"models": sorted(models)}
-
-        else:
-            return {"models": []}
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=f"Failed to fetch models: {str(e)}")
+@router.post("/me/llm-models")
+def fetch_llm_models_catalog(
+    req: ListLLMModelsRequest,
+    current_user: User = Depends(get_current_user),
+):
+    return _resolve_and_fetch_models(req.provider, req.api_key, req.refresh, current_user)
 
 
 # ── User management (admin only) ───────────────────────────────────────────

@@ -66,16 +66,23 @@ class LLMClient:
                         if decrypted_key:
                             api_key = decrypted_key
                             # Set appropriate base URL / model based on user's choice
-                            if user.llm_provider == "openai":
+                            provider_name = (user.llm_provider or "").strip().lower()
+                            if provider_name == "openai":
                                 base_url = "https://api.openai.com/v1"
                                 self._model = user.llm_model or "gpt-4o-mini"
-                            elif user.llm_provider == "groq":
+                            elif provider_name == "groq":
                                 base_url = "https://api.groq.com/openai/v1"
-                                self._model = user.llm_model or "llama3-70b-8192"
-                            elif user.llm_provider == "openrouter":
+                                self._model = user.llm_model or "llama-3.3-70b-versatile"
+                            elif provider_name == "openrouter":
                                 base_url = "https://openrouter.ai/api/v1"
-                                self._model = user.llm_model or "moonshotai/kimi-k2.6:free"
-                            elif user.llm_provider == "ollama":
+                                self._model = user.llm_model or "openrouter/free"
+                            elif provider_name == "anthropic":
+                                base_url = "https://api.anthropic.com/v1"
+                                self._model = user.llm_model or "claude-sonnet-4-20250514"
+                            elif provider_name in ("google", "gemini"):
+                                base_url = "https://generativelanguage.googleapis.com/v1beta/openai/"
+                                self._model = user.llm_model or "gemini-2.5-flash"
+                            elif provider_name == "ollama":
                                 base_url = "http://localhost:11434/v1"
                                 api_key = "ollama"
                                 self._model = user.llm_model or "llama3:latest"

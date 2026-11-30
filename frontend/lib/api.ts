@@ -154,6 +154,46 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
 // ── API ───────────────────────────────────────────────────────────────────
 
+export interface LLMModelPricing {
+  prompt_per_1m?: number | null;
+  completion_per_1m?: number | null;
+  currency: string;
+  display?: string | null;
+}
+
+export interface LLMModelMetadata {
+  id: string;
+  name: string;
+  provider: string;
+  category: "recommended" | "free" | "paid" | "production" | "preview" | "other";
+  categories: string[];
+  is_free: boolean;
+  is_preview: boolean;
+  is_deprecated: boolean;
+  is_recommended: boolean;
+  pricing?: LLMModelPricing | null;
+  context_length?: number | null;
+  modalities: string[];
+  capabilities: string[];
+  description?: string | null;
+  owned_by?: string | null;
+}
+
+export interface LLMModelsCatalogResponse {
+  provider: string;
+  models: string[];
+  catalog: LLMModelMetadata[];
+  cached: boolean;
+  fetched_at: string;
+  warnings: string[];
+}
+
+export interface LLMSettingsResponse {
+  llm_provider?: string | null;
+  llm_model?: string | null;
+  has_key: boolean;
+}
+
 export const api = {
   // ── Auth ────────────────────────────────────────────────────────────────
   login: (email: string, password: string) =>
@@ -187,19 +227,24 @@ export const api = {
   listTeams: () => request<{ id: string; name: string; description: string }[]>("/auth/teams"),
 
   // LLM / BYOK Settings
-  getLLMSettings: async () => request<any>("/auth/me/llm-settings"),
-  
-  updateLLMSettings: async (llm_provider: string, llm_model?: string, llm_api_key?: string) => 
+  getLLMSettings: async () => request<LLMSettingsResponse>("/auth/me/llm-settings"),
+
+  updateLLMSettings: async (
+    llm_provider: string,
+    llm_model?: string,
+    llm_api_key?: string,
+    allow_custom_model = false
+  ) =>
     request<any>("/auth/me/llm-settings", {
       method: "PUT",
-      body: JSON.stringify({ llm_provider, llm_model, llm_api_key }),
+      body: JSON.stringify({ llm_provider, llm_model, llm_api_key, allow_custom_model }),
     }),
 
-  listLLMModels: async (provider: string, api_key?: string) => {
-    const params = new URLSearchParams({ provider });
-    if (api_key) params.append("api_key", api_key);
-    return request(`/auth/me/llm-models?${params.toString()}`);
-  },
+  listLLMModels: async (provider: string, api_key?: string, refresh = false) =>
+    request<LLMModelsCatalogResponse>("/auth/me/llm-models", {
+      method: "POST",
+      body: JSON.stringify({ provider, api_key: api_key || undefined, refresh }),
+    }),
 
   // ── Projects ─────────────────────────────────────────────────────────────
   createProject: (name: string, objective: string) =>

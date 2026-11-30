@@ -50,6 +50,10 @@ def infer_provider_from_base_url(base_url: str | None) -> str:
         return "groq"
     if "openrouter.ai" in url:
         return "openrouter"
+    if "anthropic.com" in url:
+        return "anthropic"
+    if "generativelanguage.googleapis.com" in url:
+        return "google"
     if "localhost" in url or "127.0.0.1" in url or "ollama" in url:
         return "ollama"
     return "custom"

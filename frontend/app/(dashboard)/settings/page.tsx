@@ -1,13 +1,23 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { User, Key, Bell, Shield, Copy, Check, Loader2, Users, Brain } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { User, Key, Bell, Shield, Copy, Check, Loader2, Users, Brain, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { api } from "@/lib/api";
+import { api, type LLMModelMetadata } from "@/lib/api";
 import { useAuth } from "@/contexts/AuthContext";
+import { SearchableModelSelect } from "@/components/settings/SearchableModelSelect";
 import React from "react";
 
 type Tab = "profile" | "team" | "api" | "llm" | "notifications";
+
+const LLM_PROVIDERS = [
+  { id: "openrouter", label: "OpenRouter", keyPlaceholder: "sk-or-v1-..." },
+  { id: "groq", label: "Groq", keyPlaceholder: "gsk_..." },
+  { id: "openai", label: "OpenAI", keyPlaceholder: "sk-..." },
+  { id: "anthropic", label: "Anthropic", keyPlaceholder: "sk-ant-..." },
+  { id: "google", label: "Google (Gemini)", keyPlaceholder: "AIza..." },
+  { id: "ollama", label: "Ollama (Local)", keyPlaceholder: "" },
+] as const;
 
 export default function SettingsPage() {
   const { user, isAdmin, isTeamLead, updateUser } = useAuth();
@@ -27,29 +37,26 @@ export default function SettingsPage() {
   const [generatingKey, setGeneratingKey] = useState(false);
   const [copied, setCopied] = useState(false);
   
-  // LLM Settings tab state
+  // LLM Settings tab state (per-provider draft preservation)
   const [llmProvider, setLlmProvider] = useState("openrouter");
-  const [llmApiKey, setLlmApiKey] = useState("");
+  const [savedLlmProvider, setSavedLlmProvider] = useState<string | null>(null);
   const [hasLlmKey, setHasLlmKey] = useState(false);
-  const [llmSaving, setLlmSaving] = useState(false);
-  const [llmMessage, setLlmMessage] = useState<{type: "success" | "error", text: string} | null>(null);
-  const [llmModel, setLlmModel] = useState("");
-  const [availableModels, setAvailableModels] = useState<string[]>([]);
+  const [providerApiKeys, setProviderApiKeys] = useState<Record<string, string>>({});
+  const [providerModels, setProviderModels] = useState<Record<string, string>>({});
+  const [providerCustomFlags, setProviderCustomFlags] = useState<Record<string, boolean>>({});
+  const [providerCatalogs, setProviderCatalogs] = useState<Record<string, LLMModelMetadata[]>>({});
+  const [catalogError, setCatalogError] = useState<string | null>(null);
+  const [catalogWarnings, setCatalogWarnings] = useState<string[]>([]);
   const [fetchingModels, setFetchingModels] = useState(false);
-  const [isCustomModel, setIsCustomModel] = useState(false);
+  const [llmSaving, setLlmSaving] = useState(false);
+  const [llmMessage, setLlmMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
-  const OPENROUTER_FREE_MODELS = [
-    "moonshotai/kimi-k2.6:free",
-    "minimax/minimax-m3:free",
-    "z-ai/glm-5.2:free",
-    "google/gemma-4-26b-a4b-it:free",
-    "minimax/minimax-m2.7:free",
-    "google/gemma-4-31b-it:free",
-    "nvidia/nemotron-3-ultra-550b-a55b:free",
-    "poolside/laguna-s-2.1:free",
-    "nvidia/nemotron-3-super-120b-a12b:free",
-    "cohere/north-mini-code:free",
-  ];
+  const activeProviderMeta = LLM_PROVIDERS.find((p) => p.id === llmProvider) ?? LLM_PROVIDERS[0];
+  const activeApiKey = providerApiKeys[llmProvider] ?? "";
+  const activeHasSavedKey = Boolean(hasLlmKey && savedLlmProvider === llmProvider);
+  const activeModel = providerModels[llmProvider] ?? "";
+  const activeIsCustom = Boolean(providerCustomFlags[llmProvider]);
+  const activeCatalog = providerCatalogs[llmProvider] ?? [];
 
   const [teamMembers, setTeamMembers] = useState<{id: string; name: string; email: string; role: string}[]>([]);
   const [notifPrefs, setNotifPrefs] = useState({ in_app: true, email: false, slack: false });
@@ -59,10 +66,16 @@ export default function SettingsPage() {
     if (isAdmin || isTeamLead) {
       api.listUsers().then(users => setTeamMembers(users as typeof teamMembers)).catch(() => {});
     }
-    // Load LLM settings
+    // Load saved BYOK LLM settings
     api.getLLMSettings().then(data => {
-      if (data.llm_provider) setLlmProvider(data.llm_provider as string);
-      if (data.llm_model) setLlmModel(data.llm_model as string);
+      const normalized = data.llm_provider === "gemini" ? "google" : data.llm_provider;
+      if (normalized) {
+        setLlmProvider(normalized);
+        setSavedLlmProvider(normalized);
+        if (data.llm_model) {
+          setProviderModels(prev => ({ ...prev, [normalized]: data.llm_model as string }));
+        }
+      }
       setHasLlmKey(!!data.has_key);
     }).catch(console.error);
   }, [isAdmin, isTeamLead]);
@@ -81,52 +94,96 @@ export default function SettingsPage() {
     finally { setSaving(false); }
   };
 
+  const fetchProviderCatalog = useCallback(
+    async (targetProvider: string, apiKeyInput: string, hasSavedForProvider: boolean, forceRefresh = false) => {
+      // OpenRouter exposes a public model catalog; cloud key providers require a key first.
+      if (targetProvider !== "ollama" && targetProvider !== "openrouter" && !hasSavedForProvider && !apiKeyInput.trim()) {
+        setCatalogError(null);
+        setCatalogWarnings([]);
+        return;
+      }
+
+      setFetchingModels(true);
+      setCatalogError(null);
+      setCatalogWarnings([]);
+      try {
+        const res = await api.listLLMModels(
+          targetProvider,
+          apiKeyInput.trim() || undefined,
+          forceRefresh
+        );
+        const entries = res.catalog ?? [];
+        setProviderCatalogs((prev) => ({ ...prev, [targetProvider]: entries }));
+        setCatalogWarnings(res.warnings ?? []);
+
+        if (entries.length > 0) {
+          setProviderModels((prev) => {
+            if (prev[targetProvider]) return prev;
+            const preferred = entries.find((m) => m.is_recommended) ?? entries[0];
+            return { ...prev, [targetProvider]: preferred.id };
+          });
+        }
+      } catch (e: any) {
+        setCatalogError(e?.message || `Failed to load models for ${targetProvider}.`);
+      } finally {
+        setFetchingModels(false);
+      }
+    },
+    []
+  );
+
   useEffect(() => {
-    // Auto-fetch models when provider or key is present
-    if (llmProvider !== "ollama" && !hasLlmKey && !llmApiKey) {
-      setAvailableModels([]);
+    setLlmMessage(null);
+    setCatalogError(null);
+    setCatalogWarnings([]);
+
+    if (
+      llmProvider !== "ollama" &&
+      llmProvider !== "openrouter" &&
+      !activeHasSavedKey &&
+      !activeApiKey.trim()
+    ) {
       return;
     }
 
-    let isMounted = true;
-    const fetchModels = async () => {
-      setFetchingModels(true);
-      try {
-        const res = await api.listLLMModels(llmProvider, llmApiKey || undefined);
-        if (isMounted) {
-          const models = (res as any).models || [];
-          setAvailableModels(models);
-          if (models.length > 0 && !llmModel) {
-            setLlmModel(models[0]);
-          } else if (llmProvider === "openrouter" && !llmModel) {
-            setLlmModel(OPENROUTER_FREE_MODELS[0]);
-          }
-        }
-      } catch (e: any) {
-        console.error("Failed to fetch models", e);
-      } finally {
-        if (isMounted) setFetchingModels(false);
+    let cancelled = false;
+    const timeout = setTimeout(() => {
+      if (!cancelled) {
+        fetchProviderCatalog(llmProvider, activeApiKey, activeHasSavedKey, false);
       }
-    };
+    }, activeApiKey.trim() ? 450 : 100);
 
-    const timeout = setTimeout(fetchModels, 500); // debounce
     return () => {
-      isMounted = false;
+      cancelled = true;
       clearTimeout(timeout);
     };
-  }, [llmProvider, llmApiKey, hasLlmKey]);
+  }, [llmProvider, activeApiKey, activeHasSavedKey, fetchProviderCatalog]);
 
   const saveLlmSettings = async () => {
     setLlmSaving(true);
     setLlmMessage(null);
     try {
-      if (llmProvider !== "ollama" && !llmApiKey && !hasLlmKey) {
-        throw new Error("API Key is required for cloud providers.");
+      if (llmProvider !== "ollama" && !activeApiKey.trim() && !activeHasSavedKey) {
+        throw new Error(`API key is required for ${activeProviderMeta.label}.`);
       }
-      await api.updateLLMSettings(llmProvider, llmModel, llmApiKey || undefined);
-      setHasLlmKey(true);
-      setLlmApiKey("");
-      setLlmMessage({ type: "success", text: "LLM Settings updated successfully!" });
+      if (!activeModel.trim()) {
+        throw new Error("Please select or enter a model ID before saving.");
+      }
+
+      const res = await api.updateLLMSettings(
+        llmProvider,
+        activeModel.trim(),
+        activeApiKey.trim() || undefined,
+        activeIsCustom
+      );
+      const savedProv = res?.llm_provider || llmProvider;
+      setSavedLlmProvider(savedProv);
+      setHasLlmKey(Boolean(res?.has_key ?? true));
+      setProviderApiKeys((prev) => ({ ...prev, [llmProvider]: "" }));
+      setLlmMessage({
+        type: "success",
+        text: `Saved ${activeProviderMeta.label} (${activeModel.trim()}) successfully.`,
+      });
     } catch (e: any) {
       setLlmMessage({ type: "error", text: e.message || "Failed to update LLM Settings" });
     } finally {
@@ -311,84 +368,168 @@ export default function SettingsPage() {
 
               <div className="space-y-2">
                 <label className="block text-xs" style={{ color: "var(--text-muted)" }}>Provider</label>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  {["openrouter", "groq", "openai", "ollama"].map((p) => (
-                    <button
-                      key={p}
-                      type="button"
-                      onClick={() => setLlmProvider(p)}
-                      className="py-2.5 px-3 rounded text-xs font-medium border transition-colors duration-150"
-                      style={{
-                        borderColor: llmProvider === p ? "var(--accent)" : "var(--border)",
-                        background: llmProvider === p ? "var(--accent-dim)" : "var(--bg-input)",
-                        color: llmProvider === p ? "var(--accent)" : "var(--text-muted)",
-                      }}
-                    >
-                      {p === "openrouter" ? "OpenRouter" : p === "groq" ? "Groq (Llama)" : p === "openai" ? "OpenAI (GPT)" : "Ollama"}
-                    </button>
-                  ))}
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  {LLM_PROVIDERS.map((p) => {
+                    const isActive = llmProvider === p.id;
+                    const isConfiguredProvider = hasLlmKey && savedLlmProvider === p.id;
+                    return (
+                      <button
+                        key={p.id}
+                        type="button"
+                        onClick={() => setLlmProvider(p.id)}
+                        className="py-2.5 px-3 rounded text-xs font-medium border transition-colors duration-150 flex items-center justify-between gap-1.5"
+                        style={{
+                          borderColor: isActive ? "var(--accent)" : "var(--border)",
+                          background: isActive ? "var(--accent-dim)" : "var(--bg-input)",
+                          color: isActive ? "var(--accent)" : "var(--text-muted)",
+                        }}
+                      >
+                        <span className="truncate">{p.label}</span>
+                        {isConfiguredProvider && (
+                          <Check className="w-3 h-3 shrink-0" style={{ color: "var(--status-done)" }} />
+                        )}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
               {llmProvider !== "ollama" && (
                 <div>
-                  <label className="flex items-center justify-between block text-xs mb-1.5">
-                    <span style={{ color: "var(--text-muted)" }}>API Key</span>
-                    {hasLlmKey && <span className="flex items-center gap-1" style={{ color: "var(--status-done)" }}><Check className="w-3 h-3" /> Configured</span>}
+                  <label className="flex items-center justify-between text-xs mb-1.5">
+                    <span style={{ color: "var(--text-muted)" }}>{activeProviderMeta.label} API Key</span>
+                    {activeHasSavedKey && (
+                      <span className="flex items-center gap-1" style={{ color: "var(--status-done)" }}>
+                        <Check className="w-3 h-3" /> Configured
+                      </span>
+                    )}
                   </label>
                   <input
                     type="password"
-                    value={llmApiKey}
-                    onChange={(e) => setLlmApiKey(e.target.value)}
-                    placeholder={hasLlmKey ? "Enter new key to overwrite existing..." : "sk-..."}
+                    autoComplete="off"
+                    value={activeApiKey}
+                    onChange={(e) =>
+                      setProviderApiKeys((prev) => ({ ...prev, [llmProvider]: e.target.value }))
+                    }
+                    placeholder={
+                      activeHasSavedKey
+                        ? "Enter new key to overwrite saved key..."
+                        : activeProviderMeta.keyPlaceholder || "Enter API key..."
+                    }
                     className="w-full px-3 py-2 rounded text-sm outline-none"
                     style={{ background: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text-primary)" }}
                   />
                   <p className="text-[0.65rem] mt-1.5" style={{ color: "var(--text-faint)" }}>
-                    Your key is securely encrypted at rest. It is never shared.
+                    Your key is securely encrypted at rest. It is never logged or shared.
                   </p>
                 </div>
               )}
 
               <div>
-                <label className="flex items-center justify-between block text-xs mb-1.5" style={{ color: "var(--text-muted)" }}>
-                  <span>Select Model {fetchingModels && <Loader2 className="inline w-3 h-3 animate-spin ml-1" />}</span>
-                  <button 
-                    type="button" 
-                    onClick={() => setIsCustomModel(!isCustomModel)}
-                    className="text-xs hover:underline"
-                    style={{ color: "var(--accent)" }}
-                  >
-                    {isCustomModel ? "Select from list" : "Add custom model"}
-                  </button>
-                </label>
-                
-                {isCustomModel ? (
+                <div className="flex items-center justify-between text-xs mb-1.5 gap-2">
+                  <span className="flex items-center gap-1.5" style={{ color: "var(--text-muted)" }}>
+                    <span>Select Model</span>
+                    {fetchingModels && <Loader2 className="inline w-3 h-3 animate-spin" />}
+                    {!fetchingModels && activeCatalog.length > 0 && (
+                      <span style={{ color: "var(--text-faint)" }}>({activeCatalog.length} available)</span>
+                    )}
+                  </span>
+                  <div className="flex items-center gap-3">
+                    {!activeIsCustom && (
+                      <button
+                        type="button"
+                        disabled={
+                          fetchingModels ||
+                          (llmProvider !== "ollama" && llmProvider !== "openrouter" && !activeHasSavedKey && !activeApiKey.trim())
+                        }
+                        onClick={() => fetchProviderCatalog(llmProvider, activeApiKey, activeHasSavedKey, true)}
+                        className="inline-flex items-center gap-1 text-xs hover:underline disabled:opacity-40"
+                        style={{ color: "var(--text-muted)" }}
+                      >
+                        <RefreshCw className={`w-3 h-3 ${fetchingModels ? "animate-spin" : ""}`} />
+                        Refresh
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setProviderCustomFlags((prev) => ({
+                          ...prev,
+                          [llmProvider]: !prev[llmProvider],
+                        }))
+                      }
+                      className="text-xs hover:underline"
+                      style={{ color: "var(--accent)" }}
+                    >
+                      {activeIsCustom ? "Select from list" : "Add custom model"}
+                    </button>
+                  </div>
+                </div>
+
+                {activeIsCustom ? (
                   <input
                     type="text"
-                    value={llmModel}
-                    onChange={(e) => setLlmModel(e.target.value)}
-                    placeholder="Enter model ID (e.g., anthropic/claude-3-opus)"
-                    className="w-full px-3 py-2 rounded text-sm outline-none"
+                    value={activeModel}
+                    onChange={(e) =>
+                      setProviderModels((prev) => ({ ...prev, [llmProvider]: e.target.value }))
+                    }
+                    placeholder={`Enter custom ${activeProviderMeta.label} model ID...`}
+                    className="w-full px-3 py-2 rounded text-sm outline-none font-mono"
                     style={{ background: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text-primary)" }}
                   />
                 ) : (
-                  <select
-                    value={llmModel}
-                    onChange={(e) => setLlmModel(e.target.value)}
-                    className="w-full px-3 py-2 rounded text-sm outline-none"
-                    style={{ background: "var(--bg-input)", border: "1px solid var(--border)", color: "var(--text-primary)" }}
-                  >
-                    <option value="" disabled>Select a model...</option>
-                    {llmProvider === "openrouter" && OPENROUTER_FREE_MODELS.map(m => (
-                      <option key={m} value={m}>{m} (Free)</option>
-                    ))}
-                    {availableModels.filter(m => llmProvider !== "openrouter" || !OPENROUTER_FREE_MODELS.includes(m)).map(m => (
-                      <option key={m} value={m}>{m}</option>
-                    ))}
-                  </select>
+                  <SearchableModelSelect
+                    models={activeCatalog}
+                    value={activeModel}
+                    loading={fetchingModels}
+                    onChange={(modelId) =>
+                      setProviderModels((prev) => ({ ...prev, [llmProvider]: modelId }))
+                    }
+                    placeholder={
+                      llmProvider !== "ollama" &&
+                      llmProvider !== "openrouter" &&
+                      !activeHasSavedKey &&
+                      !activeApiKey.trim()
+                        ? `Enter your ${activeProviderMeta.label} API key to load models...`
+                        : `Search ${activeProviderMeta.label} models...`
+                    }
+                    emptyMessage={
+                      llmProvider !== "ollama" &&
+                      llmProvider !== "openrouter" &&
+                      !activeHasSavedKey &&
+                      !activeApiKey.trim()
+                        ? `Enter your ${activeProviderMeta.label} API key above to load official models.`
+                        : `No models returned from ${activeProviderMeta.label}.`
+                    }
+                  />
                 )}
               </div>
+
+              {catalogError && (
+                <div
+                  className="p-3 rounded border text-xs"
+                  style={{
+                    borderColor: "rgba(239,68,68,0.25)",
+                    background: "rgba(239,68,68,0.06)",
+                    color: "var(--status-blocked)",
+                  }}
+                >
+                  {catalogError}
+                </div>
+              )}
+
+              {catalogWarnings.length > 0 && !catalogError && (
+                <div
+                  className="p-3 rounded border text-xs"
+                  style={{
+                    borderColor: "rgba(245,158,11,0.25)",
+                    background: "rgba(245,158,11,0.06)",
+                    color: "#f59e0b",
+                  }}
+                >
+                  {catalogWarnings.join(" ")}
+                </div>
+              )}
 
               {llmMessage && (
                 <div
@@ -405,7 +546,7 @@ export default function SettingsPage() {
 
               <Button
                 onClick={saveLlmSettings}
-                disabled={llmSaving || (llmProvider !== "ollama" && !hasLlmKey && !llmApiKey)}
+                disabled={llmSaving || (llmProvider !== "ollama" && !activeHasSavedKey && !activeApiKey.trim())}
                 icon={llmSaving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Brain className="w-4 h-4" />}
               >
                 Save Configuration
